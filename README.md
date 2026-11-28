@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/banner/citation-capture-readme-1280x320-dark.png">
+  <img src="brand/banner/citation-capture-readme-1280x320.png" alt="Citation Capture: One-click citation logging for legal research." width="100%">
+</picture>
+
 # Citation Capture
 
 **Every citation error is a write-off. Every missed source is a risk. This tool eliminates both.**
@@ -153,3 +158,7 @@ Full setup instructions in [SETUP.md](SETUP.md) *(coming soon)*.
 ---
 
 *Built on proven zero-infrastructure architecture. Your data. Your sheet. Your tool.*
+
+---
+
+<sub>**AN OAT TOOL** from [Owen's Applied Thinking](https://owensappliedthinking.com/): *Where reasoning meets the real world.*</sub>
