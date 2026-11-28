@@ -158,3 +158,7 @@ Full setup instructions in [SETUP.md](SETUP.md) *(coming soon)*.
 ---
 
 *Built on proven zero-infrastructure architecture. Your data. Your sheet. Your tool.*
+
+---
+
+<sub>**AN OAT TOOL** from [Owen's Applied Thinking](https://owensappliedthinking.com/): *Where reasoning meets the real world.*</sub>
