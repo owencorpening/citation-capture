@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/banner/citation-capture-readme-1280x320-dark.png">
+  <img src="brand/banner/citation-capture-readme-1280x320.png" alt="Citation Capture: One-click citation logging for legal research." width="100%">
+</picture>
+
 # Citation Capture
 
 **Every citation error is a write-off. Every missed source is a risk. This tool eliminates both.**
