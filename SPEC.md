@@ -57,3 +57,14 @@ v1 is done when every line is checked by hand, not assumed.
 - [ ] The listing is live on the Chrome Web Store with a privacy page, support page and screenshots, and the README matches what ships.
 - [ ] Two real users use it through a week of real research.
 - [ ] No private repo names appear in the listing, README or site.
+
+## Turning on Google Sheets (Owen, later)
+
+The Sheets code ships with a placeholder client ID, so the sign-in button stays hidden and captures stay in the browser and CSV. To turn it on:
+
+1. In Google Cloud Console, make a project, turn on the Google Sheets API, and set up the OAuth consent screen with only the `drive.file` scope.
+2. Make an OAuth client of type "Chrome Extension", using the extension's ID from `chrome://extensions`.
+3. An unpacked extension's ID changes if the folder moves, so either keep the folder in one place or add the store's public `key` to `manifest.json` once the item exists in the Chrome Web Store dashboard.
+4. Put the client ID (it is not a secret) in `manifest.json` under `oauth2.client_id`, reload the extension, and check the box under Definition of done.
+
+Not checked yet: sign-in, sheet creation and appending have only been run against a fake Google in `test/sheets.test.js`, not the real one.
