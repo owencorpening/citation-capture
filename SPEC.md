@@ -6,7 +6,7 @@ Citation Capture v1 is a free Chrome extension (Manifest V3) that logs the case 
 
 - **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court and date from the page and shows them in an editable confirm box.
 - **Matter tagging:** the popup holds the current matter and section. They persist until you change them.
-- **Log:** Save keeps the capture in the browser. If you have signed in with Google, it also appends a row to a "Citation Capture" sheet the extension created in your Drive.
+- **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). If Google Sheets is switched on and you have signed in, it also appends a row to a "Citation Capture" sheet the extension created in your Drive.
 - **No-Google mode:** Copy citation, the recent list and Export CSV all work without signing in.
 - **No server:** data goes from the browser to your own sheet and never passes through the developer.
 
@@ -14,12 +14,14 @@ The old Apps Script and bookmarklet design is a possible later do-it-yourself op
 
 ## Sources
 
-| Source | What is read automatically | What you type |
-| --- | --- | --- |
-| CourtListener | Case name, citation, court, date | Nothing, unless a field is wrong |
-| Google Scholar | Case name, citation, court, year | Nothing, unless a field is wrong |
-| Westlaw, Lexis, Fastcase | Case name (page title fallback), URL | Citation, court, date |
-| Any other page | Page title as case name, URL | Citation, court, date |
+| Source | What is read automatically | What you type | Checked on a live page |
+| --- | --- | --- | --- |
+| CourtListener | Case name, citation, court, date | Nothing, unless a field is wrong | Yes, two cases, Nov 29, 2026 |
+| Google Scholar | Case name, citation, court, year | Nothing, unless a field is wrong | No |
+| Westlaw, Lexis, Fastcase | Case name (page title fallback), URL | Citation, court, date | No |
+| Any other page | Page title as case name, URL | Citation, court, date | n/a |
+
+A typed citation is tidied when you leave the box (`384 us 436` becomes `384 U.S. 436`).
 
 ## Columns (sheet and CSV)
 
@@ -58,13 +60,14 @@ v1 is done when every line is checked by hand, not assumed.
 - [ ] Two real users use it through a week of real research.
 - [ ] No private repo names appear in the listing, README or site.
 
-## Turning on Google Sheets (Owen, later)
+## Turning on Google Sheets
 
-The Sheets code ships with a placeholder client ID, so the sign-in button stays hidden and captures stay in the browser and CSV. To turn it on:
+The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.googleusercontent.com`, so the sign-in button stays hidden and captures stay in the browser and CSV. The setup steps are in the README under "Google Sheets". After setup, check the Sheets box under Definition of done by hand.
 
-1. In Google Cloud Console, make a project, turn on the Google Sheets API, and set up the OAuth consent screen with only the `drive.file` scope.
-2. Make an OAuth client of type "Chrome Extension", using the extension's ID from `chrome://extensions`.
-3. An unpacked extension's ID changes if the folder moves, so either keep the folder in one place or add the store's public `key` to `manifest.json` once the item exists in the Chrome Web Store dashboard.
-4. Put the client ID (it is not a secret) in `manifest.json` under `oauth2.client_id`, reload the extension, and check the box under Definition of done.
+## Not checked yet
 
-Not checked yet: sign-in, sheet creation and appending have only been run against a fake Google in `test/sheets.test.js`, not the real one.
+- Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
+- Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
+- That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
+- The extension loaded in a real Chrome. The popup has been run in jsdom with a stand-in for Chrome's APIs.
+- The icons in `extension/icons/` are placeholders, not the brand kit's.

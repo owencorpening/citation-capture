@@ -2,7 +2,7 @@
 
 ## Status
 - **State:** In Progress
-- **Next action:** Owen runs `tools/selector-check.js` on 5 Google Scholar case pages and sends back the tables, so the Scholar scraper can be checked against a live page.
+- **Next action:** Owen loads `extension/` unpacked in Chrome (README, "Install (for testing)") and tries it on a CourtListener case; then runs `tools/selector-check.js` on 5 Google Scholar case pages and sends back the tables.
 - **Last updated:** 2026-11-29
 
 ## What this is
@@ -21,6 +21,8 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `popup.html`, `popup.js`, `popup.css` — the UI
 - `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
+- `docs/pitch.html` — swipeable pitch deck; keep its claims in step with the README
+- `brand/` — README banners from the brand kit (see `brand/license.txt`)
 
 ## Commands
 
@@ -35,6 +37,8 @@ npm install && npm test   # from the repo root
 | CourtListener | first `h1` = case name; first `h4` beside it = court; `li` starting "Citations:"; first date in the header | Yes, 2026-11-29 (Miranda v. Arizona; State v. Grant) |
 | Google Scholar | `#gsl_case_name`, `#gsl_reference`, then `document.title` ("Case, cite - Court Year - Google Scholar") | No: Scholar sent the cloud browser to a Google sign-in |
 | Westlaw / Lexis / Fastcase | case name from `.co_headtext` / `.titletext` / `.case-name`, else `document.title`; citation typed by the user | No |
+
+Docs rule: README, SPEC.md and `docs/pitch.html` claim only what has been checked; anything unchecked is labeled "not yet" or listed under SPEC.md's "Not checked yet".
 
 The OAuth client ID in `manifest.json` is a placeholder. Owen creates the Google Cloud project and client himself; never paste keys or secrets into chat or commits.
 
