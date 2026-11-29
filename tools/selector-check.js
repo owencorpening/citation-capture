@@ -35,7 +35,7 @@
   tryIt('date', 'first date near the h1', () => {
     const h1 = document.querySelector('h1');
     const box = h1 && h1.parentElement ? text(h1.parentElement) : '';
-    const m = box.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}/);
+    const m = box.match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}(?!\d)/);
     return m ? m[0] : '';
   });
 

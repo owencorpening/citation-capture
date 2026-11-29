@@ -19,13 +19,13 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string, CSV
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
   - `popup.html`, `popup.js`, `popup.css` — the UI
-  - `test/` — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
+- `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
 
 ## Commands
 
 ```bash
-cd extension && npm install && npm test
+npm install && npm test   # from the repo root
 ```
 
 ## Source notes
