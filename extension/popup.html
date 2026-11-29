@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Citation Capture</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-32.png" alt="" width="20" height="20">
+    <h1>Citation Capture</h1>
+  </header>
+
+  <section class="matter">
+    <label>Matter <input id="matter" type="text" placeholder="Smith v. Jones" autocomplete="off"></label>
+    <label>Section <input id="section" type="text" placeholder="Argument II.A" autocomplete="off"></label>
+  </section>
+
+  <form id="capture">
+    <p id="notice" class="notice" hidden></p>
+    <label>Case name <input id="caseName" type="text" autocomplete="off"></label>
+    <label>Citation <input id="citation" type="text" autocomplete="off"></label>
+    <div class="row">
+      <label>Court <input id="court" type="text" autocomplete="off"></label>
+      <label>Date decided <input id="dateDecided" type="text" autocomplete="off"></label>
+    </div>
+    <p class="preview-label">Bluebook-style (check before you file)</p>
+    <p id="preview" class="preview"></p>
+    <div class="buttons">
+      <button type="submit" id="save" class="primary">Save</button>
+      <button type="button" id="copy">Copy citation</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </form>
+
+  <section class="sheet" id="sheetBox">
+    <p id="sheetText"></p>
+    <div class="buttons">
+      <button type="button" id="signIn" hidden>Save to Google Sheets</button>
+      <a id="openSheet" href="#" target="_blank" rel="noopener" hidden>Open my sheet</a>
+      <button type="button" id="sendUnsent" hidden>Send unsent rows</button>
+      <button type="button" id="signOut" class="link" hidden>Sign out</button>
+    </div>
+  </section>
+
+  <section class="recent">
+    <div class="recent-head">
+      <h2>Recent <span id="count"></span></h2>
+      <button type="button" id="export">Export CSV</button>
+      <button type="button" id="clear" class="link">Clear list</button>
+    </div>
+    <ol id="list"></ol>
+  </section>
+
+  <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
+
+  <script src="src/format.js"></script>
+  <script src="src/sheets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

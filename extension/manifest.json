@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Citation Capture",
+  "short_name": "Citation Capture",
+  "version": "0.1.0",
+  "description": "One-click case citation logging for legal research, tagged to your matter. Your data stays in your browser or your own Google Sheet.",
+  "action": {
+    "default_title": "Capture this case (Alt+Shift+C)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Capture the case on this page"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "identity"
+  ],
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
+  }
+}

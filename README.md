@@ -5,66 +5,64 @@
 
 # Citation Capture
 
-**Every citation error is a write-off. Every missed source is a risk. This tool eliminates both.**
+**Log every case the moment you find it, tagged to the matter you're working on.**
 
-Citation Capture is a one-click browser tool that logs legal citations to a private Google Sheet at the moment of research — with zero friction, zero infrastructure cost, and zero data leaving your control.
-
-Built on the same architecture used by journalists and content creators for attribution tracking, adapted for the specific demands of legal practice.
+Citation Capture is a free Chrome extension for legal research. One click on a case page reads the case name, citation, court and date into a box you can edit, tags it with your current matter and section, and saves it. Captures stay in your browser and export as CSV. There is no server, and nothing you capture passes through the developer.
 
 ---
 
 ## The Problem It Solves
 
-Legal research is non-linear. Attorneys and clerks jump between Westlaw, Fastcase, CourtListener, Google Scholar, and slip opinions — often across multiple matters in a single session. Citations get copied into scratch documents, sticky notes, browser tabs left open "just in case."
+Legal research is non-linear. Attorneys and clerks jump between Westlaw, Fastcase, CourtListener, Google Scholar, and slip opinions, often across several matters in one session. Citations get copied into scratch documents, sticky notes, and browser tabs left open "just in case."
 
 Then the brief is due.
 
 - **Time lost reconstructing sources** that were found but not logged
 - **Write-offs** when you can't bill for time you can't document
-- **Citation errors** from transcription — wrong reporter, wrong page, wrong year
-- **Malpractice exposure** from missed controlling authority that was found but lost in the shuffle
+- **Citation errors** from transcription: wrong reporter, wrong page, wrong year
+- **Missed authority** that was found once and lost in the shuffle
 
-Citation Capture closes the loop at the moment of discovery, before anything gets lost.
+Citation Capture closes the loop at the moment of discovery.
 
 ---
 
 ## What It Does
 
-A single click on any legal research page:
+Click the toolbar button, or press **Alt+Shift+C**, on a case page:
 
-1. **Captures** case name, citation, court, date, and source URL from the page
-2. **Logs** a formatted Bluebook citation to your private Google Sheet
-3. **Tags** the citation with the current matter and document section you're working on
-4. **Confirms** with a one-line alert — then you're back to work
+1. **Reads** the case name, citation, court and date from the page into a confirm box you can edit
+2. **Shows** a Bluebook-style citation as you go, for you to check before you file
+3. **Tags** it with the matter and section typed at the top of the popup
+4. **Saves** it to a list in your browser when you press Save, or copies the citation with one more click
 
-The entire interaction takes under two seconds.
+The popup shows your latest 20 captures and keeps up to 500. **Export CSV** gives you all of them as a spreadsheet file. Saving straight to a Google Sheet in your own Drive is written but switched off until it is set up (see [Google Sheets](#google-sheets-optional-not-yet-switched-on)).
 
 ---
 
-## Why This Architecture
+## Where It Works
 
-Citation Capture runs on **Google Apps Script** — Google's free serverless platform. This means:
+| Source | What is filled in for you | Checked on live pages |
+| ------ | ------------------------- | --------------------- |
+| CourtListener | case name, citation, court, date | Yes, two cases (Nov 2026) |
+| Google Scholar | case name, citation, court, year | Not yet |
+| Westlaw | case name and link; you type the citation | Not yet |
+| Lexis | case name and link; you type the citation | Not yet |
+| Fastcase / vLex | case name and link; you type the citation | Not yet |
+| Any other page | page title and link; you type the rest | n/a |
 
-- **Zero infrastructure cost** — Google hosts your endpoint, permanently, for free
-- **Your data stays private** — logs write to your own Google Sheet, not a third-party database
-- **No login, no subscription, no vendor** — you own the entire stack
-- **Each attorney gets their own instance** — complete data isolation by design
+"Not yet" means the page reader is written from the sites' known structure but hasn't been tried on a real page. Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
 
-This is not a SaaS product. It is a personal tool that each user deploys once and owns permanently.
+Typed citations are tidied when you leave the box: `384 us 436` becomes `384 U.S. 436`.
 
 ---
 
 ## Matter Tagging
 
-Before starting research on a new matter, run one command:
+Type the matter and section at the top of the popup before you start:
 
-```bash
-setmatter "Smith v. Jones" "Argument II.A"
-```
+> Matter: `Smith v. Jones` · Section: `Argument II.A`
 
-Every citation logged until the next `setmatter` call is automatically tagged with that matter and section. Switch matters in two seconds, no context lost.
-
-The current matter is served locally so the bookmarklet can read it without any cloud dependency.
+Every capture is tagged with them until you change them, and they're remembered when you close the browser.
 
 ---
 
@@ -74,90 +72,101 @@ The current matter is served locally so the bookmarklet can read it without any 
 | ------ | ------- |
 | A | Timestamp |
 | B | Case name |
-| C | Citation (Bluebook formatted) |
+| C | Citation |
 | D | Court |
 | E | Date decided |
 | F | Matter / document section |
 | G | Source URL |
-| H | Full Bluebook string |
+| H | Full Bluebook-style string |
+
+The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
+
+The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
 
 ---
 
-## Source Coverage
+## Privacy
 
-| Source | Case name | Citation | Court | Date |
-| ------ | --------- | -------- | ----- | ---- |
-| Google Scholar | ✅ | ✅ | ✅ | ✅ |
-| CourtListener | ✅ | ✅ | ✅ | ✅ |
-| Fastcase | ✅ | partial | ✅ | ✅ |
-| Westlaw | ✅ | — | ✅ | ✅ |
-| Lexis | ✅ | — | ✅ | ✅ |
-| Slip opinion (PDF) | ✅ | — | ✅ | — |
+- **What it reads:** only the tab you're on, and only when you click the button or press the shortcut. It has no permission to read any site in the background.
+- **Where your data goes:** your captures, matter and section are stored in Chrome on your computer. Export CSV writes a file to your computer.
+- **Nothing goes to the developer.** There is no server, no analytics, and no account with us.
+- **Google Sheets, once switched on:** only if you choose to sign in. The extension then uses Google's `drive.file` permission, which lets it see only the one sheet it creates, nothing else in your Drive.
+- **Clear list** removes your captures from the browser. Removing the extension removes everything it stored.
 
-Westlaw and Lexis use obfuscated markup — case name and court are reliably captured; citation string requires manual confirmation. Google Scholar and CourtListener are fully automated.
+Permissions it asks for: `activeTab` and `scripting` (read the page you clicked on), `storage` (keep your list), and `identity` (Google sign-in, used only if Sheets is switched on and you choose it).
+
+---
+
+## Install (for testing)
+
+Citation Capture isn't in the Chrome Web Store yet. To try it now:
+
+1. On this repo's GitHub page, click **Code**, then **Download ZIP**, and unzip it somewhere it can stay.
+2. In Chrome, open `chrome://extensions`.
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the **extension** folder inside the unzipped folder.
+5. Click the puzzle-piece icon in the toolbar and pin **Citation Capture**.
+6. Open a case on CourtListener and click the icon, or press **Alt+Shift+C**.
+
+If you move the folder, Chrome loses the extension; load it again from the new place. After you download a newer version, click the reload arrow on the extension's card in `chrome://extensions`.
+
+---
+
+## Google Sheets (optional, not yet switched on)
+
+The code to save each capture to a "Citation Capture" sheet in your own Google Drive is in `extension/src/sheets.js`. It needs a Google OAuth client ID, which the project owner sets up once. Until then the popup says it isn't set up, and everything else works.
+
+To switch it on:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), make a project and turn on the **Google Sheets API**.
+2. Set up the OAuth consent screen with only the `https://www.googleapis.com/auth/drive.file` scope.
+3. Make an OAuth client of type **Chrome Extension**, using the extension's ID from `chrome://extensions`.
+4. An unpacked extension's ID changes if its folder moves, so keep the folder in one place, or add the store's public `key` to `manifest.json` once the item exists in the Chrome Web Store dashboard.
+5. Replace `YOUR_CLIENT_ID.apps.googleusercontent.com` in `extension/manifest.json` with the client ID, and reload the extension.
+
+A client ID is not a secret, but never commit a client *secret* or API key; this extension doesn't need either.
+
+So far the Sheets code has only been run against a stand-in for Google in the tests, not against the real one.
+
+---
+
+## Development
+
+No build step. The extension loads from `extension/` as it is.
+
+```bash
+npm install
+npm test
+```
+
+Run these from the repo root. The tests use Node's built-in test runner with jsdom, on hand-built pages modeled on each site's structure (`test/fixtures/`). They live outside `extension/` so `node_modules` never ships with it.
+
+To check whether the page readers still match a live site, open a case page, open Chrome DevTools (F12), paste `tools/selector-check.js` into the Console and press Enter. It only reads the page and prints a table of what each selector finds.
+
+[SPEC.md](SPEC.md) says what version 1 does and the checklist for calling it done.
 
 ---
 
 ## The ROI Case
 
+*This is an illustration, not measured data.*
+
 A mid-size litigation firm with 10 associates averaging 2 hours per week on citation reconstruction and error correction:
 
 - **20 hours/week** of non-billable or written-off time
 - **At \$300/hr blended rate: \$6,000/week, \$312,000/year**
-- **Setup time per attorney: 20 minutes**
+- **Setup time per attorney: a few minutes to install the extension**
 - **Cost: $0**
-
-Citation errors that reach a filed brief carry additional risk that is harder to quantify and easier to avoid.
 
 ---
 
 ## Status
 
-Architecture proven. Core bookmarklet and logging pipeline complete (adapted from production image attribution tooling). Legal-specific DOM scrapers and Bluebook formatting logic in development.
-
-**If you are interested in early access or want to shape the feature roadmap, open an issue or reach out directly.**
+Version 0.1, in testing. It can be loaded unpacked as above; it isn't in the Chrome Web Store yet. If you'd like early access or want to shape what comes next, open an issue.
 
 ---
 
-## Technical Overview
-
-```text
-[Browser Bookmarklet]
-       ↓ (one click on any case page)
-[Scrapes citation metadata from DOM]
-       ↓ (GET request)
-[Google Apps Script endpoint — free, hosted by Google]
-       ↓ (formats Bluebook citation)
-[Your Google Sheet — citation logged]
-```
-
-```text
-[setmatter "Smith v. Jones" "Arg II.A"]
-       ↓
-[~/.citation-matter — plain text]
-       ↓
-[Local title server on port 9876]
-       ↓
-[Bookmarklet reads current matter on each click]
-```
-
----
-
-## Deployment
-
-Each user deploys their own instance. Setup takes approximately 20 minutes:
-
-1. Copy `Code.gs` into a new Google Apps Script project
-2. Add API credentials to Script Properties
-3. Deploy as a Web App
-4. Install the bookmarklet
-5. Run `setmatter` before each research session
-
-Full setup instructions in [SETUP.md](SETUP.md) *(coming soon)*.
-
----
-
-*Built on proven zero-infrastructure architecture. Your data. Your sheet. Your tool.*
+*No server. Your data. Your sheet. Your tool.*
 
 ---
 

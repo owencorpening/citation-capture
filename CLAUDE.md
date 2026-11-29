@@ -2,94 +2,61 @@
 
 ## Status
 - **State:** In Progress
-- **Next action:** Validate DOM scraping manually on Google Scholar and CourtListener before writing any code.
-- **Last updated:** 2026-04-28
+- **Next action:** Owen loads `extension/` unpacked in Chrome (README, "Install (for testing)") and tries it on a CourtListener case; then runs `tools/selector-check.js` on 5 Google Scholar case pages and sends back the tables.
+- **Last updated:** 2026-11-29
 
 ## What this is
 
-A legal citation logging tool built on the same architecture as `~/dev/image-capture`. A browser bookmarklet scrapes citation metadata from legal research pages and logs formatted Bluebook citations to a private Google Sheet via Google Apps Script. A local matter-tagging system lets attorneys tag citations to the current brief/matter without any cloud dependency.
+A legal citation logger. v1 is a Chrome Manifest V3 extension in `extension/`: one click on a case page reads case name, citation, court and date, shows them in an editable confirm box, tags them with the current matter and section, and saves to the browser, a CSV export, or a Google Sheet in the user's own Drive. There is no server. **SPEC.md is the source of truth for v1** (scope, permissions, definition of done).
 
-**Status: pitch + architecture stage. No code written yet beyond this README.**
+The earlier design (bookmarklet → per-user Apps Script web app → Google Sheet, with `setmatter` and a local title server on port 9876, adapted from `~/dev/image-capture`) is replaced for v1. It may come back later as a do-it-yourself option.
 
-## Sister repo
+## Layout
 
-`~/dev/image-capture` is the proven implementation of this architecture — read it first. Everything here is an adaptation of that pipeline:
+- `extension/` — the extension (no build step; load unpacked from this folder)
+  - `manifest.json`
+  - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
+  - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string, CSV
+  - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
+  - `popup.html`, `popup.js`, `popup.css` — the UI
+- `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
+- `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
+- `docs/pitch.html` — swipeable pitch deck; keep its claims in step with the README
+- `brand/` — README banners from the brand kit (see `brand/license.txt`)
 
-- Bookmarklet → Apps Script → Google Sheet is identical
-- Local title server pattern (port 9876, systemd service) is identical
-- `setmatter` is the same as `setimage` — writes a plain text file, served locally
-- `npm run deploy` pattern for minification and service restarts should be replicated here
-
-## What needs to be built
-
-### 1. Bookmarklet (`bookmarklet.js`)
-
-Same structure as image-capture bookmarklet. Key differences:
-
-- Instead of scraping `og:image`, scrape citation metadata from the page DOM
-- Instead of downloading an image, just log and confirm
-- Fetch current matter from `http://localhost:9876/` (same title server pattern)
-- Pass `caseName`, `citation`, `court`, `dateCided`, `postTitle` (matter), `url`, `token` to Apps Script
-
-**DOM scraping targets by source:**
-
-| Source | Case name selector | Citation |
-| ------ | ----------------- | -------- |
-| Google Scholar | `#gsl_case_name` | `#gsl_reference` |
-| CourtListener | `h1#case-name` | `.citations` |
-| Fastcase | `.case-name` | `.citation` |
-| Westlaw | `.co_headtext` | manual fallback |
-| Lexis | `.titletext` | manual fallback |
-
-Fallback for all: `document.title` usually contains the case name.
-
-### 2. Apps Script (`Code.gs`)
-
-Same structure as image-capture Code.gs. Key differences:
-
-- Accept params: `caseName`, `citation`, `court`, `dateDecided`, `matter`, `url`, `token`
-- Build Bluebook string server-side: `caseName, citation (court dateDecided).`
-- Append row to sheet with columns A–H as documented in README
-- No external API calls needed (unlike image-capture which calls Pexels/Unsplash)
-
-### 3. `setmatter.sh`
-
-Same as `setimage.sh` but simpler — no series/part mapping needed. Just writes whatever the user passes to `~/.citation-matter`:
+## Commands
 
 ```bash
-setmatter "Smith v. Jones" "Argument II.A"
-# writes "Smith v. Jones — Argument II.A" to ~/.citation-matter
+npm install && npm test   # from the repo root
 ```
 
-### 4. Matter title server
+## Source notes
 
-Identical to `image-title-server.py` in image-capture — serves `~/.citation-matter` on port 9876. Can literally be copied and pointed at the different config file.
+| Source | How it is read | Verified on a live page |
+| --- | --- | --- |
+| CourtListener | first `h1` = case name; first `h4` beside it = court; `li` starting "Citations:"; first date in the header | Yes, 2026-11-29 (Miranda v. Arizona; State v. Grant) |
+| Google Scholar | `#gsl_case_name`, `#gsl_reference`, then `document.title` ("Case, cite - Court Year - Google Scholar") | No: Scholar sent the cloud browser to a Google sign-in |
+| Westlaw / Lexis / Fastcase | case name from `.co_headtext` / `.titletext` / `.case-name`, else `document.title`; citation typed by the user | No |
 
-### 5. `deploy.sh` and `package.json`
+Docs rule: README, SPEC.md and `docs/pitch.html` claim only what has been checked; anything unchecked is labeled "not yet" or listed under SPEC.md's "Not checked yet".
 
-Copy from image-capture, adjust file names.
+The OAuth client ID in `manifest.json` is a placeholder. Owen creates the Google Cloud project and client himself; never paste keys or secrets into chat or commits.
 
 ## Target users
 
-- Associates at litigation firms doing heavy research
+- Law students (moot court, clinics, law review)
 - Law clerks (federal and state)
-- Law review editors
-- Advanced law students (moot court, clinics)
+- Solo and small-firm attorneys
+- Associates at litigation firms (later; firm IT and Google-account policies get in the way)
 
 ## Pitch contacts
 
 - Owen's friend (recent law grad, daily citation work pain)
 - Owen's brother (senior attorney, Bates ~'83, signs the checks)
 
-## Key selling points (from README)
+## Key selling points
 
 - Zero cost, zero vendor, data stays private
-- 20-minute setup, permanent ownership
-- ROI case: 10 associates × 2hrs/week × $300/hr = $312K/year in recoverable time
-- Malpractice risk reduction is the closer for senior attorneys
-
-## What to validate before building
-
-1. Does the DOM scraping actually work on Google Scholar and CourtListener? (Test manually first)
-2. Is Bluebook formatting consistent enough to automate, or does it need per-source logic?
-3. Do target users already have Google Sheets in their workflow, or is that friction?
+- A few minutes to install
+- "Bluebook-style", never "Bluebook" in the product name (trademark of the Harvard Law Review Association)
+- The ROI numbers in the README are an illustration, not data; keep them out of the store listing
