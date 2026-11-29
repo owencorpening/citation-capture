@@ -55,3 +55,9 @@ test('CSV has the README columns and defuses formulas', () => {
   assert.match(lines[1], /^"2026-11-29 12:00","'=HYPERLINK\(""x""\)","1 U\.S\. 1"/);
   assert.match(lines[1], /"Smith v\. Jones — Arg ""II"""/);
 });
+
+test('a typed citation is tidied, and Westlaw or Lexis cites are kept when typed', () => {
+  assert.equal(F.normalizeCitation('384 us 436'), '384 U.S. 436');
+  assert.equal(F.normalizeCitation('45 so 3d 12'), '45 So. 3d 12');
+  assert.equal(F.normalizeCitation('2024 WL 1234567'), '2024 WL 1234567');
+});

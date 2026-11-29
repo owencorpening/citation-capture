@@ -73,3 +73,17 @@ test('any other page uses the title', () => {
   assert.equal(d.manual, true);
   assert.equal(d.caseName, 'Roe v. Wade - Some Site');
 });
+
+test('Lexis and Fastcase: case name only, citation typed by hand (fixtures not checked live)', () => {
+  for (const [file, url, source] of [
+    ['lexis-case.html', 'https://plus.lexis.com/document/?pdmfid=1', 'lexis'],
+    ['fastcase-case.html', 'https://app.vlex.com/vid/miranda-1', 'fastcase'],
+  ]) {
+    const d = S.scrapePage(load(file, url), url);
+    assert.equal(d.source, source);
+    assert.equal(d.manual, true);
+    assert.equal(d.caseName, 'Miranda v. Arizona');
+    assert.deepEqual(d.allCitations, []);
+    assert.equal(d.url, url);
+  }
+});

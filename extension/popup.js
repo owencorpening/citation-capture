@@ -124,7 +124,7 @@
     });
     captures.unshift(capture);
     await saveStorage();
-    setStatus('Saved.');
+    setStatus(d.citation ? 'Saved.' : 'Saved without a citation. You can add it in your sheet or CSV.');
     if (sheetsOn()) {
       try {
         await S.appendRows([F.toRow(capture)], false);
@@ -215,6 +215,11 @@
     $('matter').addEventListener('input', () => chrome.storage.local.set({ matter: $('matter').value }));
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     fields.forEach((f) => $(f).addEventListener('input', updatePreview));
+    // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
+    $('citation').addEventListener('blur', () => {
+      const tidy = F.normalizeCitation($('citation').value);
+      if (tidy !== $('citation').value.trim()) { $('citation').value = tidy; updatePreview(); }
+    });
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
     $('export').addEventListener('click', onExport);
