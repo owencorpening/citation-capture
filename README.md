@@ -33,7 +33,7 @@ Citation Capture closes the loop at the moment of discovery, before anything get
 A single click on any legal research page:
 
 1. **Captures** case name, citation, court, date, and source URL from the page
-2. **Logs** a formatted Bluebook citation to your private Google Sheet
+2. **Logs** a Bluebook-style citation to your private Google Sheet
 3. **Tags** the citation with the current matter and document section you're working on
 4. **Confirms** with a one-line alert — then you're back to work
 
@@ -43,28 +43,24 @@ The entire interaction takes under two seconds.
 
 ## Why This Architecture
 
-Citation Capture runs on **Google Apps Script** — Google's free serverless platform. This means:
+Citation Capture is a browser extension with no server behind it. This means:
 
-- **Zero infrastructure cost** — Google hosts your endpoint, permanently, for free
-- **Your data stays private** — logs write to your own Google Sheet, not a third-party database
-- **No login, no subscription, no vendor** — you own the entire stack
-- **Each attorney gets their own instance** — complete data isolation by design
+- **Zero infrastructure cost** — there is nothing to host
+- **Your data stays private** — citations stay in your browser, or go to a Google Sheet in your own Drive if you sign in, never to a third-party database
+- **One narrow Google permission** — the extension can see only the sheet it creates, nothing else in your Drive
+- **Works without Google** — copy, keep a local list, and export CSV without signing in
 
-This is not a SaaS product. It is a personal tool that each user deploys once and owns permanently.
+This is not a SaaS product. Nothing you capture ever passes through the developer.
 
 ---
 
 ## Matter Tagging
 
-Before starting research on a new matter, run one command:
+Before starting research on a new matter, type the matter and section in the extension's popup:
 
-```bash
-setmatter "Smith v. Jones" "Argument II.A"
-```
+> Matter: `Smith v. Jones` · Section: `Argument II.A`
 
-Every citation logged until the next `setmatter` call is automatically tagged with that matter and section. Switch matters in two seconds, no context lost.
-
-The current matter is served locally so the bookmarklet can read it without any cloud dependency.
+Every citation logged until you change it is tagged with that matter and section. Switch matters in two seconds, no context lost. Nothing about the matter leaves your browser unless you save to your own sheet.
 
 ---
 
@@ -74,37 +70,39 @@ The current matter is served locally so the bookmarklet can read it without any 
 | ------ | ------- |
 | A | Timestamp |
 | B | Case name |
-| C | Citation (Bluebook formatted) |
+| C | Citation |
 | D | Court |
 | E | Date decided |
 | F | Matter / document section |
 | G | Source URL |
-| H | Full Bluebook string |
+| H | Full Bluebook-style string |
 
 ---
 
-## Source Coverage
+## Planned Source Coverage
 
 | Source | Case name | Citation | Court | Date |
 | ------ | --------- | -------- | ----- | ---- |
-| Google Scholar | ✅ | ✅ | ✅ | ✅ |
-| CourtListener | ✅ | ✅ | ✅ | ✅ |
-| Fastcase | ✅ | partial | ✅ | ✅ |
-| Westlaw | ✅ | — | ✅ | ✅ |
-| Lexis | ✅ | — | ✅ | ✅ |
-| Slip opinion (PDF) | ✅ | — | ✅ | — |
+| CourtListener | planned | planned | planned | planned |
+| Google Scholar | planned | planned | planned | planned |
+| Fastcase | planned | manual entry | manual entry | manual entry |
+| Westlaw | planned | manual entry | manual entry | manual entry |
+| Lexis | planned | manual entry | manual entry | manual entry |
+| Any other page | from the page title | manual entry | manual entry | manual entry |
 
-Westlaw and Lexis use obfuscated markup — case name and court are reliably captured; citation string requires manual confirmation. Google Scholar and CourtListener are fully automated.
+Everything captured lands in an editable confirm box before it is saved, so a page that changes its layout costs a few keystrokes, not a wrong citation.
 
 ---
 
 ## The ROI Case
 
+*This is an illustration, not measured data.*
+
 A mid-size litigation firm with 10 associates averaging 2 hours per week on citation reconstruction and error correction:
 
 - **20 hours/week** of non-billable or written-off time
 - **At \$300/hr blended rate: \$6,000/week, \$312,000/year**
-- **Setup time per attorney: 20 minutes**
+- **Setup time per attorney: a few minutes to install the extension**
 - **Cost: $0**
 
 Citation errors that reach a filed brief carry additional risk that is harder to quantify and easier to avoid.
@@ -113,7 +111,7 @@ Citation errors that reach a filed brief carry additional risk that is harder to
 
 ## Status
 
-Architecture proven. Core bookmarklet and logging pipeline complete (adapted from production image attribution tooling). Legal-specific DOM scrapers and Bluebook formatting logic in development.
+In development. Nothing ships yet. The browser extension is being built in `extension/`; see [SPEC.md](SPEC.md) for what version 1 does and when it counts as done.
 
 **If you are interested in early access or want to shape the feature roadmap, open an issue or reach out directly.**
 
@@ -122,42 +120,24 @@ Architecture proven. Core bookmarklet and logging pipeline complete (adapted fro
 ## Technical Overview
 
 ```text
-[Browser Bookmarklet]
-       ↓ (one click on any case page)
-[Scrapes citation metadata from DOM]
-       ↓ (GET request)
-[Google Apps Script endpoint — free, hosted by Google]
-       ↓ (formats Bluebook citation)
-[Your Google Sheet — citation logged]
-```
-
-```text
-[setmatter "Smith v. Jones" "Arg II.A"]
+[Toolbar button or Alt+Shift+C on a case page]
        ↓
-[~/.citation-matter — plain text]
+[Reads case name, citation, court and date from the page you are on]
        ↓
-[Local title server on port 9876]
+[Editable confirm box, tagged with the matter and section from the popup]
        ↓
-[Bookmarklet reads current matter on each click]
+[Saved in your browser · copied · exported as CSV · or appended to your own Google Sheet]
 ```
 
 ---
 
-## Deployment
+## Install
 
-Each user deploys their own instance. Setup takes approximately 20 minutes:
-
-1. Copy `Code.gs` into a new Google Apps Script project
-2. Add API credentials to Script Properties
-3. Deploy as a Web App
-4. Install the bookmarklet
-5. Run `setmatter` before each research session
-
-Full setup instructions in [SETUP.md](SETUP.md) *(coming soon)*.
+Install will be from the Chrome Web Store once version 1 ships.
 
 ---
 
-*Built on proven zero-infrastructure architecture. Your data. Your sheet. Your tool.*
+*Zero infrastructure. Your data. Your sheet. Your tool.*
 
 ---
 
