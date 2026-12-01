@@ -39,6 +39,10 @@
     'Wisconsin': 'Wis.', 'Wyoming': 'Wyo.', 'District of Columbia': 'D.C.',
   };
 
+  const STATE_REPORTER = new RegExp('^(?:' + Object.values(STATES).map((a) => a.replace(/[.\s]/g, '').toUpperCase()).join('|') +
+    ')(?:ST|APP)?(?:2D|3D|4TH|5TH)?$');
+  function stateReporter(key) { return STATE_REPORTER.test(key); }
+
   const CIRCUITS = {
     first: '1st', second: '2d', third: '3d', fourth: '4th', fifth: '5th', sixth: '6th',
     seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th', eleventh: '11th',
@@ -62,14 +66,41 @@
     return canon ? m[1] + ' ' + canon + ' ' + squish(m[3]) : c;
   }
 
-  // Pick one citation from a parallel list: drop LEXIS and WL database cites,
-  // prefer the U.S. Reports, else keep the page's first.
+  // Reporters by kind, keyed like REPORTERS (see reporterKey).
+  const FEDERAL = new Set(['F', 'F2D', 'F3D', 'F4TH', 'FSUPP', 'FSUPP2D', 'FSUPP3D', 'FAPPX', 'FEDAPPX', 'BR', 'FRD']);
+  const REGIONAL = new Set(['A', 'A2D', 'A3D', 'NE', 'NE2D', 'NE3D', 'NW', 'NW2D', 'SE', 'SE2D', 'SW', 'SW2D', 'SW3D',
+    'P', 'P2D', 'P3D', 'SO', 'SO2D', 'SO3D', 'CALRPTR', 'CALRPTR2D', 'CALRPTR3D', 'NYS', 'NYS2D', 'NYS3D']);
+  const SCOTUS_UNOFFICIAL = new Set(['SCT', 'LED', 'LED2D']);
+  // A state's own reporter: its Bluebook abbreviation, maybe with "St." or
+  // "App." and a series ("N.Y.", "Cal. 3d", "Ohio St. 3d", "Cal. App. 4th").
+  const NEVER = /\bLEXIS\b|\bWL\b|\bA\.\s?L\.\s?R\./; // database cites and A.L.R. annotations
+
+  // How good a citation is to cite: 0 best. Specialty reporters (U.S.P.Q.,
+  // Media L. Rep., Cal. Comp. Cases ...) and anything unknown come last.
+  function citationRank(cite) {
+    if (NEVER.test(cite)) return 9;
+    if (/^\d{4}-[A-Za-z.]+-\d+$/.test(cite)) return 2; // public-domain cite, e.g. 2023-Ohio-2720
+    const m = cite.match(/^(\d+)\s+(.+?)\s+(\d[\d,\s-]*)$/);
+    if (!m) return 8;
+    const key = reporterKey(m[2]);
+    if (key === 'US') return 0;
+    if (FEDERAL.has(key)) return 1;
+    if (stateReporter(key)) return 2;
+    if (REGIONAL.has(key)) return 3;
+    if (SCOTUS_UNOFFICIAL.has(key)) return 4;
+    return 8;
+  }
+
+  // Pick one citation from a parallel list: the U.S. Reports, then a federal
+  // reporter, then the state's official reporter, then the regional one (P.2d,
+  // N.E.). LEXIS and WL cites, A.L.R. annotations and specialty reporters are
+  // used only when the page lists nothing else. Ties keep the page's order.
   function pickCitation(list) {
-    const cites = (list || []).map(squish).filter(Boolean);
-    const printed = cites.filter((c) => !/\bLEXIS\b|\bWL\b/.test(c));
-    const pool = printed.length ? printed : cites;
-    const us = pool.find((c) => / U\.? ?S\.? \d/.test(c));
-    return normalizeCitation(us || pool[0] || '');
+    const cites = (list || []).map(squish).filter(Boolean).map(normalizeCitation);
+    if (!cites.length) return '';
+    let best = cites[0];
+    for (const c of cites) if (citationRank(c) < citationRank(best)) best = c;
+    return best;
   }
 
   function closeUp(prefix, state) {
@@ -82,14 +113,50 @@
     return STATES[n] || null;
   }
 
+  // Courts whose names don't follow the usual pattern (Bluebook T1, T7). A high
+  // court can be a "Court of Appeals" (N.Y., Md. before 2022, D.C.), a "Supreme
+  // Judicial Court" (Mass., Me.) or a "Supreme Court of Appeals" (W. Va.); New
+  // York's "Supreme Court" is a trial court.
+  const COURT_EXCEPTIONS = [
+    [/^(?:U\.?S\.? )?Court of Appeals,? (?:for the )?(?:D\.C\.|District of Columbia) Circuit$/i, 'D.C. Cir.'],
+    [/^(?:New York Court of Appeals|Court of Appeals of (?:the State of )?New York)$/i, 'N.Y.'],
+    [/^(?:Maryland Court of Appeals|Court of Appeals of Maryland)$/i, 'Md.'],
+    [/^(?:District of Columbia Court of Appeals|Court of Appeals (?:of|for) the District of Columbia)$/i, 'D.C.'],
+    [/^(?:Massachusetts Supreme Judicial Court|Supreme Judicial Court of Massachusetts)$/i, 'Mass.'],
+    [/^(?:Maine Supreme Judicial Court|Supreme Judicial Court of Maine)$/i, 'Me.'],
+    [/^(?:West Virginia Supreme Court(?: of Appeals)?|Supreme Court of Appeals of West Virginia)$/i, 'W. Va.'],
+    [/Appellate Division/i, null], // New York: handled below with the department left off
+    [/^(?:New York Supreme Court|Supreme Court of (?:the State of )?New York)$/i, 'N.Y. Sup. Ct.'],
+    [/^(?:California Court of Appeal|Court of Appeal of California)s?$/i, 'Cal. Ct. App.'],
+  ];
+
   // Court name as a page shows it -> the court part of the parenthetical.
-  // Returns '' when the reporter already names the court (U.S. Supreme Court).
+  // Returns '' when the reporter already names the court: the U.S. Reports,
+  // or a state's own reporter for its high court ("248 N.Y. 339") or for its
+  // intermediate court ("Cal. App. 4th").
   function courtAbbrev(court, citation) {
+    const abbr = courtName(court, citation);
+    const m = squish(citation).match(/^\d+\s+(.+?)\s+\d/);
+    if (!abbr || !m) return abbr;
+    const key = reporterKey(m[1]);
+    const state = Object.values(STATES).find((a) => abbr === a || abbr === a + ' Ct. App.');
+    if (!state || !stateReporter(key)) return abbr;
+    const sameState = key.startsWith(state.replace(/[.\s]/g, '').toUpperCase());
+    const appReporter = /APP/.test(key);
+    return sameState && appReporter === /Ct\. App\.$/.test(abbr) ? '' : abbr;
+  }
+
+  function courtName(court, citation) {
     const c = squish(court);
     const cite = squish(citation);
     if (!c) return '';
     if (/^(the )?Supreme Court( of the United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) {
       return /\b(U\.S\.|S\. Ct\.|L\. Ed\.)/.test(cite) ? '' : 'U.S.';
+    }
+    for (const [re, abbr] of COURT_EXCEPTIONS) {
+      if (!re.test(c)) continue;
+      if (abbr) return abbr;
+      if (/New York/i.test(c)) return 'N.Y. App. Div.';
     }
     let m = c.match(/Court of Appeals,? (?:for the )?(\w+) Circuit/i);
     if (m) {
