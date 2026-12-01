@@ -68,19 +68,54 @@
     };
   }
 
-  // Google Scholar case page. Not yet confirmed on a live page: Scholar sent
-  // the test browser to a Google sign-in. The title is read as
-  // "Case, cite - Court Year - Google Scholar".
+  // Bluebook never abbreviates "United States" as a party ("US v. Microsoft Corp.").
+  function partyNames(name) {
+    return String(name || '').replace(/^U\.?S\.? v\./, 'United States v.').replace(/ v\. U\.?S\.?$/, ' v. United States');
+  }
+
+  // Google Scholar case page, as saved on 2026-12-01 (test/fixtures/scholar-*):
+  // the title reads "Short Name, Cite - Court Year - Google Scholar", and the
+  // opinion (#gs_opinion) opens with <center> lines: every citation ("17
+  // Cal.3d 425 (1976)", "551 P.2d 334"), the full caption, the docket, the
+  // court ("Supreme Court of California."), then the dates ("Decided June
+  // 28, 2001." or a bare "November 14, 1932."). #gsl_case_name holds the full
+  // caption in capitals ("BROWN ET AL. v. BOARD OF EDUCATION OF TOPEKA ET
+  // AL."), so the title's short name is used instead.
   function scrapeScholar(doc) {
-    const fromTitle = String(doc.title || '').match(/^(.+?),\s*(.+?)\s+-\s+(.+?)\s+(\d{4})\s+-\s+Google Scholar$/);
-    const caseName = text(doc.querySelector('#gsl_case_name')) || (fromTitle ? fromTitle[1] : cleanTitle(doc.title));
+    const title = String(doc.title || '').replace(/\s+-\s+Google Scholar$/, '');
+    const parts = title.split(/\s+-\s+/);
+    // The citation is the last "volume reporter page" after a comma, so a name
+    // with a comma in it ("Borland Intern., Inc.") stays whole.
+    const head = (parts[0] || '').match(/^(.*\S),\s*(\d+\s+\S.*?\s+\d+)$/);
+    const tail = (parts[1] || '').match(/^(.*\S)\s+(\d{4})$/);
+    const op = doc.querySelector('#gs_opinion');
+    const lines = op ? Array.from(op.querySelectorAll('center')).slice(0, 15).map(text) : [];
+
+    const citations = [];
+    let i = 0;
+    for (; i < lines.length; i++) {
+      const cite = lines[i].replace(/\s*\(\d{4}\)\.?$/, '');
+      if (/^\d+\s+\S.*?\s+\d+$/.test(cite)) citations.push(cite);
+      else break;
+    }
+    const rest = lines.slice(i);
+    const courtLine = rest.find((l) => /\bCourt\b/.test(l) && !MONTH_DATE.test(l));
+    let date = '';
+    for (const l of rest) {
+      const decided = l.match(/^Decided:?\s+(.*)$/i);
+      const bare = !/^(Argued|Reargued|Heard|Submitted|Filed|Rehearing)/i.test(l) && l.match(MONTH_DATE);
+      if (decided && MONTH_DATE.test(decided[1])) { date = decided[1].match(MONTH_DATE)[0]; break; }
+      if (bare && l.replace(/\.$/, '').trim() === bare[0]) { date = bare[0]; break; }
+    }
+
     const ref = text(doc.querySelector('#gsl_reference'));
-    const allCitations = ref ? splitCitations(ref) : fromTitle ? [fromTitle[2]] : [];
+    const allCitations = citations.length ? citations : ref ? splitCitations(ref) : head ? [head[2]] : [];
+    const caseName = head ? head[1] : text(doc.querySelector('#gsl_case_name')) || cleanTitle(doc.title);
     return {
-      caseName,
+      caseName: partyNames(caseName),
       allCitations,
-      court: fromTitle ? fromTitle[3] : '',
-      dateDecided: fromTitle ? fromTitle[4] : '',
+      court: courtLine ? courtLine.replace(/\.$/, '') : tail ? tail[1] : '',
+      dateDecided: date || (tail ? tail[2] : ''),
     };
   }
 

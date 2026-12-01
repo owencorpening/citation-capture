@@ -87,3 +87,36 @@ test('Lexis and Fastcase: case name only, citation typed by hand (fixtures not c
     assert.equal(d.url, url);
   }
 });
+
+// Google Scholar case pages saved from Scholar on 2026-12-01 (test/fixtures/
+// scholar-*.html; the "palsgraf" file is in fact Sinram v. Pennsylvania R.
+// Co., a Second Circuit case citing Palsgraf). Expected values are read from
+// each saved page: the short case name in its title ("US" written out, as
+// Bluebook does), the citation in its header, the court and the decision year.
+function scholarCapture(file) {
+  const url = 'https://scholar.google.com/scholar_case?case=1';
+  const d = S.scrapePage(load(file, url), url);
+  const citation = F.pickCitation(d.allCitations);
+  const court = F.courtAbbrev(d.court, citation);
+  return { source: d.source, caseName: d.caseName, citation, court, year: F.yearOf(d.dateDecided),
+    bluebook: F.bluebook({ caseName: d.caseName, citation, court, dateDecided: d.dateDecided }) };
+}
+
+const SCHOLAR_CASES = [
+  ['scholar-brown.html', { caseName: 'Brown v. Board of Education', citation: '347 U.S. 483', court: '', year: '1954',
+    bluebook: 'Brown v. Board of Education, 347 U.S. 483 (1954).' }],
+  ['scholar-palsgraf.html', { caseName: 'Sinram v. Pennsylvania R. Co.', citation: '61 F.2d 767', court: '2d Cir.', year: '1932',
+    bluebook: 'Sinram v. Pennsylvania R. Co., 61 F.2d 767 (2d Cir. 1932).' }],
+  ['scholar-tarasoff.html', { caseName: 'Tarasoff v. Regents of University of California', citation: '17 Cal. 3d 425', court: '', year: '1976',
+    bluebook: 'Tarasoff v. Regents of University of California, 17 Cal. 3d 425 (1976).' }],
+  ['scholar-microsoft.html', { caseName: 'United States v. Microsoft Corp.', citation: '253 F.3d 34', court: 'D.C. Cir.', year: '2001',
+    bluebook: 'United States v. Microsoft Corp., 253 F.3d 34 (D.C. Cir. 2001).' }],
+  ['scholar-lotus.html', { caseName: 'Lotus Development Corp. v. Borland Intern., Inc.', citation: '49 F.3d 807', court: '1st Cir.', year: '1995',
+    bluebook: 'Lotus Development Corp. v. Borland Intern., Inc., 49 F.3d 807 (1st Cir. 1995).' }],
+];
+
+for (const [file, want] of SCHOLAR_CASES) {
+  test(`Google Scholar saved page: ${want.caseName}`, () => {
+    assert.deepEqual(scholarCapture(file), { source: 'scholar', ...want });
+  });
+}

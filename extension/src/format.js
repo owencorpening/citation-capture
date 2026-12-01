@@ -62,8 +62,23 @@
     if (ohio) return ohio[1] + '-Ohio-' + ohio[2];
     const m = c.match(/^(\d+)\s+(.+?)\s+(\d[\d,\s-]*)$/);
     if (!m) return c;
-    const canon = REPORTERS[reporterKey(m[2])];
+    const canon = REPORTERS[reporterKey(m[2])] || stateReporterName(reporterKey(m[2]));
     return canon ? m[1] + ' ' + canon + ' ' + squish(m[3]) : c;
+  }
+
+  // A state's own reporter in Bluebook form, from its key: "CAL3D" -> "Cal. 3d",
+  // "NY2D" -> "N.Y.2d", "OHIOST3D" -> "Ohio St. 3d", "CALAPP4TH" -> "Cal. App.
+  // 4th". A series closes up after single capitals (N.Y.2d), else takes a space.
+  function stateReporterName(key) {
+    if (!stateReporter(key)) return '';
+    const abbrs = Object.values(STATES).sort((a, b) => b.length - a.length);
+    const state = abbrs.find((a) => key.startsWith(a.replace(/[.\s]/g, '').toUpperCase()));
+    if (!state) return '';
+    const rest = key.slice(state.replace(/[.\s]/g, '').length).match(/^(ST)?(APP)?(2D|3D|4TH|5TH)?$/);
+    if (!rest) return '';
+    let name = state + (rest[1] ? ' St.' : '') + (rest[2] ? ' App.' : '');
+    if (rest[3]) name += (/(?:^|\s)(?:[A-Z]\.)+$/.test(name) ? '' : ' ') + rest[3].toLowerCase();
+    return name;
   }
 
   // Reporters by kind, keyed like REPORTERS (see reporterKey).
@@ -150,7 +165,7 @@
     const c = squish(court);
     const cite = squish(citation);
     if (!c) return '';
-    if (/^(the )?Supreme Court( of the United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) {
+    if (/^(the )?Supreme Court( of (the )?United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) {
       return /\b(U\.S\.|S\. Ct\.|L\. Ed\.)/.test(cite) ? '' : 'U.S.';
     }
     for (const [re, abbr] of COURT_EXCEPTIONS) {
