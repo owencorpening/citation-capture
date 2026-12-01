@@ -31,28 +31,28 @@ test('D.C. Circuit: "Court of Appeals for the D.C. Circuit" is D.C. Cir. (United
   assert.deepEqual(popupFields('cl10'), { citation: '253 F.3d 34', court: 'D.C. Cir.' });
 });
 
-test('New York Court of Appeals is the high court: N.Y., left off with the N.Y. Reports (MacPherson, Palsgraf)', () => {
+test('New York Court of Appeals is the high court: N.Y. (MacPherson, Palsgraf)', () => {
   assert.equal(savedPage('cl17').court, 'New York Court of Appeals');
-  assert.deepEqual(popupFields('cl17'), { citation: '217 N.Y. 382', court: '' });
+  assert.deepEqual(popupFields('cl17'), { citation: '217 N.Y. 382', court: 'N.Y.' });
   // Palsgraf's page lists an A.L.R. annotation first.
   assert.equal(savedPage('cl16').citations[0], '59 A.L.R. 1253');
-  assert.deepEqual(popupFields('cl16'), { citation: '248 N.Y. 339', court: '' });
+  assert.deepEqual(popupFields('cl16'), { citation: '248 N.Y. 339', court: 'N.Y.' });
   assert.equal(F.courtAbbrev('New York Court of Appeals', '162 N.E. 99'), 'N.Y.');
 });
 
 test('the official reporter is picked over A.L.R. annotations, workers\' comp cases and the regional reporter (Tarasoff, Li)', () => {
   assert.equal(savedPage('cl18').citations[0], '83 A.L.R. 3d 1166');
-  assert.deepEqual(popupFields('cl18'), { citation: '17 Cal. 3d 425', court: '' });
+  assert.deepEqual(popupFields('cl18'), { citation: '17 Cal. 3d 425', court: 'Cal.' });
   assert.equal(savedPage('cl19').citations[0], '40 Cal. Comp. Cases 258');
-  assert.deepEqual(popupFields('cl19'), { citation: '13 Cal. 3d 804', court: '' });
+  assert.deepEqual(popupFields('cl19'), { citation: '13 Cal. 3d 804', court: 'Cal.' });
 });
 
 test('the cases that already passed still come out right', () => {
-  assert.deepEqual(popupFields('cl01'), { citation: '384 U.S. 436', court: '' }); // Miranda
+  assert.deepEqual(popupFields('cl01'), { citation: '384 U.S. 436', court: 'U.S.' }); // Miranda
   assert.deepEqual(popupFields('cl08'), { citation: '159 F.2d 169', court: '2d Cir.' }); // Carroll Towing
   assert.deepEqual(popupFields('cl15'), { citation: '750 F.3d 1339', court: 'Fed. Cir.' }); // Oracle v. Google
-  assert.deepEqual(popupFields('cl20'), { citation: '24 Cal. 2d 453', court: '' }); // Escola
-  assert.deepEqual(popupFields('cl21'), { citation: '196 Va. 493', court: '' }); // Lucy v. Zehmer
+  assert.deepEqual(popupFields('cl20'), { citation: '24 Cal. 2d 453', court: 'Cal.' }); // Escola
+  assert.deepEqual(popupFields('cl21'), { citation: '196 Va. 493', court: 'Va.' }); // Lucy v. Zehmer
 });
 
 test('pickCitation ranks: U.S., federal, official state, regional, then S. Ct.; database cites and A.L.R. last', () => {
@@ -78,9 +78,24 @@ test('courtAbbrev: high courts with unusual names, and the circuits', () => {
     ['New York Supreme Court', '1 N.Y.S.3d 1', 'N.Y. Sup. Ct.'],
     ['Appellate Division of the Supreme Court of the State of New York', '1 N.Y.S.3d 1', 'N.Y. App. Div.'],
     ['California Court of Appeal', '1 P.3d 1', 'Cal. Ct. App.'],
-    ['California Court of Appeal', '100 Cal. App. 4th 1', ''],
+    ['California Court of Appeal', '100 Cal. App. 4th 1', 'Cal. Ct. App.'],
     ['California Supreme Court', '551 P.2d 334', 'Cal.'],
     ['Supreme Court of Virginia', '84 S.E.2d 516', 'Va.'],
   ];
   for (const [court, cite, want] of cases) assert.equal(F.courtAbbrev(court, cite), want, court + ' + ' + cite);
+});
+
+test('the court is always in the Court field; the Bluebook string leaves it out when the reporter names it', () => {
+  const pairs = [
+    ['U.S.', '384 U.S. 436', true], ['U.S.', '86 S. Ct. 1602', true],
+    ['N.Y.', '248 N.Y. 339', true], ['N.Y.', '3 N.Y.2d 137', true], ['N.Y.', '162 N.E. 99', false],
+    ['Cal.', '17 Cal. 3d 425', true], ['Cal.', '551 P.2d 334', false], ['Cal.', '100 Cal. App. 4th 1', false],
+    ['Cal. Ct. App.', '100 Cal. App. 4th 1', true], ['Cal. Ct. App.', '17 Cal. 3d 425', false],
+    ['Va.', '196 Va. 493', true], ['9th Cir.', '239 F.3d 1004', false],
+  ];
+  for (const [court, cite, named] of pairs) assert.equal(F.reporterNamesCourt(court, cite), named, court + ' + ' + cite);
+  assert.equal(F.bluebook({ caseName: 'Palsgraf v. Long Island R.R. Co.', citation: '248 N.Y. 339', court: 'N.Y.', dateDecided: 'May 29, 1928' }),
+    'Palsgraf v. Long Island R.R. Co., 248 N.Y. 339 (1928).');
+  assert.equal(F.bluebook({ caseName: 'Palsgraf v. Long Island R.R. Co.', citation: '162 N.E. 99', court: 'N.Y.', dateDecided: 'May 29, 1928' }),
+    'Palsgraf v. Long Island R.R. Co., 162 N.E. 99 (N.Y. 1928).');
 });

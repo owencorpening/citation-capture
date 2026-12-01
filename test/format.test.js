@@ -22,8 +22,8 @@ test('pickCitation prefers U.S. Reports and skips LEXIS', () => {
 });
 
 test('courtAbbrev', () => {
-  assert.equal(F.courtAbbrev('Supreme Court of the United States', '384 U.S. 436'), '');
-  assert.equal(F.courtAbbrev('Supreme Court', '384 U.S. 436'), '');
+  assert.equal(F.courtAbbrev('Supreme Court of the United States', '384 U.S. 436'), 'U.S.');
+  assert.equal(F.courtAbbrev('Supreme Court', '384 U.S. 436'), 'U.S.');
   assert.equal(F.courtAbbrev('Ohio Court of Appeals', '2023-Ohio-2720'), 'Ohio Ct. App.');
   assert.equal(F.courtAbbrev('Court of Appeals for the Ninth Circuit', '1 F.4th 1'), '9th Cir.');
   assert.equal(F.courtAbbrev('Court of Appeals, 2nd Circuit', '1 F.4th 1'), '2d Cir.');

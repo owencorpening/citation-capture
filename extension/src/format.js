@@ -145,29 +145,35 @@
     [/^(?:California Court of Appeal|Court of Appeal of California)s?$/i, 'Cal. Ct. App.'],
   ];
 
-  // Court name as a page shows it -> the court part of the parenthetical.
-  // Returns '' when the reporter already names the court: the U.S. Reports,
-  // or a state's own reporter for its high court ("248 N.Y. 339") or for its
-  // intermediate court ("Cal. App. 4th").
+  // Court name as a page shows it -> its Bluebook abbreviation, always filled
+  // in ("U.S.", "N.Y.", "9th Cir."), so the Court column is never blank.
+  // Whether it goes in the citation's parenthetical is bluebook()'s call
+  // (see reporterNamesCourt).
   function courtAbbrev(court, citation) {
-    const abbr = courtName(court, citation);
+    return courtName(court, citation);
+  }
+
+  // True when the reporter already says which court decided the case, so
+  // Bluebook leaves the court out of the parenthetical: the U.S. Reports, S. Ct.
+  // and L. Ed. for the Supreme Court; a state's own reporter for its high
+  // court ("248 N.Y. 339") or, with "App.", for its intermediate court.
+  function reporterNamesCourt(court, citation) {
+    const abbr = squish(court);
     const m = squish(citation).match(/^\d+\s+(.+?)\s+\d/);
-    if (!abbr || !m) return abbr;
+    if (!abbr || !m) return false;
     const key = reporterKey(m[1]);
+    if (abbr === 'U.S.') return key === 'US' || SCOTUS_UNOFFICIAL.has(key);
     const state = Object.values(STATES).find((a) => abbr === a || abbr === a + ' Ct. App.');
-    if (!state || !stateReporter(key)) return abbr;
+    if (!state || !stateReporter(key)) return false;
     const sameState = key.startsWith(state.replace(/[.\s]/g, '').toUpperCase());
-    const appReporter = /APP/.test(key);
-    return sameState && appReporter === /Ct\. App\.$/.test(abbr) ? '' : abbr;
+    return sameState && /APP/.test(key) === /Ct\. App\.$/.test(abbr);
   }
 
   function courtName(court, citation) {
     const c = squish(court);
     const cite = squish(citation);
     if (!c) return '';
-    if (/^(the )?Supreme Court( of (the )?United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) {
-      return /\b(U\.S\.|S\. Ct\.|L\. Ed\.)/.test(cite) ? '' : 'U.S.';
-    }
+    if (/^(the )?Supreme Court( of (the )?United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) return 'U.S.';
     for (const [re, abbr] of COURT_EXCEPTIONS) {
       if (!re.test(c)) continue;
       if (abbr) return abbr;
@@ -213,11 +219,13 @@
     return m ? m[1] : '';
   }
 
-  // "Case Name, Citation (Court Year)." A draft for the user to check.
+  // "Case Name, Citation (Court Year)." A draft for the user to check. The
+  // court is left out when the reporter already names it ("384 U.S. 436 (1966)").
   function bluebook({ caseName, citation, court, dateDecided }) {
     const name = squish(caseName);
     const cite = squish(citation);
-    const paren = [squish(court), yearOf(dateDecided)].filter(Boolean).join(' ');
+    const shownCourt = reporterNamesCourt(court, cite) ? '' : squish(court);
+    const paren = [shownCourt, yearOf(dateDecided)].filter(Boolean).join(' ');
     let out = name;
     if (cite) out += (out ? ', ' : '') + cite;
     if (paren) out += (out ? ' ' : '') + '(' + paren + ')';
@@ -250,7 +258,7 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  const api = { normalizeCitation, pickCitation, courtAbbrev, yearOf, bluebook,
+  const api = { normalizeCitation, pickCitation, courtAbbrev, reporterNamesCourt, yearOf, bluebook,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;
