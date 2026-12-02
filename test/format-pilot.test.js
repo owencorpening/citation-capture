@@ -99,3 +99,10 @@ test('the court is always in the Court field; the Bluebook string leaves it out 
   assert.equal(F.bluebook({ caseName: 'Palsgraf v. Long Island R.R. Co.', citation: '162 N.E. 99', court: 'N.Y.', dateDecided: 'May 29, 1928' }),
     'Palsgraf v. Long Island R.R. Co., 162 N.E. 99 (N.Y. 1928).');
 });
+
+test('T6: a lone "R." before a company word is the railroad; an initial is not', () => {
+  assert.equal(F.bluebookCaseName('Sinram v. Pennsylvania R. Co.'), 'Sinram v. Pa. R.R. Co.');
+  assert.equal(F.bluebookCaseName('Smith v. Baltimore & Ohio Railroad Co.'), 'Smith v. Baltimore & Ohio R.R. Co.');
+  assert.equal(F.bluebookCaseName('Palsgraf v. Long Island R.R. Co.'), 'Palsgraf v. Long Island R.R. Co.');
+  assert.equal(F.bluebookCaseName('John R. Smith v. Jones'), 'John R. Smith v. Jones');
+});

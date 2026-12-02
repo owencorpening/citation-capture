@@ -191,6 +191,9 @@
     let out = p.replace(/\bUnited States\b/g, '\u0000');
     for (const [name, abbr] of STATE_RE) out = out.replace(name, '$1' + abbr);
     for (const [re, abbr] of T6_RE) out = out.replace(re, '$1' + abbr);
+    // A lone "R." before a company word is the railroad: "Pennsylvania R. Co." -> "Pa. R.R. Co."
+    // (anywhere else "R." may be someone's initial, so it's left alone).
+    out = out.replace(/(^|\s)R\.(?=\s+(?:Co\.|Corp\.|Company|Corporation)(?:$|[\s,]))/g, '$1R.R.');
     return out.replace(/\u0000/g, 'United States');
   }
 

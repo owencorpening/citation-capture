@@ -110,7 +110,7 @@ const SCHOLAR_CASES = [
   ['scholar-brown.html', { caseName: 'Brown v. Board of Education', citation: '347 U.S. 483', regionalCitation: '', court: 'U.S.', year: '1954',
     bluebook: 'Brown v. Bd. of Educ., 347 U.S. 483 (1954).' }],
   ['scholar-sinram.html', { caseName: 'Sinram v. Pennsylvania R. Co.', citation: '61 F.2d 767', regionalCitation: '', court: '2d Cir.', year: '1932',
-    bluebook: 'Sinram v. Pa. R. Co., 61 F.2d 767 (2d Cir. 1932).' }],
+    bluebook: 'Sinram v. Pa. R.R. Co., 61 F.2d 767 (2d Cir. 1932).' }],
   ['scholar-tarasoff.html', { caseName: 'Tarasoff v. Regents of University of California', citation: '17 Cal. 3d 425',
     regionalCitation: '551 P.2d 334', court: 'Cal.', year: '1976',
     bluebook: 'Tarasoff v. Regents of Univ. of Cal., 551 P.2d 334 (Cal. 1976).' }],
