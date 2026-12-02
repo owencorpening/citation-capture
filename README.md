@@ -72,16 +72,17 @@ Every capture is tagged with them until you change them, and they're remembered 
 | ------ | ------- |
 | A | Timestamp |
 | B | Case name |
-| C | Citation |
-| D | Court |
-| E | Date decided |
-| F | Matter / document section |
-| G | Source URL |
-| H | Full Bluebook-style string |
+| C | Citation (the official reporter for a state case) |
+| D | Regional citation (P.2d, N.E.2d … for a state case, when the page lists one) |
+| E | Court |
+| F | Date decided |
+| G | Matter / document section |
+| H | Source URL |
+| I | Full Bluebook-style string |
 
 The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
 
-The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
+The Bluebook-style string cites a state case to its regional reporter with the court, as in *Tarasoff v. Regents of Univ. of Cal.*, 551 P.2d 334 (Cal. 1976), and abbreviates the case name by the Bluebook's Table T6 (and T10 for place names). It leaves the court out when the reporter already names it (384 U.S. 436 (1966)). The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
 
 ---
 

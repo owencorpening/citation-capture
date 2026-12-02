@@ -51,7 +51,7 @@ test('CSV has the README columns and defuses formulas', () => {
     court: '', dateDecided: '1999', matter: 'Smith v. Jones', section: 'Arg "II"', url: 'https://example.com' }]);
   const lines = csv.trim().split('\r\n');
   assert.equal(lines[0], F.HEADERS.map((h) => '"' + h + '"').join(','));
-  assert.equal(F.HEADERS.length, 8);
+  assert.equal(F.HEADERS.length, 9);
   assert.match(lines[1], /^"2026-11-29 12:00","'=HYPERLINK\(""x""\)","1 U\.S\. 1"/);
   assert.match(lines[1], /"Smith v\. Jones — Arg ""II"""/);
 });

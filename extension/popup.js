@@ -7,7 +7,7 @@
   const SHOWN = 20;
 
   const $ = (id) => document.getElementById(id);
-  const fields = ['caseName', 'citation', 'court', 'dateDecided'];
+  const fields = ['caseName', 'citation', 'regionalCitation', 'court', 'dateDecided'];
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -97,6 +97,7 @@
       const citation = F.pickCitation(data.allCitations);
       $('caseName').value = data.caseName || '';
       $('citation').value = citation;
+      $('regionalCitation').value = F.pickRegional(data.allCitations);
       $('court').value = F.courtAbbrev(data.court, citation);
       $('dateDecided').value = data.dateDecided || '';
       if (data.manual) {
@@ -216,10 +217,10 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     fields.forEach((f) => $(f).addEventListener('input', updatePreview));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
-    $('citation').addEventListener('blur', () => {
-      const tidy = F.normalizeCitation($('citation').value);
-      if (tidy !== $('citation').value.trim()) { $('citation').value = tidy; updatePreview(); }
-    });
+    ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('blur', () => {
+      const tidy = F.normalizeCitation($(id).value);
+      if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
+    }));
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
     $('export').addEventListener('click', onExport);

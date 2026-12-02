@@ -42,6 +42,9 @@
   const STATE_REPORTER = new RegExp('^(?:' + Object.values(STATES).map((a) => a.replace(/[.\s]/g, '').toUpperCase()).join('|') +
     ')(?:ST|APP)?(?:2D|3D|4TH|5TH)?$');
   function stateReporter(key) { return STATE_REPORTER.test(key); }
+  // T10 place names in case names, longest first ("West Virginia" before "Virginia").
+  const STATE_RE = Object.entries(STATES).filter(([name, abbr]) => name !== abbr).sort((a, b) => b[0].length - a[0].length)
+    .map(([name, abbr]) => [new RegExp('(^|[\\s(,])' + name + '(?=$|[\\s),])', 'g'), abbr]);
 
   const CIRCUITS = {
     first: '1st', second: '2d', third: '3d', fourth: '4th', fifth: '5th', sixth: '6th',
@@ -83,8 +86,10 @@
 
   // Reporters by kind, keyed like REPORTERS (see reporterKey).
   const FEDERAL = new Set(['F', 'F2D', 'F3D', 'F4TH', 'FSUPP', 'FSUPP2D', 'FSUPP3D', 'FAPPX', 'FEDAPPX', 'BR', 'FRD']);
-  const REGIONAL = new Set(['A', 'A2D', 'A3D', 'NE', 'NE2D', 'NE3D', 'NW', 'NW2D', 'SE', 'SE2D', 'SW', 'SW2D', 'SW3D',
-    'P', 'P2D', 'P3D', 'SO', 'SO2D', 'SO3D', 'CALRPTR', 'CALRPTR2D', 'CALRPTR3D', 'NYS', 'NYS2D', 'NYS3D']);
+  // West's regional reporters, and its two single-state ones (Cal. Rptr., N.Y.S.).
+  const REGIONAL_ONLY = new Set(['A', 'A2D', 'A3D', 'NE', 'NE2D', 'NE3D', 'NW', 'NW2D', 'SE', 'SE2D', 'SW', 'SW2D', 'SW3D',
+    'P', 'P2D', 'P3D', 'SO', 'SO2D', 'SO3D']);
+  const REGIONAL = new Set([...REGIONAL_ONLY, 'CALRPTR', 'CALRPTR2D', 'CALRPTR3D', 'NYS', 'NYS2D', 'NYS3D']);
   const SCOTUS_UNOFFICIAL = new Set(['SCT', 'LED', 'LED2D']);
   // A state's own reporter: its Bluebook abbreviation, maybe with "St." or
   // "App." and a series ("N.Y.", "Cal. 3d", "Ohio St. 3d", "Cal. App. 4th").
@@ -116,6 +121,82 @@
     let best = cites[0];
     for (const c of cites) if (citationRank(c) < citationRank(best)) best = c;
     return best;
+  }
+
+  // The regional reporter cite (P.2d, N.E.2d ...) of a state case, when the
+  // page lists one besides the official cite the Citation field holds; ''
+  // otherwise. Cal. Rptr. and N.Y.S. aren't regional.
+  function pickRegional(list) {
+    const cites = (list || []).map(squish).filter(Boolean).map(normalizeCitation);
+    const official = pickCitation(cites);
+    const regional = cites.find((c) => {
+      const m = c.match(/^(\d+)\s+(.+?)\s+(\d[\d,\s-]*)$/);
+      return m && REGIONAL_ONLY.has(reporterKey(m[2]));
+    });
+    return regional && regional !== official ? regional : '';
+  }
+
+  // Bluebook Table T6 (words in case names) and T10 (place names), as used
+  // in citations. Each entry: the word's forms, then the abbreviation.
+  const T6 = [
+    ['Academy', 'Acad.'], ['Administrative|Administration', 'Admin.'], ['Administrator', "Adm'r"], ['Administratrix', "Adm'x"],
+    ['America|American', 'Am.'], ['And', '&'], ['Associate', 'Assoc.'], ['Association', "Ass'n"], ['Atlantic', 'Atl.'],
+    ['Authority', 'Auth.'], ['Automobile|Automotive', 'Auto.'], ['Avenue', 'Ave.'], ['Board', 'Bd.'],
+    ['Broadcast|Broadcasting', 'Broad.'], ['Brotherhood', 'Bhd.'], ['Brothers', 'Bros.'], ['Building', 'Bldg.'],
+    ['Business', 'Bus.'], ['Casualty', 'Cas.'], ['Center|Centre', 'Ctr.'], ['Central', 'Cent.'], ['Chemical', 'Chem.'],
+    ['Coalition', 'Coal.'], ['College', 'Coll.'], ['Commission', "Comm'n"], ['Commissioner', "Comm'r"],
+    ['Committee', 'Comm.'], ['Communication|Communications', "Commc'n"], ['Community', 'Cmty.'], ['Company', 'Co.'],
+    ['Compensation', 'Comp.'], ['Condominium', 'Condo.'], ['Congress|Congressional', 'Cong.'],
+    ['Consolidated', 'Consol.'], ['Construction', 'Constr.'], ['Continental', "Cont'l"], ['Cooperative', 'Coop.'],
+    ['Corporation', 'Corp.'], ['Correction|Corrections|Correctional', 'Corr.'], ['Defense', 'Def.'],
+    ['Department', "Dep't"], ['Detention', 'Det.'], ['Development', 'Dev.'], ['Director', 'Dir.'], ['Discount', 'Disc.'],
+    ['Distributor|Distributing', 'Distrib.'], ['District', 'Dist.'], ['Division', 'Div.'], ['East|Eastern', 'E.'],
+    ['Economic|Economics|Economical|Economy', 'Econ.'], ['Education|Educational', 'Educ.'],
+    ['Electric|Electrical|Electricity|Electronic', 'Elec.'], ['Engineer', "Eng'r"], ['Engineering', "Eng'g"],
+    ['Enterprise', 'Enter.'], ['Entertainment', 'Ent.'], ['Environment', "Env't"], ['Environmental', 'Envtl.'],
+    ['Equality', 'Equal.'], ['Equipment', 'Equip.'], ['Exchange', 'Exch.'], ['Executive', 'Exec.'], ['Executor', "Ex'r"],
+    ['Executrix', "Ex'x"], ['Federal', 'Fed.'], ['Federation', "Fed'n"], ['Fidelity', 'Fid.'],
+    ['Finance|Financial|Financing', 'Fin.'], ['Foundation', 'Found.'], ['General', 'Gen.'], ['Government', "Gov't"],
+    ['Guaranty', 'Guar.'], ['Hospital', 'Hosp.'], ['Housing', 'Hous.'], ['Incorporated', 'Inc.'], ['Indemnity', 'Indem.'],
+    ['Independent', 'Indep.'], ['Industry|Industries|Industrial', 'Indus.'], ['Information', 'Info.'],
+    ['Institute|Institution', 'Inst.'], ['Insurance', 'Ins.'], ['International|Intern\\.', "Int'l"], ['Investment', 'Inv.'],
+    ['Laboratory|Laboratories', 'Lab.'], ['Liability', 'Liab.'], ['Limited', 'Ltd.'], ['Litigation', 'Litig.'],
+    ['Machine|Machinery', 'Mach.'], ['Maintenance', 'Maint.'], ['Management', 'Mgmt.'], ['Manufacturer', 'Mfr.'],
+    ['Manufacturing', 'Mfg.'], ['Maritime', 'Mar.'], ['Market', 'Mkt.'], ['Marketing', 'Mktg.'], ['Mechanic|Mechanical', 'Mech.'],
+    ['Medical|Medicine', 'Med.'], ['Memorial', "Mem'l"], ['Merchant|Merchandise|Merchandising', 'Merch.'],
+    ['Metropolitan', 'Metro.'], ['Mortgage', 'Mortg.'], ['Municipal', 'Mun.'], ['Mutual', 'Mut.'], ['National', "Nat'l"],
+    ['North|Northern', 'N.'], ['Northeast|Northeastern', 'Ne.'], ['Northwest|Northwestern', 'Nw.'], ['Number', 'No.'],
+    ['Organization|Organizing', 'Org.'], ['Pacific', 'Pac.'], ['Partnership', "P'ship"], ['Personal|Personnel', 'Pers.'],
+    ['Pharmaceutic|Pharmaceutics|Pharmaceutical', 'Pharm.'], ['Preserve|Preservation', 'Pres.'], ['Probation', 'Prob.'],
+    ['Product|Products|Production', 'Prod.'], ['Professional', "Prof'l"], ['Property', 'Prop.'], ['Protection', 'Prot.'],
+    ['Public', 'Pub.'], ['Publication', "Publ'n"], ['Publishing', "Publ'g"], ['Railroad', 'R.R.'], ['Railway', 'Ry.'],
+    ['Refining', 'Ref.'], ['Regional', "Reg'l"], ['Rehabilitation', 'Rehab.'], ['Reproduction|Reproductive', 'Reprod.'],
+    ['Resource|Resources', 'Res.'], ['Restaurant', 'Rest.'], ['Retirement', 'Ret.'], ['Road', 'Rd.'], ['Savings', 'Sav.'],
+    ['School|Schools', 'Sch.'], ['Science', 'Sci.'], ['Secretary', "Sec'y"], ['Security|Securities', 'Sec.'],
+    ['Service|Services', 'Serv.'], ['Shareholder', "S'holder"], ['Social', 'Soc.'], ['Society', "Soc'y"],
+    ['South|Southern', 'S.'], ['Southeast|Southeastern', 'Se.'], ['Southwest|Southwestern', 'Sw.'],
+    ['Steamship|Steamships', 'S.S.'], ['Street', 'St.'], ['Subcommittee', 'Subcomm.'], ['Surety', 'Sur.'],
+    ['System|Systems', 'Sys.'], ['Technology', 'Tech.'], ['Telecommunication|Telecommunications', 'Telecomm.'],
+    ['Telephone|Telegraph', 'Tel.'], ['Temporary', 'Temp.'], ['Township', 'Twp.'], ['Transcontinental', 'Transcon.'],
+    ['Transport|Transportation', 'Transp.'], ['Trustee', 'Tr.'], ['Turnpike', 'Tpk.'], ['Uniform', 'Unif.'],
+    ['University', 'Univ.'], ['Utility|Utilities', 'Util.'], ['Village', 'Vill.'], ['West|Western', 'W.'],
+  ];
+  const T6_RE = T6.map(([forms, abbr]) => [new RegExp('(^|[\\s(,])(?:' + forms + ')(?=$|[\\s),])', 'g'), abbr]);
+
+  // A party name with T6 words and T10 place names abbreviated. "United States"
+  // never is, and a place that is the whole party ("Arizona") stays whole.
+  function abbreviateParty(party) {
+    const p = squish(party);
+    if (/^(the )?United States( of America)?$/i.test(p) || STATES[p]) return p;
+    let out = p.replace(/\bUnited States\b/g, '\u0000');
+    for (const [name, abbr] of STATE_RE) out = out.replace(name, '$1' + abbr);
+    for (const [re, abbr] of T6_RE) out = out.replace(re, '$1' + abbr);
+    return out.replace(/\u0000/g, 'United States');
+  }
+
+  // The case name as it goes in a citation: each party abbreviated by T6/T10.
+  function bluebookCaseName(name) {
+    return squish(name).split(/\s+v\.\s+/).map(abbreviateParty).join(' v. ');
   }
 
   function closeUp(prefix, state) {
@@ -221,9 +302,11 @@
 
   // "Case Name, Citation (Court Year)." A draft for the user to check. The
   // court is left out when the reporter already names it ("384 U.S. 436 (1966)").
-  function bluebook({ caseName, citation, court, dateDecided }) {
-    const name = squish(caseName);
-    const cite = squish(citation);
+  // A state case with a regional cite (P.2d, N.E.2d ...) is cited to the
+  // regional reporter, with the court: "551 P.2d 334 (Cal. 1976)".
+  function bluebook({ caseName, citation, regionalCitation, court, dateDecided }) {
+    const name = bluebookCaseName(caseName);
+    const cite = squish(regionalCitation) || squish(citation);
     const shownCourt = reporterNamesCourt(court, cite) ? '' : squish(court);
     const paren = [shownCourt, yearOf(dateDecided)].filter(Boolean).join(' ');
     let out = name;
@@ -232,7 +315,7 @@
     return out ? out + '.' : '';
   }
 
-  const HEADERS = ['Timestamp', 'Case name', 'Citation', 'Court', 'Date decided',
+  const HEADERS = ['Timestamp', 'Case name', 'Citation', 'Regional citation', 'Court', 'Date decided',
     'Matter / section', 'Source URL', 'Full Bluebook-style string'];
 
   function matterLabel(matter, section) {
@@ -240,7 +323,7 @@
   }
 
   function toRow(capture) {
-    return [capture.timestamp, capture.caseName, capture.citation, capture.court,
+    return [capture.timestamp, capture.caseName, capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
       bluebook(capture)].map((v) => (v == null ? '' : String(v)));
   }
@@ -258,7 +341,7 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  const api = { normalizeCitation, pickCitation, courtAbbrev, reporterNamesCourt, yearOf, bluebook,
+  const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, reporterNamesCourt, yearOf, bluebook,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

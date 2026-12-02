@@ -50,12 +50,12 @@ test('connect creates one sheet with the README headers', async () => {
   assert.strictEqual(store.sheet.sheetId, 'S1');
 });
 
-test('appendRows posts RAW rows to Citations!A:H', async () => {
+test('appendRows posts RAW rows to Citations!A:I (one column per header)', async () => {
   const { calls } = setup({ responses: [{ status: 200, json: { spreadsheetId: 'S1' } }, { status: 200, json: {} }] });
   await sheets.connect();
   await sheets.appendRows([['a', 'b']], false);
   const u = calls[1].url;
-  assert.ok(u.startsWith('https://sheets.googleapis.com/v4/spreadsheets/S1/values/Citations!A%3AH:append'), u);
+  assert.ok(u.startsWith('https://sheets.googleapis.com/v4/spreadsheets/S1/values/Citations!A%3AI:append'), u);
   assert.ok(u.includes('valueInputOption=RAW'));
   assert.deepStrictEqual(calls[1].body, { values: [['a', 'b']] });
   assert.strictEqual(calls[1].auth, 'Bearer tok0');
