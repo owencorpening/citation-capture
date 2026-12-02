@@ -66,6 +66,10 @@ Every capture is tagged with them until you change them, and they're remembered 
 
 ---
 
+## Bookmarklet
+
+No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or CourtListener case page and shows the case name, citation, court, date and a Bluebook-style citation to copy, in a small box on the page. It saves nothing and sends nothing. Build it with `node tools/build-bookmarklet.js` (writes `dist/bookmarklet.txt` and the install page's button).
+
 ## What Gets Logged
 
 | Column | Content |
