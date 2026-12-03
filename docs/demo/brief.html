@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief</title>
+<style>
+  html, body { margin: 0; background: #fff; color: #1E2226; }
+  body { font: 18px/1.7 Georgia, "Times New Roman", serif; }
+  main { max-width: 560px; margin: 96px auto; padding: 0 24px; }
+  p { margin: 0; outline: none; min-height: 1.7em; caret-color: #1E2226; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Practice brief for the demo video (docs/demo/script.md, clip A-tarasoff).
+       Stands in for a Google Doc so no account picture or name is in shot. -->
+  <p id="brief" contenteditable="true" spellcheck="false">As the court held in&nbsp;</p>
+</main>
+<script>
+  // Cursor ready at the end of the sentence, so Ctrl+V lands right after "in ".
+  function caretToEnd() {
+    var p = document.getElementById('brief');
+    p.focus();
+    var r = document.createRange();
+    r.selectNodeContents(p);
+    r.collapse(false);
+    var s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+  window.addEventListener('load', caretToEnd);
+  window.addEventListener('focus', caretToEnd);
+  // Paste plain text only, so the citation keeps this page's font.
+  document.getElementById('brief').addEventListener('paste', function (e) {
+    e.preventDefault();
+    var t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
+</script>
+</body>
+</html>
