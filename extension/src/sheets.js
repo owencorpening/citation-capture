@@ -111,7 +111,7 @@
     if (!rows || !rows.length) return;
     if (!state.sheetId) await createSheet(interactive);
     const url = () => API + '/' + encodeURIComponent(state.sheetId) + '/values/' +
-      encodeURIComponent(TAB + '!A:H') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS';
+      encodeURIComponent(TAB + '!A:' + String.fromCharCode(64 + deps().format.HEADERS.length)) + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS';
     let res = await call('POST', url(), { values: rows }, interactive);
     if (res.status === 404) {
       // The sheet was deleted from Drive: make a new one and try once more.
