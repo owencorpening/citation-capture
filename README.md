@@ -150,6 +150,23 @@ To check whether the page readers still match a live site, open a case page, ope
 
 [SPEC.md](SPEC.md) says what version 1 does and the checklist for calling it done.
 
+### Recording the demo clips
+
+`tools/record-demo.mjs` records clips A–E from [docs/demo/script.md](docs/demo/script.md) on the live sites. It also checks each clip: it reads the box and compares the text with the script's "Box must show exactly" column.
+
+```bash
+node tools/record-demo.mjs                      # all five clips, live
+node tools/record-demo.mjs --only D-miranda     # just one
+node tools/record-demo.mjs --offline            # test the recorder on the saved pages; nothing is fetched
+```
+
+- **Browser:** Google Chrome with its own fresh profile at `~/.config/citation-capture-demo-chrome`; your everyday profile is never used. The window is 1280 by 800 at 125% zoom, with no extensions and one bookmark, the bookmarklet from `docs/bookmarklet.html`.
+- **Video:** Playwright records only the page area, because GNOME on Wayland doesn't let it film the window. The toolbar and bookmarks bar aren't in shot, so a small dot stands in for the pointer.
+- **The bookmarklet:** it's run by evaluating its exact code, which skips any Content Security Policy check a real bookmark click would face.
+- **Output:** `~/Videos/citation-capture-demo/<clip>.mp4`, `<clip>-frame.png` and `results.json`. Videos are never committed.
+- **Stop rules:** a CAPTCHA, an unusual-traffic page or CourtListener's empty 202 bot check marks the clip "needs Owen" and keeps whatever was filmed. Each site gets two tries per run at most; after that its clips are skipped. Pass `--blocked scholar` (or `courtlistener`) when a site already blocked earlier that day, so it gets only one more try.
+- **Clip A:** it holds 6 s on the box, then clicks Copy, switches to the Brief tab (`docs/demo/brief.html`) and pastes. It checks that the brief then reads "As the court held in " plus the citation, and logs the second Copy was clicked.
+
 ---
 
 ## The ROI Case
