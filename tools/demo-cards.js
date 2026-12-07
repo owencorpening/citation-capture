@@ -2,8 +2,9 @@
 // Renders the demo video's title and end cards (docs/demo/script.md, "Cards
 // and captions") as PNGs in docs/demo/cards/, at 1920x1080 and 1080x1080.
 //
-//   node tools/demo-cards.js                  # end card shows "Install page: address to come"
-//   INSTALL_URL=example.org/x node tools/demo-cards.js
+//   node tools/demo-cards.js                  # end card shows the live install page's address
+//   INSTALL_URL=example.org/x node tools/demo-cards.js   # another address
+//   INSTALL_URL= node tools/demo-cards.js     # "Install page: address to come"
 //
 // Brand colours from brand/notes.txt; lettering in Source Serif 4 and Inter
 // (docs/demo/fonts, SIL OFL). Uses Playwright's bundled Chromium; loads only
@@ -20,6 +21,8 @@ const FONTS = path.join(ROOT, 'docs', 'demo', 'fonts');
 // Inlined as data: URLs, since a page set from a string can't read file:// URLs.
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(FONTS, f)).toString('base64');
 const PLACEHOLDER = 'Install page: address to come';
+// Live since 2026-12-07 (issue #9): oat-tools tools/site/static/tools/citation-capture/.
+const DEFAULT_URL = 'owensappliedthinking.com/tools/citation-capture';
 
 const SIZES = { '1920': [1920, 1080], '1080': [1080, 1080] };
 
@@ -45,7 +48,7 @@ function html(card, w, h, url) {
 }
 
 async function main() {
-  const url = (process.env.INSTALL_URL || '').trim();
+  const url = (process.env.INSTALL_URL ?? DEFAULT_URL).trim();
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const written = [];
