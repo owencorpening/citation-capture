@@ -13,7 +13,7 @@ The checks from "Step 0: prerequisites" in [script.md](script.md), run on Owen's
 | 5 | Brand font | PASS | The brand kit lettering is Source Serif 4 and Inter (brand/notes.txt). Inter is installed (`/usr/share/fonts/opentype/inter/`), so captions use Inter Medium. Source Serif 4 isn't installed system-wide. The cards load it from `docs/demo/fonts/` (copied from oat-standards, SIL OFL), so no fallback is used. |
 | 6 | Chrome demo profile | **FAIL (not checked)** | cc was denied reading Chrome's settings folder, and was told not to change profiles. Owen sets it up and checks it (steps 1 and 2). |
 | 7 | Practice brief page | PASS | `docs/demo/brief.html`: a white page titled Brief, with one editable paragraph "As the court held in ". The cursor goes to the end on load and whenever the tab gets focus, so it's ready after Ctrl+Tab. Paste is plain text only. The column is 560 px wide so the pasted citation stays inside the square crop. |
-| 8 | Title and end cards | PASS, end card pending | Made by `node tools/demo-cards.js` as `docs/demo/cards/{title,end}-{1920,1080}.png`. The end card shows a dashed "Install page: address to come" until the install page is live. Then rerun with `INSTALL_URL=... node tools/demo-cards.js`. |
+| 8 | Title and end cards | PASS, end card pending | Made by `node tools/demo-cards.js` as `docs/demo/cards/{title,end}-{1920,1080}.png`. Since 2026-12-07 the end card shows the live install page's address, owensappliedthinking.com/tools/citation-capture, by default. |
 
 ## What Owen does
 
@@ -27,6 +27,6 @@ The checks from "Step 0: prerequisites" in [script.md](script.md), run on Owen's
 5. **Record F-install last.** First remove the bookmarklet from the bar (right-click it, then Delete). Then open the install page and drag the button back.
 6. **Save the clips** to `~/Videos/citation-capture-demo/` as A-tarasoff, B-brown, C-lotus, D-miranda, E-unsupported and F-install. Any extension works.
 7. **Note when Copy is clicked** in A-tarasoff, in seconds from the start of the clip, and give cc that number. It's `A_COPY`, about 8 s with the 6 s hold. cc then runs `A_COPY=<seconds> tools/render-demo.sh` and checks the frames.
-8. **Wait for the install page** to be live on the site before the final render, because the end card needs its address.
+8. **Render the cards again** with `node tools/demo-cards.js` before the final render, so the end card has the install page's address (live since 2026-12-07).
 
 cc didn't visit Google Scholar or CourtListener, didn't install system packages and didn't change any Chrome profile.
