@@ -71,13 +71,15 @@ Timings fit the 2026-12-07 recordings, where the click comes about 6 s in and Co
 | --- | --- | --- | --- |
 | 1 | 0:00 to 0:03 | Title card | none |
 | 2 | 0:03 to 0:13 | F-install | 1. Drag it to your bookmarks bar. |
-| 3 | 0:13 to 0:21 | A-tarasoff, click to before Copy | 2. Open a case. 3. Click it. |
-| 4 | 0:21 to 0:27 | A-tarasoff, Copy through paste | Copy it into your brief. |
-| 5 | 0:27 to 0:34 | C-lotus | Federal circuits too. |
-| 6 | 0:34 to 0:40 | B-brown | And the Supreme Court. |
-| 7 | 0:40 to 0:47 | D-miranda | Works on CourtListener. |
-| 8 | 0:47 to 0:54 | E-unsupported | It tells you when a page isn't supported. |
-| 9 | 0:54 to 1:05 | End card | none |
+| 3 | 0:13 to 0:17.2 | A-tarasoff, the click to just before Copy | 2. Open a case. 3. Click it. |
+| 4 | 0:17.2 to 0:24.2 | A-tarasoff, the Copy click (1.5 s), then cut to the Brief tab for the paste (5.5 s) | Copy it into your brief. |
+| 5 | 0:24.2 to 0:31.2 | C-lotus | Federal circuits too. |
+| 6 | 0:31.2 to 0:39 | B-brown | And the Supreme Court. |
+| 7 | 0:39 to 0:46 | D-miranda | Works on CourtListener. |
+| 8 | 0:46 to 0:53 | E-unsupported | It tells you when a page isn't supported. |
+| 9 | 0:53 to 1:05 | End card | none |
+
+Timings fit the 2026-12-07 recordings, as in Cut 1.
 
 ## Cards and captions
 
