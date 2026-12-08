@@ -106,5 +106,5 @@ Read docs/demo/script.md (I'll paste the script there first, from my Claude Doc)
 ## Still open
 
 - **Install page address:** done. The page is live at owensappliedthinking.com/tools/citation-capture (2026-12-07), and `node tools/demo-cards.js` puts that address on the end card.
-- **Icons:** the cards leave the icon off until real icons replace the placeholders.
+- **Icons:** the cards leave the icon off. Real icons arrived after Cut 1 and Cut 2 were rendered (`extension/icons/`); a later card render can add them.
 - **Live check:** the clips are also the first test of the bookmarklet on the real sites. A blocked site changes the script.
