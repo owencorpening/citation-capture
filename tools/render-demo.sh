@@ -20,9 +20,12 @@
 #   A-tarasoff: cursor on the bookmark 5.5 s, click 6.2 s (box 6.30 s), Copy
 #               9.1 s ("Copied." 9.17 s), Brief tab 13.29 s, paste 15.90 s
 #   B-brown:    click 6.3 s (box 6.38 s);  D-miranda: click 6.5 s (box 6.62 s)
+#   C-lotus:    click 5.7 s (box 5.78 s);  E-unsupported: click 5.8 s (box 5.88 s)
+#   F-install:  cursor on the button 5.0 s, drag from 6.0 s, on the bar 8.3 s,
+#               dropped 9.3 s (the bar was empty before)
 # Spectacle's "Recording" notice covers the bottom right until about 4 s, so
-# no shot starts before 4.5 s. Cut 1 shows A in three pieces: up to the Copy
-# click, the click itself, and the paste (the 6 s wait between is cut).
+# no shot starts before 4.3 s. Both cuts show A in three pieces: up to the
+# Copy click, the click itself, and the paste (the 6 s wait between is cut).
 # A shot longer than what's left of its clip holds the clip's last frame.
 set -euo pipefail
 
@@ -37,7 +40,8 @@ A_IN="${A_IN:-4.7}"          # cursor heading for the bookmark, 1.5 s before the
 A_COPY="${A_COPY:-8.7}"      # 0.4 s before the Copy click
 A_PASTE="${A_PASTE:-15.1}"   # the Brief tab, 0.8 s before the paste
 B_IN="${B_IN:-4.8}"; D_IN="${D_IN:-5.0}"   # 1.5 s before the click
-C_IN="${C_IN:-1}"; E_IN="${E_IN:-1}"; F_IN="${F_IN:-0}"   # not yet recorded
+C_IN="${C_IN:-4.3}"; E_IN="${E_IN:-4.4}"   # 1.4 s before the click
+F_IN="${F_IN:-4.5}"          # cursor heading for the button, 1.5 s before the drag
 CUTS="${CUTS:-1 2}"
 
 # Where Chrome's bars end, as fractions of the clip's height (2026-12-07
@@ -158,19 +162,21 @@ if [[ " $CUTS " == *" 1 "* ]]; then
   cut_video linkedin-square square <<< "$CUT1"
 fi
 
-# Cut 2: install page, 65 seconds (script.md, "Cut 2"). Its A shots still
-# use the old timing (8 s from A_IN, 6 s from A_COPY): redo them when C, E
-# and F are recorded.
+# Cut 2: install page, 65 seconds (script.md, "Cut 2"). A is 2.8 s shorter
+# than first planned (Copy comes 3 s after the click): B and the end card
+# take the time. Shots past their clip's end hold the last frame (F 1.4 s,
+# C 0.8 s, D 1.25 s, E 1.3 s), all on a still box or the bar.
 [[ " $CUTS " == *" 2 "* ]] && cut_video install-page 1920 <<EOF
 card:title|0|3||
 F-install|$F_IN|10|tr|1. Drag it to your bookmarks bar.
-A-tarasoff|$A_IN|8|tr|2. Open a case. 3. Click it.
-A-tarasoff|$A_COPY|6|top|Copy it into your brief.
+A-tarasoff|$A_IN|4.2|tr|2. Open a case. 3. Click it.
+A-tarasoff|$A_COPY|1.5|tr|Copy it into your brief.
+A-tarasoff|$A_PASTE|5.5|top|Copy it into your brief.
 C-lotus|$C_IN|7|tr|Federal circuits too.
-B-brown|$B_IN|6|tr|And the Supreme Court.
+B-brown|$B_IN|7.8|tr|And the Supreme Court.
 D-miranda|$D_IN|7|tr|Works on CourtListener.
 E-unsupported|$E_IN|7|tr|It tells you when a page isn't supported.
-card:end|0|11||
+card:end|0|12||
 EOF
 
 rm -rf "$WORK"
