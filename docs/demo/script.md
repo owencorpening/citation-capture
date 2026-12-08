@@ -81,6 +81,8 @@ Timings fit the 2026-12-07 recordings, where the click comes about 6 s in and Co
 
 Timings fit the 2026-12-07 recordings, as in Cut 1.
 
+Cut 2 plays in a 600 px player on the install page, so its box and brief shots are zoomed in: a 1920 by 1080 crop of the 4K recording at the page's top right (the box twice its size in the wide view), and the same around the pasted line. F's drag and the click on the bookmark, the first 1.9 s of shot 3, stay wide so the bookmarks bar shows.
+
 ## Cards and captions
 
 - **Colors:** the brand palette in docs/bookmarklet.html: background #6E2A35, text #F4F1EA, accent #D9A93A.
