@@ -55,13 +55,15 @@ If a click does nothing, or the text differs, stop and send the channel the clip
 | # | Time | Source | On screen | Caption |
 | --- | --- | --- | --- | --- |
 | 1 | 0:00 to 0:03 | Title card | Cite a case in one click. Below it: Citation Capture, An OAT tool | none |
-| 2 | 0:03 to 0:11 | A-tarasoff, click to before Copy | The box with the Tarasoff citation | Bluebook-correct: regional reporter, standard abbreviations. |
-| 3 | 0:11 to 0:16 | A-tarasoff, Copy through paste | The citation lands in the brief | Copy. Paste. Done. |
-| 4 | 0:16 to 0:21 | B-brown | The box with the Brown citation | Any case on Google Scholar. |
-| 5 | 0:21 to 0:26 | D-miranda | The box with the Miranda citation | And on CourtListener. |
+| 2 | 0:03 to 0:07.2 | A-tarasoff, the click to just before Copy | The box with the Tarasoff citation | Bluebook-correct: regional reporter, standard abbreviations. |
+| 3 | 0:07.2 to 0:12.7 | A-tarasoff, the Copy click (1.5 s), then cut to the Brief tab for the paste (4 s) | The citation lands in the brief | Copy. Paste. Done. |
+| 4 | 0:12.7 to 0:19.6 | B-brown | The box with the Brown citation | Any case on Google Scholar. |
+| 5 | 0:19.6 to 0:26 | D-miranda | The box with the Miranda citation | And on CourtListener. |
 | 6 | 0:26 to 0:30 | End card | Free. Nothing to install from a store. Sends nothing anywhere. Below it: the install page address | none |
 
-The square version crops each clip to the top-right of the page, where the box opens, so the citation stays readable on a phone.
+The square version crops each clip to the top-right of the page, where the box opens, so the citation stays readable on a phone. The paste is shown at the page's full height, letterboxed, so the whole pasted line fits. The wide version shows the page and the bookmarks bar, never the tabs or the address bar.
+
+Timings fit the 2026-12-07 recordings, where the click comes about 6 s in and Copy about 3 s after it; the in-points are in tools/render-demo.sh.
 
 ## Cut 2: install page, 65 seconds
 
