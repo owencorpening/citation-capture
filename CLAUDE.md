@@ -19,7 +19,9 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string, CSV
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
   - `popup.html`, `popup.js`, `popup.css` — the UI
+  - `icons/` — `icon.svg` (brand-kit tile, 48 px and up), `icon-small.svg` (32 px), `icon-16.svg` (pixel-drawn 16 px); PNGs rebuilt by `python3 tools/render-icons.py`
 - `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
+- `docs/store/` — store-only assets (Edge Add-ons logo 300x300, icon preview sheet); kept out of `extension/`
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
 - `docs/pitch.html` — swipeable pitch deck; keep its claims in step with the README
 - `brand/` — README banners from the brand kit (see `brand/license.txt`)

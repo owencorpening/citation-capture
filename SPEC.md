@@ -70,4 +70,4 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
 - That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
 - The extension loaded in a real Chrome. The popup has been run in jsdom with a stand-in for Chrome's APIs.
-- The icons in `extension/icons/` are placeholders, not the brand kit's.
+- The icons in `extension/icons/` (the brand kit's section-sign tile, with hand-tuned 16 and 32 px files) have been checked in a rendered preview, `docs/store/icon-preview.png`, not yet in a real Chrome or Edge toolbar.
