@@ -52,6 +52,7 @@ CUTS="${CUTS:-1 2}"
 BAR_TOP="${BAR_TOP:-0.0833}"; PAGE_TOP="${PAGE_TOP:-0.1259}"; PAGE_BOTTOM="${PAGE_BOTTOM:-0.9704}"
 BOX_SIDE="${BOX_SIDE:-0.5556}"   # square crop's side for the box, of the height (1200 of 2160)
 BRIEF_W="${BRIEF_W:-1.0185}"     # brief crop's width, of the height (2200 of 2160)
+ZOOM_W="${ZOOM_W:-0.8889}"       # wide zoom crop's width, of the height (1920 of 2160: 1:1 at 4K)
 BRIEF_X="${BRIEF_X:-0.493}"      # ...centred on the pasted line (x 856 to 2930 of 3840), with margins
 
 # Captions: Inter, cream on a 70 percent ink band, bottom centre.
@@ -70,7 +71,10 @@ clip() { # clip NAME -> path of ~/Videos/citation-capture-demo/NAME.*
 
 # shot OUTFILE SIZE(1920|square) SOURCE IN DURATION CROP CAPTION
 #   SOURCE: a clip name, or card:title / card:end
-#   CROP: wide = always the page plus the bookmarks bar, letterboxed.
+#   CROP: wide = the page plus the bookmarks bar, letterboxed; or, for a
+#         box you can read in a small player, zoom = 16:9 at the page's top
+#         right (the box twice the size), zoomtext = 16:9 around the pasted
+#         line in the brief.
 #         square: tr = a square at the top right of the page, where the box
 #         opens; top = the page's full height at the centre, letterboxed, for
 #         the brief after the paste
@@ -91,6 +95,10 @@ shot() {
     elif [ "$size" = square ]; then
       # Scaled to 1080 the box's citation stays readable on a phone.
       fit="crop=ih*$BOX_SIDE:ih*$BOX_SIDE:iw-ow:ih*$PAGE_TOP,scale=$W:$H"
+    elif [ "$crop" = zoom ]; then
+      fit="crop=ih*$ZOOM_W:ih*$ZOOM_W*9/16:iw-ow:ih*$PAGE_TOP,scale=$W:$H"
+    elif [ "$crop" = zoomtext ]; then
+      fit="crop=ih*$BRIEF_W:ih*$BRIEF_W*9/16:iw*$BRIEF_X-ow/2:ih*$PAGE_TOP,scale=$W:$H"
     else
       fit="crop=iw:ih*($PAGE_BOTTOM-$BAR_TOP):0:ih*$BAR_TOP,$box"
     fi
@@ -162,20 +170,23 @@ if [[ " $CUTS " == *" 1 "* ]]; then
   cut_video linkedin-square square <<< "$CUT1"
 fi
 
-# Cut 2: install page, 65 seconds (script.md, "Cut 2"). A is 2.8 s shorter
+# Cut 2: install page, 65 seconds (script.md, "Cut 2"). It plays in a
+# 600 px player, so the box and brief shots are zoomed in (zoom, zoomtext);
+# F's drag and the click on the bookmark stay wide. A is 2.8 s shorter
 # than first planned (Copy comes 3 s after the click): B and the end card
 # take the time. Shots past their clip's end hold the last frame (F 1.4 s,
 # C 0.8 s, D 1.25 s, E 1.3 s), all on a still box or the bar.
 [[ " $CUTS " == *" 2 "* ]] && cut_video install-page 1920 <<EOF
 card:title|0|3||
 F-install|$F_IN|10|tr|1. Drag it to your bookmarks bar.
-A-tarasoff|$A_IN|4.2|tr|2. Open a case. 3. Click it.
-A-tarasoff|$A_COPY|1.5|tr|Copy it into your brief.
-A-tarasoff|$A_PASTE|5.5|top|Copy it into your brief.
-C-lotus|$C_IN|7|tr|Federal circuits too.
-B-brown|$B_IN|7.8|tr|And the Supreme Court.
-D-miranda|$D_IN|7|tr|Works on CourtListener.
-E-unsupported|$E_IN|7|tr|It tells you when a page isn't supported.
+A-tarasoff|$A_IN|1.9|wide|2. Open a case. 3. Click it.
+A-tarasoff|$(awk -v a="$A_IN" 'BEGIN{print a + 1.9}')|2.3|zoom|2. Open a case. 3. Click it.
+A-tarasoff|$A_COPY|1.5|zoom|Copy it into your brief.
+A-tarasoff|$A_PASTE|5.5|zoomtext|Copy it into your brief.
+C-lotus|$C_IN|7|zoom|Federal circuits too.
+B-brown|$B_IN|7.8|zoom|And the Supreme Court.
+D-miranda|$D_IN|7|zoom|Works on CourtListener.
+E-unsupported|$E_IN|7|zoom|It tells you when a page isn't supported.
 card:end|0|12||
 EOF
 
