@@ -4,6 +4,7 @@
 #
 #   tools/render-demo.sh                 # clips from ~/Videos/citation-capture-demo/
 #   CLIPS=/some/dir tools/render-demo.sh
+#   CUTS=1 tools/render-demo.sh          # Cut 1 only (needs only clips A, B, D)
 #
 # Clips are found by name, any extension: A-tarasoff, B-brown, C-lotus,
 # D-miranda, E-unsupported, F-install. Cards come from docs/demo/cards/
@@ -13,11 +14,15 @@
 #   dist/demo/install-page.mp4     Cut 2, 65 s, 1920x1080
 #   dist/demo/frames/              one frame from the middle of every shot
 #
-# In-points: where each shot starts inside its clip, in seconds. A recorded
-# clip has 2 s of stillness before the first click (script: "wait 2 seconds").
-# Clip A is used twice; A_COPY is where the Copy click is, so set it from the
-# real recording (first click at ~2 s, then a 6 s hold, docs/demo/prereqs.md step 4:
-# ~8 s by default).
+# In-points: where each shot starts inside its clip, in seconds. Defaults are
+# from the 2026-12-07 recordings (full-screen Spectacle, 3840x2160, Chrome at
+# 1.5x), measured from frame brightness and checked on frames:
+#   A-tarasoff: cursor on the bookmark 5.5 s, click 6.2 s (box 6.30 s), Copy
+#               9.1 s ("Copied." 9.17 s), Brief tab 13.29 s, paste 15.90 s
+#   B-brown:    click 6.3 s (box 6.38 s);  D-miranda: click 6.5 s (box 6.62 s)
+# Spectacle's "Recording" notice covers the bottom right until about 4 s, so
+# no shot starts before 4.5 s. Cut 1 shows A in three pieces: up to the Copy
+# click, the click itself, and the paste (the 6 s wait between is cut).
 # A shot longer than what's left of its clip holds the clip's last frame.
 set -euo pipefail
 
@@ -28,9 +33,22 @@ OUT="$ROOT/dist/demo"
 WORK="$OUT/work"
 FPS=30
 
-A_IN="${A_IN:-0}"            # shot "A-tarasoff, click to before Copy"
-A_COPY="${A_COPY:-8}"        # shot "A-tarasoff, Copy through paste"
-B_IN="${B_IN:-1}"; C_IN="${C_IN:-1}"; D_IN="${D_IN:-1}"; E_IN="${E_IN:-1}"; F_IN="${F_IN:-0}"
+A_IN="${A_IN:-4.7}"          # cursor heading for the bookmark, 1.5 s before the click
+A_COPY="${A_COPY:-8.7}"      # 0.4 s before the Copy click
+A_PASTE="${A_PASTE:-15.1}"   # the Brief tab, 0.8 s before the paste
+B_IN="${B_IN:-4.8}"; D_IN="${D_IN:-5.0}"   # 1.5 s before the click
+C_IN="${C_IN:-1}"; E_IN="${E_IN:-1}"; F_IN="${F_IN:-0}"   # not yet recorded
+CUTS="${CUTS:-1 2}"
+
+# Where Chrome's bars end, as fractions of the clip's height (2026-12-07
+# recordings: 180, 272 and 2096 of 2160 lines). Above BAR_TOP: tabs and the
+# address bar (it shows a local file path on the Brief tab), never shown.
+# BAR_TOP to PAGE_TOP: the bookmarks bar. Below PAGE_BOTTOM: the desktop's
+# taskbar.
+BAR_TOP="${BAR_TOP:-0.0833}"; PAGE_TOP="${PAGE_TOP:-0.1259}"; PAGE_BOTTOM="${PAGE_BOTTOM:-0.9704}"
+BOX_SIDE="${BOX_SIDE:-0.5556}"   # square crop's side for the box, of the height (1200 of 2160)
+BRIEF_W="${BRIEF_W:-1.0185}"     # brief crop's width, of the height (2200 of 2160)
+BRIEF_X="${BRIEF_X:-0.493}"      # ...centred on the pasted line (x 856 to 2930 of 3840), with margins
 
 # Captions: Inter, cream on a 70 percent ink band, bottom centre.
 FONT="${CAPTION_FONT:-$(fc-match -f '%{file}' 'Inter:style=Medium')}"
@@ -48,8 +66,10 @@ clip() { # clip NAME -> path of ~/Videos/citation-capture-demo/NAME.*
 
 # shot OUTFILE SIZE(1920|square) SOURCE IN DURATION CROP CAPTION
 #   SOURCE: a clip name, or card:title / card:end
-#   CROP (square only): tr = top-right of the page, where the box opens;
-#                       top = top centre, for the brief after the paste
+#   CROP: wide = always the page plus the bookmarks bar, letterboxed.
+#         square: tr = a square at the top right of the page, where the box
+#         opens; top = the page's full height at the centre, letterboxed, for
+#         the brief after the paste
 shot() {
   local out=$1 size=$2 src=$3 in=$4 dur=$5 crop=$6 caption=$7
   local W H fit input
@@ -61,13 +81,14 @@ shot() {
     fit="scale=$W:$H,setsar=1"
   else
     input=(-ss "$in" -i "$(clip "$src")")
-    if [ "$size" = square ]; then
-      # A square, three quarters of the clip's height, from the top-right (or
-      # top centre), scaled up to 1080: the box stays readable on a phone.
-      local x='iw-ih*3/4'; [ "$crop" = top ] && x='(iw-ih*3/4)/2'
-      fit="crop=ih*3/4:ih*3/4:$x:0,scale=$W:$H"
+    local box="scale=$W:$H:force_original_aspect_ratio=decrease,pad=$W:$H:(ow-iw)/2:(oh-ih)/2:color=0x1E2226"
+    if [ "$size" = square ] && [ "$crop" = top ]; then
+      fit="crop=ih*$BRIEF_W:ih*($PAGE_BOTTOM-$PAGE_TOP):iw*$BRIEF_X-ow/2:ih*$PAGE_TOP,$box"
+    elif [ "$size" = square ]; then
+      # Scaled to 1080 the box's citation stays readable on a phone.
+      fit="crop=ih*$BOX_SIDE:ih*$BOX_SIDE:iw-ow:ih*$PAGE_TOP,scale=$W:$H"
     else
-      fit="scale=$W:$H:force_original_aspect_ratio=decrease,pad=$W:$H:(ow-iw)/2:(oh-ih)/2:color=0x1E2226"
+      fit="crop=iw:ih*($PAGE_BOTTOM-$BAR_TOP):0:ih*$BAR_TOP,$box"
     fi
     # hold the last frame if the clip runs out before the shot ends
     fit="$fit,setsar=1,fps=$FPS,tpad=stop_mode=clone:stop_duration=$dur"
@@ -126,16 +147,21 @@ done
 
 # Cut 1: LinkedIn, 30 seconds (script.md, "Cut 1")
 CUT1="card:title|0|3||
-A-tarasoff|$A_IN|8|tr|Bluebook-correct: regional reporter, standard abbreviations.
-A-tarasoff|$A_COPY|5|top|Copy. Paste. Done.
-B-brown|$B_IN|5|tr|Any case on Google Scholar.
-D-miranda|$D_IN|5|tr|And on CourtListener.
+A-tarasoff|$A_IN|4.2|tr|Bluebook-correct: regional reporter, standard abbreviations.
+A-tarasoff|$A_COPY|1.5|tr|Copy. Paste. Done.
+A-tarasoff|$A_PASTE|4|top|Copy. Paste. Done.
+B-brown|$B_IN|6.9|tr|Any case on Google Scholar.
+D-miranda|$D_IN|6.4|tr|And on CourtListener.
 card:end|0|4||"
-cut_video linkedin-1920 1920 <<< "$CUT1"
-cut_video linkedin-square square <<< "$CUT1"
+if [[ " $CUTS " == *" 1 "* ]]; then
+  cut_video linkedin-1920 1920 <<< "$CUT1"
+  cut_video linkedin-square square <<< "$CUT1"
+fi
 
-# Cut 2: install page, 65 seconds (script.md, "Cut 2")
-cut_video install-page 1920 <<EOF
+# Cut 2: install page, 65 seconds (script.md, "Cut 2"). Its A shots still
+# use the old timing (8 s from A_IN, 6 s from A_COPY): redo them when C, E
+# and F are recorded.
+[[ " $CUTS " == *" 2 "* ]] && cut_video install-page 1920 <<EOF
 card:title|0|3||
 F-install|$F_IN|10|tr|1. Drag it to your bookmarks bar.
 A-tarasoff|$A_IN|8|tr|2. Open a case. 3. Click it.
