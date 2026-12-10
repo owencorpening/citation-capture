@@ -1,0 +1,1059 @@
+{
+  "summary": {
+    "ranAt": "2026-12-09 22:51 UTC",
+    "requests": 30,
+    "total": 20,
+    "passed": 20,
+    "notRun": 0
+  },
+  "results": [
+    {
+      "id": "cl01",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/107252/miranda-v-arizona/",
+      "expected": {
+        "caseName": "Miranda v. Arizona",
+        "citation": [
+          "384 U.S. 436"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1966
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "June 13, 1966"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./384/436/",
+      "cl": {
+        "caseName": "Miranda v. Arizona",
+        "caseNameFull": "Miranda v. Arizona",
+        "citations": [
+          "384 U.S. 436",
+          "86 S. Ct. 1602",
+          "16 L. Ed. 2d 694",
+          "1966 U.S. LEXIS 2817",
+          "10 Ohio Misc. 9",
+          "36 Ohio Op. 2d 237",
+          "10 A.L.R. 3d 974"
+        ],
+        "dateFiled": "1966-06-13",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "Miranda v. Arizona",
+        "citation": "384 U.S. 436",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1966-06-13"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl02",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/105221/brown-v-board-of-education/",
+      "expected": {
+        "caseName": "Brown v. Board of Education",
+        "citation": [
+          "347 U.S. 483"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1954
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "May 17, 1954"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./347/483/",
+      "cl": {
+        "caseName": "Brown v. Board of Education",
+        "caseNameFull": "BROWN Et Al. v. BOARD OF EDUCATION OF TOPEKA Et Al.",
+        "citations": [
+          "347 U.S. 483",
+          "74 S. Ct. 686",
+          "1954 U.S. LEXIS 2094",
+          "38 A.L.R. 2d 1180",
+          "53 Ohio Op. 326",
+          "98 L. Ed. 873"
+        ],
+        "dateFiled": "1954-05-17",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "Brown v. Board of Education",
+        "citation": "347 U.S. 483",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1954-05-17"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl03",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/108713/roe-v-wade/",
+      "expected": {
+        "caseName": "Roe v. Wade",
+        "citation": [
+          "410 U.S. 113"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1973
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "Jan. 22, 1973"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./410/113/",
+      "cl": {
+        "caseName": "Roe v. Wade",
+        "caseNameFull": "Roe et al. v. Wade, District Attorney of Dallas County",
+        "citations": [
+          "410 U.S. 113",
+          "93 S. Ct. 705",
+          "35 L. Ed. 2d 147",
+          "1973 U.S. LEXIS 159"
+        ],
+        "dateFiled": "1973-01-22",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "Roe v. Wade",
+        "citation": "410 U.S. 113",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1973-01-22"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl04",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/84759/marbury-v-madison/",
+      "expected": {
+        "caseName": "Marbury v. Madison",
+        "citation": [
+          "5 U.S. 137"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1803
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "Feb. 24, 1803"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./5/137/",
+      "cl": {
+        "caseName": "Marbury v. Madison",
+        "caseNameFull": "WILLIAM MARBURY v. JAMES MADISON, Secretary of State of the United States",
+        "citations": [
+          "5 U.S. 137",
+          "2 L. Ed. 60",
+          "1 Cranch 137",
+          "1803 U.S. LEXIS 352"
+        ],
+        "dateFiled": "1803-02-24",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "Marbury v. Madison",
+        "citation": "5 U.S. 137",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1803-02-24"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl05",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/106761/new-york-times-co-v-sullivan/",
+      "expected": {
+        "caseName": "New York Times Co. v. Sullivan",
+        "citation": [
+          "376 U.S. 254"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1964
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "March 9, 1964"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./376/254/",
+      "cl": {
+        "caseName": "New York Times Co. v. Sullivan",
+        "caseNameFull": "New York Times Co. v. Sullivan",
+        "citations": [
+          "376 U.S. 254",
+          "84 S. Ct. 710",
+          "11 L. Ed. 2d 686",
+          "1964 U.S. LEXIS 1655",
+          "1 Media L. Rep. (BNA) 1527",
+          "95 A.L.R. 2d 1412"
+        ],
+        "dateFiled": "1964-03-09",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "New York Times Co. v. Sullivan",
+        "citation": "376 U.S. 254",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1964-03-09"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl07",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/109101/united-states-v-nixon/",
+      "expected": {
+        "caseName": "United States v. Nixon",
+        "citation": [
+          "418 U.S. 683"
+        ],
+        "court": [
+          "U.S."
+        ],
+        "year": 1974
+      },
+      "page": {
+        "court": "Supreme Court of the United States",
+        "date": "July 24, 1974"
+      },
+      "citationLink": "https://www.courtlistener.com/c/U.S./418/683/",
+      "cl": {
+        "caseName": "United States v. Nixon",
+        "caseNameFull": "UNITED STATES v. NIXON, PRESIDENT OF THE UNITED STATES, Et Al.",
+        "citations": [
+          "418 U.S. 683",
+          "94 S. Ct. 3090",
+          "41 L. Ed. 2d 1039",
+          "1974 U.S. LEXIS 93"
+        ],
+        "dateFiled": "1974-07-24",
+        "court": {
+          "id": "scotus",
+          "citation_string": "SCOTUS",
+          "short_name": "Supreme Court",
+          "full_name": "Supreme Court of the United States"
+        }
+      },
+      "got": {
+        "caseName": "United States v. Nixon",
+        "citation": "418 U.S. 683",
+        "regionalCitation": "",
+        "court": "U.S.",
+        "dateDecided": "1974-07-24"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl08",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1565896/united-states-v-carroll-towing-co/",
+      "expected": {
+        "caseName": "United States v. Carroll Towing Co.",
+        "citation": [
+          "159 F.2d 169"
+        ],
+        "court": [
+          "2d Cir."
+        ],
+        "year": 1947
+      },
+      "page": {
+        "court": "Court of Appeals for the Second Circuit",
+        "date": "Jan. 9, 1947"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.2d/159/169/",
+      "cl": {
+        "caseName": "United States v. Carroll Towing Co.",
+        "caseNameFull": "UNITED STATES Et Al. v. CARROLL TOWING CO., Inc., Et Al.",
+        "citations": [
+          "159 F.2d 169",
+          "1946 A.M.C. 35",
+          "1947 U.S. App. LEXIS 3226"
+        ],
+        "dateFiled": "1947-01-09",
+        "court": {
+          "id": "ca2",
+          "citation_string": "2d Cir.",
+          "short_name": "Second Circuit",
+          "full_name": "Court of Appeals for the Second Circuit"
+        }
+      },
+      "got": {
+        "caseName": "United States v. Carroll Towing Co.",
+        "citation": "159 F.2d 169",
+        "regionalCitation": "",
+        "court": "2d Cir.",
+        "dateDecided": "1947-01-09"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl09",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/772042/am-records-inc-v-napster-inc/",
+      "expected": {
+        "caseName": "A&M Records, Inc. v. Napster, Inc.",
+        "citation": [
+          "239 F.3d 1004"
+        ],
+        "court": [
+          "9th Cir."
+        ],
+        "year": 2001
+      },
+      "page": {
+        "court": "Court of Appeals for the Ninth Circuit",
+        "date": "Feb. 12, 2001"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/239/1004/",
+      "cl": {
+        "caseName": "A&M Records, Inc. v. Napster, Inc.",
+        "caseNameFull": "A&M RECORDS, INC., a Corporation; Geffen Records, Inc., a Corporation; Interscope Records; Sony Music Entertainment, Inc.; MCA Records, Inc.; Atlantic Recording Corp.; Island Records, Inc.; Motown Record Co.; Capitol Records, Inc., Plaintiffs-Appellees, v. NAPSTER, INC., Defendant-Appellant. Jerry Leiber, Individually and Doing Business As, Jerry Leiber Music; Mike Stoller and Frank Music Corp., on Behalf of Themselves and All Others Similarly Situated, Plaintiffs-Appellees, v. Napster, Inc., Defendant-Appellant",
+        "citations": [
+          "239 F.3d 1004",
+          "2001 Daily Journal DAR 1611",
+          "57 U.S.P.Q. 2d (BNA) 1729",
+          "2001 Cal. Daily Op. Serv. 1255",
+          "2001 U.S. App. LEXIS 5446",
+          "2001 WL 115033"
+        ],
+        "dateFiled": "2001-02-12",
+        "court": {
+          "id": "ca9",
+          "citation_string": "9th Cir.",
+          "short_name": "Ninth Circuit",
+          "full_name": "Court of Appeals for the Ninth Circuit"
+        }
+      },
+      "got": {
+        "caseName": "A&M Records, Inc. v. Napster, Inc.",
+        "citation": "239 F.3d 1004",
+        "regionalCitation": "",
+        "court": "9th Cir.",
+        "dateDecided": "2001-02-12"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl10",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/185418/united-states-v-microsoft-corp/",
+      "expected": {
+        "caseName": "United States v. Microsoft Corp.",
+        "citation": [
+          "253 F.3d 34"
+        ],
+        "court": [
+          "D.C. Cir."
+        ],
+        "year": 2001
+      },
+      "page": {
+        "court": "Court of Appeals for the D.C. Circuit",
+        "date": "June 28, 2001"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/253/34/",
+      "cl": {
+        "caseName": "United States v. Microsoft Corp.",
+        "caseNameFull": "UNITED STATES of America, Appellee, v. MICROSOFT CORPORATION, Appellant",
+        "citations": [
+          "253 F.3d 34",
+          "346 U.S. App. D.C. 330",
+          "2001 U.S. App. LEXIS 14324",
+          "2001 WL 721343"
+        ],
+        "dateFiled": "2001-06-28",
+        "court": {
+          "id": "cadc",
+          "citation_string": "D.C. Cir.",
+          "short_name": "D.C. Circuit",
+          "full_name": "Court of Appeals for the D.C. Circuit"
+        }
+      },
+      "got": {
+        "caseName": "United States v. Microsoft Corp.",
+        "citation": "253 F.3d 34",
+        "regionalCitation": "",
+        "court": "D.C. Cir.",
+        "dateDecided": "2001-06-28"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl11",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/691310/lotus-development-corporation-v-borland-international-inc/",
+      "expected": {
+        "caseName": "Lotus Development Corporation v. Borland International, Inc.",
+        "citation": [
+          "49 F.3d 807"
+        ],
+        "court": [
+          "1st Cir."
+        ],
+        "year": 1995
+      },
+      "page": {
+        "court": "Court of Appeals for the First Circuit",
+        "date": "March 9, 1995"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/49/807/",
+      "cl": {
+        "caseName": "Lotus Development Corporation v. Borland International, Inc.",
+        "caseNameFull": "LOTUS DEVELOPMENT CORPORATION, Plaintiff, Appellee, v. BORLAND INTERNATIONAL, INC., Defendant, Appellant",
+        "citations": [
+          "49 F.3d 807",
+          "34 U.S.P.Q. 2d (BNA) 1014",
+          "1995 U.S. App. LEXIS 4618",
+          "1995 WL 94669"
+        ],
+        "dateFiled": "1995-03-09",
+        "court": {
+          "id": "ca1",
+          "citation_string": "1st Cir.",
+          "short_name": "First Circuit",
+          "full_name": "Court of Appeals for the First Circuit"
+        }
+      },
+      "got": {
+        "caseName": "Lotus Development Corporation v. Borland International, Inc.",
+        "citation": "49 F.3d 807",
+        "regionalCitation": "",
+        "court": "1st Cir.",
+        "dateDecided": "1995-03-09"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl12",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/720542/procd-inc-v-zeidenberg/",
+      "expected": {
+        "caseName": "ProCD, Inc. v. Zeidenberg",
+        "citation": [
+          "86 F.3d 1447"
+        ],
+        "court": [
+          "7th Cir."
+        ],
+        "year": 1996
+      },
+      "page": {
+        "court": "Court of Appeals for the Seventh Circuit",
+        "date": "June 20, 1996"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/86/1447/",
+      "cl": {
+        "caseName": "ProCD, Inc. v. Zeidenberg",
+        "caseNameFull": "ProCD, INCORPORATED, Plaintiff-Appellant, v. Matthew ZEIDENBERG and Silken Mountain Web Services, Inc., Defendants-Appellees",
+        "citations": [
+          "86 F.3d 1447",
+          "39 U.S.P.Q. 2d (BNA) 1161",
+          "29 U.C.C. Rep. Serv. 2d (West) 1109",
+          "1996 U.S. App. LEXIS 14951",
+          "1996 WL 339807"
+        ],
+        "dateFiled": "1996-06-20",
+        "court": {
+          "id": "ca7",
+          "citation_string": "7th Cir.",
+          "short_name": "Seventh Circuit",
+          "full_name": "Court of Appeals for the Seventh Circuit"
+        }
+      },
+      "got": {
+        "caseName": "ProCD, Inc. v. Zeidenberg",
+        "citation": "86 F.3d 1447",
+        "regionalCitation": "",
+        "court": "7th Cir.",
+        "dateDecided": "1996-06-20"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl13",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1228127/perfect-10-inc-v-amazon-com-inc/",
+      "expected": {
+        "caseName": "Perfect 10, Inc. v. Amazon. Com, Inc.",
+        "citation": [
+          "508 F.3d 1146"
+        ],
+        "court": [
+          "9th Cir."
+        ],
+        "year": 2007
+      },
+      "page": {
+        "court": "Court of Appeals for the Ninth Circuit",
+        "date": "Dec. 3, 2007"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/508/1146/",
+      "cl": {
+        "caseName": "Perfect 10, Inc. v. Amazon. Com, Inc.",
+        "caseNameFull": "PERFECT 10, INC., a California Corporation, Plaintiff-Appellant, v. AMAZON.COM, INC., a Corporation; A9.Com Inc., a Corporation, Defendants-Appellees; Perfect 10, Inc., a California Corporation, Plaintiff-Appellant, v. Google Inc., a Corporation, Defendant-Appellee; Perfect 10, Inc., a California Corporation, Plaintiff-Appellee, v. Google Inc., a Corporation, Defendant-Appellant; Perfect 10, Inc., a California Corporation, Plaintiff-Appellant, v. Google Inc., a Corporation, Defendant-Appellee; Perfect 10, Inc., a California Corporation, Plaintiff-Appellee, v. Google Inc., a Corporation, Defendant-Appellant; Perfect 10, Inc., a California Corporation, Plaintiff-Appellee, v. Google Inc., a Corporation, Defendant-Appellant",
+        "citations": [
+          "508 F.3d 1146",
+          "2007 WL 4225819"
+        ],
+        "dateFiled": "2007-12-03",
+        "court": {
+          "id": "ca9",
+          "citation_string": "9th Cir.",
+          "short_name": "Ninth Circuit",
+          "full_name": "Court of Appeals for the Ninth Circuit"
+        }
+      },
+      "got": {
+        "caseName": "Perfect 10, Inc. v. Amazon. Com, Inc.",
+        "citation": "508 F.3d 1146",
+        "regionalCitation": "",
+        "court": "9th Cir.",
+        "dateDecided": "2007-12-03"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl14",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/3124896/authors-guild-v-google-inc/",
+      "expected": {
+        "caseName": "Authors Guild v. Google, Inc.",
+        "citation": [
+          "804 F.3d 202"
+        ],
+        "court": [
+          "2d Cir."
+        ],
+        "year": 2015
+      },
+      "page": {
+        "court": "Court of Appeals for the Second Circuit",
+        "date": "Oct. 16, 2015"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/804/202/",
+      "cl": {
+        "caseName": "Authors Guild v. Google, Inc.",
+        "caseNameFull": "The AUTHORS GUILD, Betty Miles, Jim Bouton, Joseph Goulden, Individually and on Behalf of All Others Similarly Situated, Plaintiff-Appellants, Herbert Mitgang, Daniel Hoffman, Individually and on Behalf of All Others Similarly Situated, Paul Dickson, the McGraw-Hill Companies, Inc., Pearson Education, Inc., Simon & Schuster, Inc., Association of American Publishers, Inc., Canadian Standard Association, John Wiley & Sons, Inc., Individually and on Behalf of All Others Similarly Situated, Plaintiffs, v. GOOGLE, INC., Defendant-Appellee",
+        "citations": [
+          "804 F.3d 202",
+          "116 U.S.P.Q. 2d (BNA) 1423",
+          "43 Media L. Rep. (BNA) 2981",
+          "2015 U.S. App. LEXIS 17988",
+          "2015 WL 6079426"
+        ],
+        "dateFiled": "2015-10-16",
+        "court": {
+          "id": "ca2",
+          "citation_string": "2d Cir.",
+          "short_name": "Second Circuit",
+          "full_name": "Court of Appeals for the Second Circuit"
+        }
+      },
+      "got": {
+        "caseName": "Authors Guild v. Google, Inc.",
+        "citation": "804 F.3d 202",
+        "regionalCitation": "",
+        "court": "2d Cir.",
+        "dateDecided": "2015-10-16"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl15",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/2673149/oracle-america-inc-v-google-inc/",
+      "expected": {
+        "caseName": "Oracle America, Inc. v. Google Inc.",
+        "citation": [
+          "750 F.3d 1339"
+        ],
+        "court": [
+          "Fed. Cir."
+        ],
+        "year": 2014
+      },
+      "page": {
+        "court": "Court of Appeals for the Federal Circuit",
+        "date": "May 9, 2014"
+      },
+      "citationLink": "https://www.courtlistener.com/c/F.3d/750/1339/",
+      "cl": {
+        "caseName": "Oracle America, Inc. v. Google Inc.",
+        "caseNameFull": "ORACLE AMERICA, INC., Plaintiff-Appellant, v. GOOGLE INC., Defendant-Cross-Appellant",
+        "citations": [
+          "750 F.3d 1339",
+          "110 U.S.P.Q. 2d (BNA) 1985",
+          "2014 WL 1855277",
+          "2014 U.S. App. LEXIS 8744"
+        ],
+        "dateFiled": "2014-05-09",
+        "court": {
+          "id": "cafc",
+          "citation_string": "Fed. Cir.",
+          "short_name": "Federal Circuit",
+          "full_name": "Court of Appeals for the Federal Circuit"
+        }
+      },
+      "got": {
+        "caseName": "Oracle America, Inc. v. Google Inc.",
+        "citation": "750 F.3d 1339",
+        "regionalCitation": "",
+        "court": "Fed. Cir.",
+        "dateDecided": "2014-05-09"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl16",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/3602780/palsgraf-v-long-island-rr-co/",
+      "expected": {
+        "caseName": "Palsgraf v. Long Island R.R. Co.",
+        "citation": [
+          "248 N.Y. 339"
+        ],
+        "court": [
+          "N.Y."
+        ],
+        "year": 1928
+      },
+      "page": {
+        "court": "New York Court of Appeals",
+        "date": "May 29, 1928"
+      },
+      "citationLink": "https://www.courtlistener.com/c/N.Y./248/339/",
+      "cl": {
+        "caseName": "Palsgraf v. Long Island R.R. Co.",
+        "caseNameFull": "Helen Palsgraf, Respondent, v. the Long Island Railroad Company, Appellant",
+        "citations": [
+          "162 N.E. 99",
+          "248 N.Y. 339",
+          "59 A.L.R. 1253",
+          "1928 N.Y. LEXIS 1269"
+        ],
+        "dateFiled": "1928-05-29",
+        "court": {
+          "id": "ny",
+          "citation_string": "NY",
+          "short_name": "New York Court of Appeals",
+          "full_name": "New York Court of Appeals"
+        }
+      },
+      "got": {
+        "caseName": "Palsgraf v. Long Island R.R. Co.",
+        "citation": "248 N.Y. 339",
+        "regionalCitation": "162 N.E. 99",
+        "court": "N.Y.",
+        "dateDecided": "1928-05-29"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl17",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/3616523/macpherson-v-buick-motor-co/",
+      "expected": {
+        "caseName": "MacPherson v. . Buick Motor Co.",
+        "citation": [
+          "217 N.Y. 382"
+        ],
+        "court": [
+          "N.Y."
+        ],
+        "year": 1916
+      },
+      "page": {
+        "court": "New York Court of Appeals",
+        "date": "March 14, 1916"
+      },
+      "citationLink": "https://www.courtlistener.com/c/N.Y./217/382/",
+      "cl": {
+        "caseName": "MacPherson v. . Buick Motor Co.",
+        "caseNameFull": "Donald C. MacPherson, Respondent, v. Buick Motor Company, Appellant",
+        "citations": [
+          "111 N.E. 1050",
+          "217 N.Y. 382",
+          "1916 N.Y. LEXIS 1324"
+        ],
+        "dateFiled": "1916-03-14",
+        "court": {
+          "id": "ny",
+          "citation_string": "NY",
+          "short_name": "New York Court of Appeals",
+          "full_name": "New York Court of Appeals"
+        }
+      },
+      "got": {
+        "caseName": "MacPherson v. . Buick Motor Co.",
+        "citation": "217 N.Y. 382",
+        "regionalCitation": "111 N.E. 1050",
+        "court": "N.Y.",
+        "dateDecided": "1916-03-14"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl18",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1175611/tarasoff-v-regents-of-university-of-california/",
+      "expected": {
+        "caseName": "Tarasoff v. Regents of University of California",
+        "citation": [
+          "17 Cal. 3d 425"
+        ],
+        "court": [
+          "Cal."
+        ],
+        "year": 1976
+      },
+      "page": {
+        "court": "California Supreme Court",
+        "date": "July 1, 1976"
+      },
+      "citationLink": "https://www.courtlistener.com/c/Cal.%203d/17/425/",
+      "cl": {
+        "caseName": "Tarasoff v. Regents of University of California",
+        "caseNameFull": "VITALY TARASOFF Et Al., Plaintiffs and Appellants, v. THE REGENTS OF THE UNIVERSITY OF CALIFORNIA Et Al., Defendants and Respondents",
+        "citations": [
+          "551 P.2d 334",
+          "17 Cal. 3d 425",
+          "131 Cal. Rptr. 14",
+          "83 A.L.R. 3d 1166",
+          "1976 Cal. LEXIS 297"
+        ],
+        "dateFiled": "1976-07-01",
+        "court": {
+          "id": "cal",
+          "citation_string": "Cal.",
+          "short_name": "California Supreme Court",
+          "full_name": "California Supreme Court"
+        }
+      },
+      "got": {
+        "caseName": "Tarasoff v. Regents of University of California",
+        "citation": "17 Cal. 3d 425",
+        "regionalCitation": "551 P.2d 334",
+        "court": "Cal.",
+        "dateDecided": "1976-07-01"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl19",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1139343/nga-li-v-yellow-cab-co/",
+      "expected": {
+        "caseName": "Nga Li v. Yellow Cab Co.",
+        "citation": [
+          "13 Cal. 3d 804"
+        ],
+        "court": [
+          "Cal."
+        ],
+        "year": 1975
+      },
+      "page": {
+        "court": "California Supreme Court",
+        "date": "March 31, 1975"
+      },
+      "citationLink": "https://www.courtlistener.com/c/Cal.%203d/13/804/",
+      "cl": {
+        "caseName": "Nga Li v. Yellow Cab Co.",
+        "caseNameFull": "NGA LI, Plaintiff and Appellant, v. YELLOW CAB COMPANY OF CALIFORNIA Et Al., Defendants and Respondents",
+        "citations": [
+          "532 P.2d 1226",
+          "13 Cal. 3d 804",
+          "119 Cal. Rptr. 858",
+          "40 Cal. Comp. Cases 258",
+          "78 A.L.R. 3d 393",
+          "1975 Cal. LEXIS 210"
+        ],
+        "dateFiled": "1975-03-31",
+        "court": {
+          "id": "cal",
+          "citation_string": "Cal.",
+          "short_name": "California Supreme Court",
+          "full_name": "California Supreme Court"
+        }
+      },
+      "got": {
+        "caseName": "Nga Li v. Yellow Cab Co.",
+        "citation": "13 Cal. 3d 804",
+        "regionalCitation": "532 P.2d 1226",
+        "court": "Cal.",
+        "dateDecided": "1975-03-31"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl20",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1210011/escola-v-coca-cola-bottling-co/",
+      "expected": {
+        "caseName": "Escola v. Coca Cola Bottling Co.",
+        "citation": [
+          "24 Cal. 2d 453"
+        ],
+        "court": [
+          "Cal."
+        ],
+        "year": 1944
+      },
+      "page": {
+        "court": "California Supreme Court",
+        "date": "July 5, 1944"
+      },
+      "citationLink": "https://www.courtlistener.com/c/Cal.%202d/24/453/",
+      "cl": {
+        "caseName": "Escola v. Coca Cola Bottling Co.",
+        "caseNameFull": "GLADYS ESCOLA, Respondent, v. COCA COLA BOTTLING COMPANY OF FRESNO (A Corporation), Appellant",
+        "citations": [
+          "24 Cal. 2d 453",
+          "150 P.2d 436",
+          "1944 Cal. LEXIS 248"
+        ],
+        "dateFiled": "1944-07-05",
+        "court": {
+          "id": "cal",
+          "citation_string": "Cal.",
+          "short_name": "California Supreme Court",
+          "full_name": "California Supreme Court"
+        }
+      },
+      "got": {
+        "caseName": "Escola v. Coca Cola Bottling Co.",
+        "citation": "24 Cal. 2d 453",
+        "regionalCitation": "150 P.2d 436",
+        "court": "Cal.",
+        "dateDecided": "1944-07-05"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    },
+    {
+      "id": "cl21",
+      "source": "CourtListener",
+      "url": "https://www.courtlistener.com/opinion/1305339/lucy-v-zehmer/",
+      "expected": {
+        "caseName": "Lucy v. Zehmer",
+        "citation": [
+          "196 Va. 493"
+        ],
+        "court": [
+          "Va."
+        ],
+        "year": 1954
+      },
+      "page": {
+        "court": "Supreme Court of Virginia",
+        "date": "Nov. 22, 1954"
+      },
+      "citationLink": "https://www.courtlistener.com/c/Va./196/493/",
+      "cl": {
+        "caseName": "Lucy v. Zehmer",
+        "caseNameFull": "W. O. Lucy and J. C. Lucy v. A. H. Zehmer and Ida S. Zehmer",
+        "citations": [
+          "196 Va. 493",
+          "84 S.E.2d 516",
+          "1954 Va. LEXIS 244"
+        ],
+        "dateFiled": "1954-11-22",
+        "court": {
+          "id": "va",
+          "citation_string": "Va.",
+          "short_name": "Supreme Court of Virginia",
+          "full_name": "Supreme Court of Virginia"
+        }
+      },
+      "got": {
+        "caseName": "Lucy v. Zehmer",
+        "citation": "196 Va. 493",
+        "regionalCitation": "84 S.E.2d 516",
+        "court": "Va.",
+        "dateDecided": "1954-11-22"
+      },
+      "checks": {
+        "caseName": true,
+        "citation": true,
+        "court": true,
+        "year": true
+      },
+      "outcome": "pass",
+      "audit": []
+    }
+  ]
+}
