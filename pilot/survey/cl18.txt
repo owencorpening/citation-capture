@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/Cal.%203d/17/425/
+final: https://www.courtlistener.com/opinion/1175611/tarasoff-v-regents-of-university-of-california/
+title: Tarasoff v. Regents of University of California – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Lead Opinion by Tobriner
+In Part Opinion by Mosk
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+July 1, 1976
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+Tarasoff v. Regents of University of California
+California Supreme Court
+Citations: 83 A.L.R. 3d 1166, 551 P.2d 334, 17 Cal. 3d 425, 131 Cal. Rptr. 14, 1976 Cal. LEXIS 297
+Docket Number: S.F. 23042
+Judges: Tobriner, Clark
+OPINION
+AUTHORITIES (57)
+CITED BY (615)
+SUMMARIES (72)
+SIMILAR CASES (806)
+PDF
+Headmatter
+[S.F. No. 23042.
+July 1, 1976.]
+VITALY TARASOFF et al., Plaintiffs and Appellants, v. THE REGENTS OF THE UNIVERSITY OF CALIFORNIA et al., Defendants and Respondents.
+*429 Counsel
+George Alexander McKray for Plaintiffs and Appellants.
+Robert E. Cartwright, Floyd A. Demanes, William H. Tally, Edward I. Pollock, Leonard Sacks, Stephen I. Zetterberg, Sanford M. Gage, Robert O. Angle and Melanie Bellah as Amici Curiae on behalf of Plaintiffs and Appellants.
+Ericksen, Ericksen, Lynch, Mackenroth & Arbuthnot, Ericksen, Erick-sen, Lynch & Mackenroth, Ericksen, Ericksen, Lynch, Young & Mack-
+*430 enroth, William R. Morton, Richard G. Logan, Hanna, Brophy, MacLean, McAleer & Jensen, Hanna & Brophy and James V. Burchell for Defendants and Respondents.
+Evelle J. Younger, Attorney General, James E. Sabine, Assistant Attorney General, John M. Morrison and Thomas K. McGuire, Deputy Attorneys General, John H. Larson, County Counsel (Los Angeles), Daniel D. Mikesell, Jr., Deputy County Counsel, Richard J. Moore, County Counsel (Alameda), Charles L. Harrington, Deputy County Counsel, Musick, Peeler & Garrett, James E. Ludlam, Severson, Werson, Berke & Melchior, Kurt W. Melchior, Nicholas S. Freud and Jan. T. Chilton as Amici Curiae on behalf of Defendants and Respondents.
+Lead Opinion by Tobriner
+Opinion
+TOBRINER, J.
+On October 27, 1969, Prosenjit Poddar killed Tatiana Tarasoff.1 Plaintiffs, Tatiana’s parents, allege that two months earlier Poddar confided his intention to kill Tatiana to Dr. Lawrence Moore, a psychologist employed by the Cowell Memorial Hospital at the University of California at Berkeley. They allege that on Moore’s request, the campus police briefly detained Poddar, but released him when he appeared rational. They further claim that Dr. Harvey Powelson, Moore’s superior, then directed that no further action be taken to detain Poddar. No one warned plaintiffs of Tatiana’s peril.
+Concluding that these facts set forth causes of action against neither therapists and policemen involved, nor against the Regents of the University of California as their employer, the superior court sustained defendants’ demurrers to plaintiffs’ second amended complaints without leave to amend.2 This appeal ensued.
+*431Plaintiffs’ complaints predicate liability on two grounds: defendants’ failure to warn plaintiffs of the impending danger and their failure to bring about Poddar’s confinement pursuant to the Lanterman-Petris-Short Act (Welf. & Inst. Code, § 5000 ff.) Defendants, in turn, assert that they owed no duty of reasonable care to Tatiana and that they are immune from suit under the California Tort Claims Act of 1963 (Gov. Code, § 810 ff.).
+We shall explain that defendant therapists cannot escape liability merely because Tatiana herself was npt their patient. (1) When a therapist determines, or pursuant to the standards of his profession should determine, that his patient presents a serious danger of violence to another, he incurs an obligation to use reasonable care to protect the intended victim against such danger. The discharge of this duty may require the therapist to take one or more of various steps, depending upon the nature of the case. Thus it may call for him to warn the intended victim or others likely to apprise the victim of the danger, to notify the police, or to take whatever other steps are reasonably necessary under the circumstances.
+In the case at bar, plaintiffs admit that defendant therapists notified the police, but argue on appeal that the therapists failed to exercise reasonable care to protect Tatiana in that they did not confine Poddar and did not warn Tatiana or others likely to apprise her of the danger. Defendant therapists, however, are public employees. Consequently, to the extent that plaintiffs seek to predicate liability upon the therapists’ failure to bring about Poddar’s confinement, the therapists can claim immunity under Government Code section 856. No specific statutory provision, however, shields them from liability based upon failure to warn Tatiana or others likely to apprise her of the danger, and Government Code section 820.2 does not protect such failure as an exercise of discretion.
+Plaintiffs therefore can amend their complaints to allege that, regardless of the therapists’ unsuccessful attempt to confine Poddar, since they knew that Poddar was at large and dangerous, their failure to warn Tatiana or others likely to apprise her of the danger constituted a breach of the therapists’ duty to exercise reasonable care to protect Tatiana.
+Plaintiffs, however, plead no relationship between Poddar and the police defendants which would impose upon them any duty to Tatiana, and plaintiffs suggest no other basis for such a duty. Plaintiffs have, *432therefore, failed to show that the trial court erred in sustaining the demurrer of the police defendants without leave to amend.
+1. Plaintiffs’complaints
+Plaintiffs, Tatiana’s mother and father, filed separate but virtually identical second amended complaints. The issue before us on this appeal is whether those complaints now state, or can be amended to state, causes of action against defendants. We therefore begin by setting forth the pertinent allegations of the complaints.3
+Plaintiffs’ first cause of action, entitled “Failure to Detain a Dangerous Patient,” alleges that on August 20, 1969, Poddar was a voluntary outpatient receiving therapy at Cowell Memorial Hospital. Poddar informed Moore, his therapist, that he was going to kill an unnamed girl, readily identifiable as Tatiana, when she returned home from spending the summer in Brazil. Moore, with the concurrence of Dr. Gold, who had initially examined Poddar, and Dr. Yandell, assistant to the director of the department of psychiatry, decided that Poddar should be committed for observation in a mental hospital. Moore orally notified Officers Atkinson and Teel of the campus police that he would request commitment. He then sent a letter to Police Chief William Beall requesting the assistance of the police department in securing Poddar’s confinement.
+Officers Atkinson, Brownrigg, and Halleran took Poddar into custody, but, satisfied that Poddar was rational, released him on his promise to stay away from Tatiana. Powelson, director of the department of psychiatry at Cowell Memorial Hospital, then asked the police to return Moore’s letter, directed that all copies of the letter and notes that Moore had taken as therapist be destroyed, and “ordered no action to place Prosenjit Poddar in 72-hour treatment and evaluation facility.”
+*433Plaintiffs’ second cause of action, entitled “Failure to Warn On a Dangerous Patient,” incorporates the allegations of the first cause of action, but adds the assertion that defendants negligently permitted Poddar to be released from police custody without “notifying the parents of Tatiana Tarasoff that their daughter was in grave danger from Posenjit Poddar.” Poddar persuaded Tatiana’s brother to share an apartment with him near Tatiana’s residence; shortly after her return from Brazil, Poddar went to her residence and killed her.

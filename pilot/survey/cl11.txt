@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/49/807/
+final: https://www.courtlistener.com/opinion/691310/lotus-development-corporation-v-borland-international-inc/
+title: Lotus Development Corporation v. Borland International, Inc. – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Lead Opinion by Stahl
+Concurrence by Boudin
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+March 9, 1995
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+Lotus Development Corporation v. Borland International, Inc.
+Court of Appeals for the First Circuit
+Citations: 49 F.3d 807, 34 U.S.P.Q. 2d (BNA) 1014, 1995 WL 94669, 1995 U.S. App. LEXIS 4618
+Docket Number: 93-2214
+Judges: Torruella, Boudin, Stahl
+Other Dates: Heard Oct. 6, 1994.
+OPINION
+AUTHORITIES (20)
+CITED BY (110)
+SUMMARIES (24)
+SIMILAR CASES (732)
+PDF
+Headmatter
+LOTUS DEVELOPMENT CORPORATION, Plaintiff, Appellee, v. BORLAND INTERNATIONAL, INC., Defendant, Appellant.
+No. 93-2214.
+United States Court of Appeals, First Circuit.
+Heard Oct. 6, 1994.
+Decided March 9, 1995.
+*808 Gary L. Rebaek, with whom Peter N. Det-kin, Michael Barclay, Isabella E. Fu, Wilson Sonsini Goodrich & Rosati, P.C., Palo Alto, CA, Peter E. Gelhaar, Katherine L. Parks, and Donnelly Conroy & Gelhaar, Boston, MA, were on brief for appellant.
+Matthew P. Poppel, Boston, MA, et ah, were on brief for Computer Scientists, ami-cus curiae.
+Dennis S. Karjala, Tempe, AZ, and Peter S. Menell, Berkeley, CA, on brief, amici curiae.
+Jeffrey C. Cannon and Baker Keaton Sei-bel & Cannon, Walnut Creek, CA, were on brief for Computer Software Industry Ass’n, amicus curiae.
+Laureen E. McGurk, David A. Rabin, Bryan G. Harrison and Morris Manning & Martin, Atlanta, GA, were on brief for Chicago Computer Soc., Diablo Users Group, Dan-bury Area Computer Soc., IBM AB Users Group, Kentucky-Indiana Personal Computer Users Group, Long Island PC Users Group, Napa Valley PC Users Group, Pacific Northwest PC Users Group, Palmetto Personal Computer Club, Philadelphia Area Computer Soc., Inc., Phoenix IBM PC Users Group, Pinellas IBM PC Users Group, Quad Cities Computer Soc., Quattro Pro Users Group, Sacramento PC Users Group, San Francisco PC Users Group, Santa Barbara PC Users Group, Twin Cities PC Users Group, and Warner Robbins Personal Computer Ass’n, amici curiae.
+Diane Marie O’Malley and Hanson Bridgett Marcus Vlahos & Rudy, San Francisco, *809 CA, were on brief for Software Entrepreneurs’ Forum, amicus curiae.
+Peter M.C. Choy, Mountain View, CA, was on brief for American Committee for Interoperable Systems, amicus curiae.
+Howard B. Abrams, Detroit, MI, Howard C. Anawalt, Santa Clara, CA, Stephen R. Barnett, Berkeley, CA, Ralph S. Brown, Stephen L. Carter, New Haven, CT, Amy B. Cohen, Longmeadow, MA, Paul J. Heald, Athens, GA, Peter A. Jaszi, John A. Kidwell, Madison, WI, Edmund W. Kitch, Charlottes-ville, VA, Roberta R. Kwall, Chicago, IL, David L. Lange, Durham, NC, Marshall Leafier, Toledo, OH, Jessica D. Litman, Ann Arbor, MI, Charles R. McManis, St. Louis, MO, L. Ray Patterson, Athens, GA, Jerome H. Reichman, David A. Rice, Chestnut Hill, MA, Pamela Samuelson, Pittsburgh, PA, David J. Seipp, Boston, MA, David E. Ship-ley, Lexington, KY, Lionel S. Sobel, Santa Monica, CA, Alfred C. Yen, Newton, MA, and Diane L. Zimmerman, New York City, were on brief for Copyright Law Professors, amicus curiae.
+Henry B. Gutman, Baker & Botts, LLP, with whom Kerry L. Konrad, Joshua H. Epstein, Kimberly A. Caldwell, O’Sullivan Graev & Karabell, New York City, Thomas M. Lemberg, James C. Burling, and Hale and Dorr, Boston, MA, were on brief for appellee.
+Morton David Goldberg, June M. Besek, David 0. Carson, Jesse M. Feder, Schwab Goldberg Price & Dannay, New York City, and Arthur R. Miller, Cambridge, MA, were on brief for Apple Computer, Inc., Digital Equip. Corp., International Business Machines Corp., and Xerox Corp., amici curiae.
+Jon A. Baumgarten, Proskauer Rose Goetz & Mendelsohn,’ and Robert A. Gorman, New York City, were on brief for Adobe Systems, Inc., Apple Computer, Inc., Computer Associates Intern., Inc., Digital Equip. Corp., and International Business Machines Corp., amici curiae.
+Herbert F. Schwartz, Vincent N. Palladi-no, Susan Progoff, Fish & Neave, New York City, William J. Cheeseman, and Foley Hoag & Eliot, Boston, MA, were on brief for Computer and Business Equip. Mfrs. Ass’n, ami-cus curiae.
+Before TORRUELLA, Chief Judge, BOUDIN and STAHL, Circuit Judges.
+Lead Opinion by Stahl
+STAHL, Circuit Judge.
+This appeal requires us to decide whether a computer menu command hierarchy is copyrightable subject matter. In particular, we must decide whether, as the district court held, plaintiff-appellee Lotus Development Corporation’s copyright in Lotus 1-2-3, a computer spreadsheet program, was infringed by defendant-appellant Borland International, Inc., when Borland copied the Lotus 1-2-3 menu command hierarchy into its Quattro and Quattro Pro computer spreadsheet programs. See Lotus Dev. Corp. v. Borland Int’l, Inc., 788 F.Supp. 78 (D.Mass.1992) (“Borland I”); Lotus Dev. Corp. v. Borland Int’l, Inc., 799 F.Supp. 203 (D.Mass.1992) (“Borland II”); Lotus Dev. Corp. v. Borland Int’l, Inc., 831 F.Supp. 202 (D.Mass.1993) (“Borland III”); Lotus Dev. Corp. v. Borland Int’l, Inc., 831 F.Supp. 223 (D.Mass.1993) (“Borland IV”).
+I.
+Background

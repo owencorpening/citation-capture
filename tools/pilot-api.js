@@ -132,7 +132,7 @@ function table(results, summary) {
     lines.push('', `**No score: the run stopped before any case was fetched** (${cell(results[0].notes)}).`, '');
     return lines.join('\n');
   }
-  lines.push('', `**Score:${summary.passed} of ${summary.total} passed (bar: 18 of 20) — ${summary.passed >= 18 ? 'PASS' : summary.passed + summary.notRun >= 18 ? 'INCOMPLETE' : 'FAIL'}.**${summary.notRun ? ` ${summary.notRun} not run.` : ''}`, '');
+  lines.push('', `**Score: ${summary.passed} of ${summary.total} passed (bar: 18 of 20) — ${summary.passed >= 18 ? 'PASS' : summary.passed + summary.notRun >= 18 ? 'INCOMPLETE' : 'FAIL'}.**${summary.notRun ? ` ${summary.notRun} not run.` : ''}`, '');
   return lines.join('\n');
 }
 

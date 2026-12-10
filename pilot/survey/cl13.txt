@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/508/1146/
+final: https://www.courtlistener.com/opinion/1228127/perfect-10-inc-v-amazon-com-inc/
+title: Perfect 10, Inc. v. Amazon. Com, Inc. – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion by Ikuta
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+Dec. 3, 2007
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+Perfect 10, Inc. v. Amazon. Com, Inc.
+Court of Appeals for the Ninth Circuit
+Citations: 508 F.3d 1146, 2007 WL 4225819
+Docket Number: 06-55405, 06-55406, 06-55425, 06-55759, 06-55854, 06-55877
+Panel: Cynthia Holcomb Hall, Michael Daly Hawkins, Sandra Segal Ikuta
+Judges: Hall, Hawkins, Ikuta
+Other Dates: Argued and Submitted Nov. 15, 2006., Filed May 16, 2007.
+OPINION
+AUTHORITIES (32)
+CITED BY (239)
+SUMMARIES (55)
+SIMILAR CASES (6K)
+PDF
+Headmatter
+PERFECT 10, INC., a California corporation, PlaintiffAppellant, v. AMAZON.COM, INC., a corporation; A9.Com Inc., a corporation, Defendants-Appellees. Perfect 10, Inc., a California corporation, PlaintiffAppellant, v. Google Inc., a corporation, Defendant-Appellee. Perfect 10, Inc., a California corporation, PlaintiffAppellee, v. Google Inc., a corporation, Defendant-Appellant. Perfect 10, Inc., a California corporation, PlaintiffAppellant, v. Google Inc., a corporation, Defendant-Appellee. Perfect 10, Inc., a California corporation, PlaintiffAppellee, v. Google Inc., a corporation, Defendant-Appellant. Perfect 10, Inc., a California corporation, PlaintiffAppellee, v. Google Inc., a corporation, Defendant-Appellant.
+Nos. 06-55405, 06-55406, 06-55425, 06-55759, 06-55854, 06-55877.
+United States Court of Appeals, Ninth Circuit.
+Argued and Submitted Nov. 15, 2006. Filed May 16, 2007.
+Amended Dec. 3, 2007.
+*1153 Russell J. Frackman and Jeffrey D. Goldman, Mitchell, Silberberg & Knupp LLP, Los Angeles, CA, Jeffrey N. Maus-ner, Berman, Mausner & Resser, Los An-geles, CA, Daniel J. Cooper, Perfect 10, Inc., Beverly Hills, CA, for plaintiff-appellant Perfect 10, Inc.
+Andrew P. Bridges and Jennifer A. Gol-inveaux, Winston & Strawn LLP, San Francisco, CA, Gene C. Schaerr, Winston & Strawn LLP, Washington, DC, for defendant-appellee and cross-appellant Google Inc.
+Mark T. Jansen & Anthony J. Malutta, Townsend and Townsend and Crew LLP, San Francisco, CA, for defendants-appel-lees Amazon.com and A9.com, Inc.
+Fred von Lohmann, Electronic Frontier Foundation, San Francisco, CA, for amicus curiae Electronic Frontier Foundation, American Library Association, Medical Li *1154 brary Association, American Association of Law Libraries, Association of Research Libraries, and Special Libraries Association in support of Google Inc.
+Victor S. Perlman, of counsel, American Society of Media Photographers; Nancy E. Wolff, of counsel, Cowan, DeBaets, Abrahams & Sheppard, LLP; Robert W. Clarida and Jason D. Sanders, Cowan, Lie-bowitz & Latman, P.C., New York, NY, for amicus curiae American Society of Media Photographers, Inc., Picture Archive Council of America, Inc., British Association of Picture Libraries and Agencies, Inc., Stock Artists Alliance, The Graphic Artists Guild, American Society of Picture Professionals and National Press Photographers, in support of Perfect 10 on issue of Google’s liability for the display of full-size images.
+Eric J. Schwartz and Steven J. Metalitz, Smith & Metalitz LLP, Washington, DC, for amicus curiae Motion Picture Association of America, Inc. in support of Perfect 10.
+Jonathan Band, Jonathan Band PLLC, Washington, DC, for amicus curiae Net-Coalition, Computer and Communications Industry Association, U.S. Internet Service Provider Association, Consumer Electronics Association, Home Recording Rights Coalition, Information Technology Association of America, and Internet Commerce Coalition in support of Google Inc.
+Kenneth L. Doroshow and Linda J. Zirkelbach, Recording Industry Association of America, Washington, DC; Jacqueline C. Charlesworth, National Music Publishers’ Association, Washington, DC; Robert W. Clarida, Richard S. Mandel and Jonathan Z. King, Cowan, Liebowitz & Latman, P.C., New York, NY, for amicus curiae Recording Industry Association of America and National Music Publishers’ Association in support of neither party.
+Before: CYNTHIA HOLCOMB HALL, HAWKINS, and SANDRA S. IKUTA, Circuit Judges.
+Combined Opinion by Ikuta
+IKUTA, Circuit Judge:
+In this appeal, we consider a copyright owner’s efforts to stop an Internet search engine from facilitating access to infringing images. Perfect 10, Inc. sued Google Inc., for infringing Perfect 10’s copyrighted photographs of nude models, among other claims. Perfect 10 brought a similar action against Amazon.com and its subsidiary A9.com (collectively, “Amazon.com”). The district court preliminarily enjoined Google from creating and publicly displaying thumbnail versions of Perfect 10’s images, Perfect 10 v. Google, Inc., 416 F.Supp.2d 828 (C.D.Cal.2006), but did not enjoin Google from linking to third-party websites that display infringing full-size versions of Perfect 10’s images. Nor did the district court preliminarily enjoin Amazon.com from giving users access to information provided by Google. Perfect 10 and Google both appeal the district court’s order. We have jurisdiction pursuant to 28 U.S.C. § 1292(a)(1). 1
+*1155 The district court handled this complex case in a particularly thoughtful and skillful manner. Nonetheless, the district court erred on certain issues, as we will further explain below. We affirm in part, reverse in part, and remand.
+I
+Background
+Google’s computers, along with millions of others, are connected to networks known collectively as the “Internet.” “The Internet is a world-wide network of networks ... all sharing a common communications technology.” Religious Tech. Ctr. v. Netcom On-Line Commc’n Servs., Inc., 923 F.Supp. 1231, 1238 n. 1 (N.D.Cal.1995). Computer owners can provide information stored on their computers to other users connected to the Internet through a medium called a webpage. A webpage consists of text interspersed with instructions written in Hypertext Markup Language (“HTML”) that is stored in a computer. No images are stored on a webpage; rather, the HTML instructions on the webpage provide an address for where the images are stored, whether in the webpage publisher’s computer or some other computer. In general, webpages are publicly available and can be accessed by computers connected to the Internet through the use of a web browser.
+Google operates a search engine, a software program that automatically accesses thousands of websites (collections of web-pages) and indexes them within a database stored on Google’s computers. When a Google user accesses the Google website and types in a search query, Google’s software searches its database for websites responsive to that search query. Google then sends relevant information from its index of websites to the user’s computer. Google’s search engines can provide results in the form of text, images, or videos.
+The Google search engine that provides responses in the form of images is called “Google Image Search.” In response to a search query, Google Image Search identifies text in its database responsive to the query and then communicates to users the images associated with the relevant text. Google’s software cannot recognize and index the images themselves. Google Image Search provides search results as a web-page of small images called “thumbnails,” which are stored in Google’s servers. The thumbnail images are reduced, lower-resolution versions of full-sized images stored on third-party computers.

@@ -1,0 +1,503 @@
+[
+  {
+    "id": "gs01",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Miranda+v.+Arizona%22",
+    "planned": "Miranda v. Arizona",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs02",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Brown+v.+Board+of+Education%22",
+    "planned": "Brown v. Board of Education",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs03",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Marbury+v.+Madison%22",
+    "planned": "Marbury v. Madison",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs04",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Gideon+v.+Wainwright%22",
+    "planned": "Gideon v. Wainwright",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs05",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Mapp+v.+Ohio%22",
+    "planned": "Mapp v. Ohio",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs06",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Terry+v.+Ohio%22",
+    "planned": "Terry v. Ohio",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs07",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Katz+v.+United+States%22",
+    "planned": "Katz v. United States",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs08",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Palsgraf+v.+Long+Island+Railroad%22",
+    "planned": "Palsgraf v. Long Island Railroad",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs09",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22International+Shoe+Co.+v.+Washington%22",
+    "planned": "International Shoe Co. v. Washington",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "gs10",
+    "source": "Google Scholar",
+    "url": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=%22Erie+Railroad+Co.+v.+Tompkins%22",
+    "planned": "Erie Railroad Co. v. Tompkins",
+    "status": "blocked",
+    "notes": "Google answered the Scholar search with its \"unusual traffic\" page (google.com/sorry), so the case page could not be reached; not attempted further."
+  },
+  {
+    "id": "cl01",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/107252/miranda-v-arizona/",
+    "expected": {
+      "caseName": "Miranda v. Arizona",
+      "citation": [
+        "384 U.S. 436"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1966
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "June 13, 1966"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./384/436/"
+  },
+  {
+    "id": "cl02",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/105221/brown-v-board-of-education/",
+    "expected": {
+      "caseName": "Brown v. Board of Education",
+      "citation": [
+        "347 U.S. 483"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1954
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "May 17, 1954"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./347/483/"
+  },
+  {
+    "id": "cl03",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/108713/roe-v-wade/",
+    "expected": {
+      "caseName": "Roe v. Wade",
+      "citation": [
+        "410 U.S. 113"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1973
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "Jan. 22, 1973"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./410/113/"
+  },
+  {
+    "id": "cl04",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/84759/marbury-v-madison/",
+    "expected": {
+      "caseName": "Marbury v. Madison",
+      "citation": [
+        "5 U.S. 137"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1803
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "Feb. 24, 1803"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./5/137/"
+  },
+  {
+    "id": "cl05",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/106761/new-york-times-co-v-sullivan/",
+    "expected": {
+      "caseName": "New York Times Co. v. Sullivan",
+      "citation": [
+        "376 U.S. 254"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1964
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "March 9, 1964"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./376/254/"
+  },
+  {
+    "id": "cl06",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/c/U.S./372/335/",
+    "status": "excluded",
+    "notes": "372 U.S. 335 (Gideon) opens a \"Several Citations Found\" list, not one opinion."
+  },
+  {
+    "id": "cl07",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/109101/united-states-v-nixon/",
+    "expected": {
+      "caseName": "United States v. Nixon",
+      "citation": [
+        "418 U.S. 683"
+      ],
+      "court": [
+        "U.S."
+      ],
+      "year": 1974
+    },
+    "page": {
+      "court": "Supreme Court of the United States",
+      "date": "July 24, 1974"
+    },
+    "citationLink": "https://www.courtlistener.com/c/U.S./418/683/"
+  },
+  {
+    "id": "cl08",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1565896/united-states-v-carroll-towing-co/",
+    "expected": {
+      "caseName": "United States v. Carroll Towing Co.",
+      "citation": [
+        "159 F.2d 169"
+      ],
+      "court": [
+        "2d Cir."
+      ],
+      "year": 1947
+    },
+    "page": {
+      "court": "Court of Appeals for the Second Circuit",
+      "date": "Jan. 9, 1947"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.2d/159/169/"
+  },
+  {
+    "id": "cl09",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/772042/am-records-inc-v-napster-inc/",
+    "expected": {
+      "caseName": "A&M Records, Inc. v. Napster, Inc.",
+      "citation": [
+        "239 F.3d 1004"
+      ],
+      "court": [
+        "9th Cir."
+      ],
+      "year": 2001
+    },
+    "page": {
+      "court": "Court of Appeals for the Ninth Circuit",
+      "date": "Feb. 12, 2001"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/239/1004/"
+  },
+  {
+    "id": "cl10",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/185418/united-states-v-microsoft-corp/",
+    "expected": {
+      "caseName": "United States v. Microsoft Corp.",
+      "citation": [
+        "253 F.3d 34"
+      ],
+      "court": [
+        "D.C. Cir."
+      ],
+      "year": 2001
+    },
+    "page": {
+      "court": "Court of Appeals for the D.C. Circuit",
+      "date": "June 28, 2001"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/253/34/"
+  },
+  {
+    "id": "cl11",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/691310/lotus-development-corporation-v-borland-international-inc/",
+    "expected": {
+      "caseName": "Lotus Development Corporation v. Borland International, Inc.",
+      "citation": [
+        "49 F.3d 807"
+      ],
+      "court": [
+        "1st Cir."
+      ],
+      "year": 1995
+    },
+    "page": {
+      "court": "Court of Appeals for the First Circuit",
+      "date": "March 9, 1995"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/49/807/"
+  },
+  {
+    "id": "cl12",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/720542/procd-inc-v-zeidenberg/",
+    "expected": {
+      "caseName": "ProCD, Inc. v. Zeidenberg",
+      "citation": [
+        "86 F.3d 1447"
+      ],
+      "court": [
+        "7th Cir."
+      ],
+      "year": 1996
+    },
+    "page": {
+      "court": "Court of Appeals for the Seventh Circuit",
+      "date": "June 20, 1996"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/86/1447/"
+  },
+  {
+    "id": "cl13",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1228127/perfect-10-inc-v-amazon-com-inc/",
+    "expected": {
+      "caseName": "Perfect 10, Inc. v. Amazon. Com, Inc.",
+      "citation": [
+        "508 F.3d 1146"
+      ],
+      "court": [
+        "9th Cir."
+      ],
+      "year": 2007
+    },
+    "page": {
+      "court": "Court of Appeals for the Ninth Circuit",
+      "date": "Dec. 3, 2007"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/508/1146/"
+  },
+  {
+    "id": "cl14",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/3124896/authors-guild-v-google-inc/",
+    "expected": {
+      "caseName": "Authors Guild v. Google, Inc.",
+      "citation": [
+        "804 F.3d 202"
+      ],
+      "court": [
+        "2d Cir."
+      ],
+      "year": 2015
+    },
+    "page": {
+      "court": "Court of Appeals for the Second Circuit",
+      "date": "Oct. 16, 2015"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/804/202/"
+  },
+  {
+    "id": "cl15",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/2673149/oracle-america-inc-v-google-inc/",
+    "expected": {
+      "caseName": "Oracle America, Inc. v. Google Inc.",
+      "citation": [
+        "750 F.3d 1339"
+      ],
+      "court": [
+        "Fed. Cir."
+      ],
+      "year": 2014
+    },
+    "page": {
+      "court": "Court of Appeals for the Federal Circuit",
+      "date": "May 9, 2014"
+    },
+    "citationLink": "https://www.courtlistener.com/c/F.3d/750/1339/"
+  },
+  {
+    "id": "cl16",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/3602780/palsgraf-v-long-island-rr-co/",
+    "expected": {
+      "caseName": "Palsgraf v. Long Island R.R. Co.",
+      "citation": [
+        "248 N.Y. 339"
+      ],
+      "court": [
+        "N.Y."
+      ],
+      "year": 1928
+    },
+    "page": {
+      "court": "New York Court of Appeals",
+      "date": "May 29, 1928"
+    },
+    "citationLink": "https://www.courtlistener.com/c/N.Y./248/339/"
+  },
+  {
+    "id": "cl17",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/3616523/macpherson-v-buick-motor-co/",
+    "expected": {
+      "caseName": "MacPherson v. . Buick Motor Co.",
+      "citation": [
+        "217 N.Y. 382"
+      ],
+      "court": [
+        "N.Y."
+      ],
+      "year": 1916
+    },
+    "page": {
+      "court": "New York Court of Appeals",
+      "date": "March 14, 1916"
+    },
+    "citationLink": "https://www.courtlistener.com/c/N.Y./217/382/"
+  },
+  {
+    "id": "cl18",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1175611/tarasoff-v-regents-of-university-of-california/",
+    "expected": {
+      "caseName": "Tarasoff v. Regents of University of California",
+      "citation": [
+        "17 Cal. 3d 425"
+      ],
+      "court": [
+        "Cal."
+      ],
+      "year": 1976
+    },
+    "page": {
+      "court": "California Supreme Court",
+      "date": "July 1, 1976"
+    },
+    "citationLink": "https://www.courtlistener.com/c/Cal.%203d/17/425/"
+  },
+  {
+    "id": "cl19",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1139343/nga-li-v-yellow-cab-co/",
+    "expected": {
+      "caseName": "Nga Li v. Yellow Cab Co.",
+      "citation": [
+        "13 Cal. 3d 804"
+      ],
+      "court": [
+        "Cal."
+      ],
+      "year": 1975
+    },
+    "page": {
+      "court": "California Supreme Court",
+      "date": "March 31, 1975"
+    },
+    "citationLink": "https://www.courtlistener.com/c/Cal.%203d/13/804/"
+  },
+  {
+    "id": "cl20",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1210011/escola-v-coca-cola-bottling-co/",
+    "expected": {
+      "caseName": "Escola v. Coca Cola Bottling Co.",
+      "citation": [
+        "24 Cal. 2d 453"
+      ],
+      "court": [
+        "Cal."
+      ],
+      "year": 1944
+    },
+    "page": {
+      "court": "California Supreme Court",
+      "date": "July 5, 1944"
+    },
+    "citationLink": "https://www.courtlistener.com/c/Cal.%202d/24/453/"
+  },
+  {
+    "id": "cl21",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/opinion/1305339/lucy-v-zehmer/",
+    "expected": {
+      "caseName": "Lucy v. Zehmer",
+      "citation": [
+        "196 Va. 493"
+      ],
+      "court": [
+        "Va."
+      ],
+      "year": 1954
+    },
+    "page": {
+      "court": "Supreme Court of Virginia",
+      "date": "Nov. 22, 1954"
+    },
+    "citationLink": "https://www.courtlistener.com/c/Va./196/493/"
+  },
+  {
+    "id": "cl22",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/c/N.H./84/114/",
+    "status": "excluded",
+    "notes": "The page timed out (45 s) in the survey."
+  },
+  {
+    "id": "cl23",
+    "source": "CourtListener",
+    "url": "https://www.courtlistener.com/c/Mich./66/568/",
+    "status": "excluded",
+    "notes": "Spare; not needed once 20 resolved."
+  }
+]

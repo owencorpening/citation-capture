@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/239/1004/
+final: https://www.courtlistener.com/opinion/772042/am-records-inc-v-napster-inc/
+title: A&M Records, Inc. v. Napster, Inc. – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion by Beezer
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+Feb. 12, 2001
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+A&M Records, Inc. v. Napster, Inc.
+Court of Appeals for the Ninth Circuit
+Citations: 239 F.3d 1004, 57 U.S.P.Q. 2d (BNA) 1729, 2001 Daily Journal DAR 1611, 2001 WL 115033, 2001 Cal. Daily Op. Serv. 1255, 2001 U.S. App. LEXIS 5446
+Docket Number: 00-16401, 00-16403
+Judges: Schroeder, Beezer, Paez
+Other Dates: Argued and Submitted Oct. 2, 2000, As Amended April 3, 2001.
+OPINION
+AUTHORITIES (42)
+CITED BY (380)
+SUMMARIES (90)
+SIMILAR CASES (6.6K)
+PDF
+Headmatter
+A&M RECORDS, INC., a corporation; Geffen Records, Inc., a corporation; Interscope Records; Sony Music Entertainment, Inc.; MCA Records, Inc.; Atlantic Recording Corp.; Island Records, Inc.; Motown Record Co.; Capitol Records, Inc., Plaintiffs-Appellees, v. NAPSTER, INC., Defendant-Appellant. Jerry Leiber, individually and doing business as, Jerry Leiber Music; Mike Stoller and Frank Music Corp., on behalf of themselves and all others similarly situated, Plaintiffs-Appellees, v. Napster, Inc., Defendant-Appellant.
+Nos. 00-16401, 00-16403.
+United States Court of Appeals, Ninth Circuit.
+Argued and Submitted Oct. 2, 2000
+Filed Feb. 12, 2001
+As Amended April 3, 2001.
+*1009 David Boies, Jonathan Schiller and Robert Silver, Boies, Schiller & Flexner, Armonk, New York, Laurence F. Pulgram, David L. Hayes, Daniel Johnson, Jr. and Darryl M. Woo, Fenwick & West, Palo Alto, California, for defendant-appellant.
+Russell J. Frackman (argued), George M. Borkowski, Jeffrey D. Goldman, Roy L. Shults, Peter B. Gelblum, Mitchell Silber-berg & Knupp LLP, Los Angeles, CA, Leon P. Gold, Hank Goldsmith, Lawrence I. Weinstein, Frank P. Scibilia, Proskauer Rose LLP, New York, New York, Steven B. Fabrizio, Recording Industry Ass’n of America, Inc., Washington, DC, for A & M Records, Inc. Plaintiffs-Appellees.
+Carey R. Ramos (argued), Adán Syn-nott, Michael C. Keats, Lewis E. Farber-man, Paul Weiss Rifkind Wharton & Garrison, New York, New York, Jeffrey G. Knowles, Keith Evans-Orville, Julia D. Greer, Coblentz, Patch, Duffy & Bass LLP, San Francisco, California, for Leiber plaintiffs-appellees.
+Hannah Bentley, San Anselmo, California, for amicus Casanova Records.
+Andrew P. Bridges, Wilson, Sonsini, Goodrich & Rosati, Palo Ato, California, for amicus Digital Media Association.
+Bruce G. Joseph, Thomas W. Kirby, and Scott E. Bain, Wiley, Rein & Fielding, Washington, D.C., for amici Ad Hoc Copyright Coalition; Commercial Internet Exchange; Computer & Communications Industry Association; Information Technology Association of America; Netcoalition.com; United States Internet Industry Association, and United States Telecommunications Association.
+Scott R. McIntosh, Civil Division, Department of Justice, Washington, D.C., for amicus United States.
+Ann Brick, San Francisco, California, for amici American Civil Liberties Union and the American Civil Liberties Union of Northern California.
+Judith B. Jennison, Perkins Coie, San Francisco, California, for amicus Scour, Inc.
+Ralph Oman, Dechert, Price & Rhoads, Washington, D.C., as amicus.
+Christopher Tayback, Quinn, Emanuel, Urquhart, Oliver & Hedges, Los Angeles, California, for amicus National Academy of Recording Arts & Sciences.
+*1010 E. Edward Bruce, Covington & Burling, Washington, D.C., for amicus Business Software Alliance.
+Kevin T. Baine, Williams & Connolly, Washington, D.C., for amici Motion Picture Association of America, Inc., Software & Information Industry Association, American Film Marketing Association, Association of American Publishers, American Society of Media Photographers, Professional Photographers Association, Graphic Artists Guild, Interactive Digital Software Association, American Society of Composers, Authors and Publishers, Broadcast Music, Inc., Producers Guild of America, Directors Guild of America, Inc., Writers Guild of America, West, Inc., American Federation of Musicians of the United States and Canada, Reed Elsevier, Inc., American Federation of Television and Radio Artists, Office of the Commissioner of Baseball, Songwriters Guild of America, and AmSong, Inc.; Joel M. Lit-vin, New York, New York, for amicus National Basketball Association.
+Salvatore A. Romano, Seyfarth, Shaw, Washington, D.C., for amici National Association of Recording Merchandisers, Inc. and Video Software Dealers Association.
+Erwin Chemerinsky, University of Southern California School of Law, Los Angeles, California, for amicus Law Professors Erwin Chemerinsky, Kenneth L. Karst, Steven Shiffrin, Rodney A. Smolla and Marcy Strauss.
+Barry I. Slotnick, Richards & O’Neil, New York, New York, for amicus Association for Independent Music.
+Morton David Goldberg, Cowan, Lie-bowitz & Latman, New York, New York, for amici Alliance Entertainment Corp., Audible Inc., Blue Spike, Inc., The Clandestine Group, Inc., Digimare Corporation, Digital Media on Demand, Inc., FullAudio Corporation, InterTrust Technologies Corporation, Oak Technology, Inc., Reciprocal, Inc., RioPort, Inc., RPK SecureMedia Inc., Veranee Corporation, and VNU USA, Inc.
+Richie T. Thomas, Squire, Sanders & Dempsey, Washington, D.C., for amici Consumer Electronics Association, Digital Future Coalition, and Computer & Communications Industry Association.

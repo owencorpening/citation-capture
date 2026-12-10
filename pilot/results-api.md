@@ -30,4 +30,4 @@ Case data comes from the CourtListener REST API v4 (cluster, docket, court). The
 | 19 | [Escola v. Coca Cola Bottling Co.](https://www.courtlistener.com/opinion/1210011/escola-v-coca-cola-bottling-co/) | 24 Cal. 2d 453; Cal.; 1944 | 24 Cal. 2d 453 [regional 150 P.2d 436]; Cal.; 1944 | 24 Cal. 2d 453, 150 P.2d 436, 1944 Cal. LEXIS 248; California Supreme Court; 1944-07-05 | pass |
 | 20 | [Lucy v. Zehmer](https://www.courtlistener.com/opinion/1305339/lucy-v-zehmer/) | 196 Va. 493; Va.; 1954 | 196 Va. 493 [regional 84 S.E.2d 516]; Va.; 1954 | 196 Va. 493, 84 S.E.2d 516, 1954 Va. LEXIS 244; Supreme Court of Virginia; 1954-11-22 | pass |
 
-**Score:20 of 20 passed (bar: 18 of 20) — PASS.**
+**Score: 20 of 20 passed (bar: 18 of 20) — PASS.**

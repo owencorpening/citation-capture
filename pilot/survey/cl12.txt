@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/86/1447/
+final: https://www.courtlistener.com/opinion/720542/procd-inc-v-zeidenberg/
+title: ProCD, Inc. v. Zeidenberg – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion by Easterbrook
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+June 20, 1996
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+ProCD, Inc. v. Zeidenberg
+Court of Appeals for the Seventh Circuit
+Citations: 86 F.3d 1447, 39 U.S.P.Q. 2d (BNA) 1161, 29 U.C.C. Rep. Serv. 2d (West) 1109, 1996 WL 339807, 1996 U.S. App. LEXIS 14951
+Docket Number: 96-1139
+Judges: Coffey, Flaum, Easterbrook
+Other Dates: Argued May 23, 1996.
+OPINION
+AUTHORITIES (23)
+CITED BY (187)
+SUMMARIES (39)
+SIMILAR CASES (25.8K)
+PDF
+Headmatter
+ProCD, INCORPORATED, Plaintiff-Appellant, v. Matthew ZEIDENBERG and Silken Mountain Web Services, Inc., Defendants-Appellees.
+No. 96-1139.
+United States Court of Appeals, Seventh Circuit.
+Argued May 23, 1996.
+Decided June 20, 1996.
+*1448 Michael J. Lawton, Kenneth B. Axe, Lathrop & Clark, Madison, WI, Thomas N. O’Connor (argued), John T. Gutkoski, Lauren C. Panora, Hale & Dorr, Boston, MA, for ProCD, Inc.
+Keith Napolitano, Madison, WI, David A Austin (argued), Madison, WI, for Matthew Zeidenberg and Silken Mountain Web Services, Inc.
+June M. Besek, Morton D. Goldberg, Jesse M. Feder, Schwab, Goldberg, Price & Dan-nay, New York City, for Information Industry Ass’n, amicus curiae, American Medical Ass’n, amicus curiae and Association of American Publishers, amicus curiae.
+Christopher A. Meyer, Michael R. Klipper, Meyer & Klipper, Washington, DC, for Business Software Alliance, amicus curiae.
+Barry D. Weiss, Stuart Smith, Ronald Julian Palenski, Gordon & Glickson, Chicago, IL, Kenneth A. Wasch, Mark Nebergall, Software Publishers Ass’n, Inc., Washington, DC, for Software Publishers Ass’n, amicus curiae.
+Mark Alan Lemley, University of Texas School of Law, Austin, TX, Peter M.C. Choy, American Committee for Interoperable Systems, Mountain View, CA, for American Committee for Interoperable Systems, amicus curiae.
+Before COFFEY, FLAUM, and EASTERBROOK, Circuit Judges.
+Combined Opinion by Easterbrook
+EASTERBROOK, Circuit Judge.
+Must buyers of computer software obey the terms of shrinkwrap licenses? The *1449 district court held not, for two reasons: first, they are not contracts because the licenses are inside the box rather than printed on the outside; second, federal law forbids enforcement even if the licenses are contracts. 908 F.Supp. 640 (W.D.Wis.1996). The parties and numerous amici curiae have briefed many other issues, but these are the only two that matter. — and we disagree with the district judge’s conclusion on each. Shrinkwrap licenses are enforceable unless their terms are objectionable on grounds applicable to contracts in general (for example, if they violate a rule of positive law, or if they are unconscionable). Because no one argues that the terms of the license at issue here are troublesome, we remand with instructions to enter judgment for the plaintiff.
+I
+ProCD, the plaintiff, has compiled information from more than 3,000 telephone directories into a computer database. We may assume that this database cannot be copyrighted, although it is more complex, contains more information (nine-digit zip codes and census industrial codes), is organized differently, and therefore is more original than the single alphabetical directory at issue in Feist Publications, Inc. v. Rural Telephone Service Co., 499 U.S. 340, 111 S.Ct. 1282, 113 L.Ed.2d 358 (1991). See Paul J. Heald, The Vices of Originality, 1991 Sup.Ct. Rev. 143, 160-68. ProCD sells a version of the database, called SelectPhone (trademark), on CD-ROM discs. (CD-ROM means “compact disc — read only memory.” The “shrinkwrap license” gets its name from the fact that retail software packages are covered in' plastic or cellophane “shrinkwrap,” and some vendors, though not ProCD, have written licenses that become effective as soon as the customer tears the wrapping from the package. Vendors prefer “end user license,” but we use the more common term.) A proprietary method of compressing the data serves as effective encryption too. Customers decrypt and use the data with the aid of an application program that ProCD has written. This program, which is copyrighted, searches the database in response to users’ criteria (such as “find all people named Tatum in Tennessee, plus all firms with ‘Door Systems’ in the corporate name”). The resulting lists (or, as ProCD -prefers, “listings”) can be read and manipulated by other software, such as word processing programs.
+The database in SelectPhone (trademark) cost more than $10 million to compile and is expensive to keep current. It is much more valuable to some users than to others. The combination of names, addresses, and SIC codes enables manufacturers to compile lists of potential customers. Manufacturers and retailers pay high prices to specialized information intermediaries for such mailing lists; ProCD offers a potentially cheaper alternative. People with nothing to sell could use the database as a substitute for calling long distance information, or as a way to look up old friends who have moved to unknown towns,' or just as an electronic substitute for the local phone book. ProCD decided to engage in price discrimination, selling its database to the general public for personal use at a low price (approximately $150 for the set of five discs) while selling information to the trade for a higher price. It has adopted some intermediate strategies too: access to the SelectPhone (trademark) database is available via the America Online service for the price America Online charges to its clients (approximately $3 per hour), but this service has been tailored to be useful only to the general public.
+If ProCD had to recover all of its costs and make a profit by charging a single price— that is, if it could not charge more to commercial users than to the general public — it would have to raise the price substantially over $150. The ensuing reduction in sales would harm consumers who value the information at, say, $200. They get consumer surplus of $50 under the current arrangement but would cease to buy if the price rose substantially. If because of high elasticity of demand in the consumer segment of the market the only way to make a profit turned out to be a price attractive to commercial users alone, then all consumers would lose out— and so would the commercial clients, who would have to pay more for the listings because ProCD could not obtain any Contribution toward costs from the consumer market.
+*1450 To make price discrimination work, however, the seller must be able to control arbitrage. An air carrier sells tickets for less to vacationers than to business travelers, using advance purchase and Saturday-night-stay requirements to distinguish the categories. A producer of movies segments the market by time, releasing first to theaters, then to pay-per-view services, next to the videotape and laserdisc market, and finally to cable and commercial tv. Vendors of computer software have a harder task. Anyone can walk into a retad store and buy a box. Customers do not wear tags saying “commercial user” or “consumer user.” Anyway, even a eommercial-user-deteetor at the door would not work, because a consumer could buy the software and resell to a commercial user. That arbitrage would break down the price discrimination and drive up the minimum price at which ProCD would sell to anyone.
+Instead of tinkering with the product and letting users sort themselves — for example, furnishing current data at a high price that would be attractive only to commercial customers, and two-year-old data at a low price — ProCD turned to the institution of contract. Every box containing its consumer product declares that the software comes with restrictions stated in an enclosed license. This license, which is encoded on the CD-ROM disks as well as printed in the manual, and which appears on a user’s screen every time the software runs, limits use of the application program and listings to noncommercial purposes.
+Matthew Zeidenberg bought a consumer package of SelectPhone (trademark) in 1994 from a retail outlet in Madison, Wisconsin, but decided to ignore the license. He formed Silken Mountain Web Services, Inc., to resell the information in the SelectPhone (trademark) database. The corporation makes the database available on the Internet to anyone willing to pay its price — which, needless to say, is less than ProCD charges its commercial customers. Zeidenberg has purchased two additional SelectPhone (trademark) packages, each with an updated version of the database, and made the latest information available over the World Wide Web, for a price, through his corporation. ProCD filed this suit seeking an injunction against further dissemination that exceeds the rights specified in the licenses (identical in each of the three packages Zeidenberg purchased). The district court held the licenses ineffectual because their terms do not appear on the outside of the packages. The court added that the second and third licenses stand no different from the first, even though they are identical, because they might have been different, and a purchaser does not agree to— and cannot be bound by — terms that were secret at the time of purchase. 908 F.Supp. at 654.
+II
+Following the district court, we treat the licenses as ordinary contracts accompanying the sale of products, and therefore as governed by the common law of contracts and the Uniform Commercial Code. Whether there are legal differences between “contracts” and “licenses” (which may matter under the copyright doctrine of first sale) is a subject for another day. See Microsoft Corp. v. Harmony Computers & Electronics, Inc., 846 F.Supp. 208 (E.D.N.Y.1994). Zeidenberg does not argue that Silken Mountain Web Services is free of any restrictions that apply to Zeidenberg himself, because any effort to treat the two parties as distinct would put Silken Mountain behind the eight ball on ProCD’s argument that copying the application program onto its hard disk violates the copyright laws. Zeidenberg does argue, and the district court held, that placing the package of software on the shelf is an “offer,” which the customer “accepts” by paying the asking price and leaving the store with the goods. Peeters v. State, 154 Wis. 111, 142 N.W. 181 (1913). In Wisconsin, as elsewhere, a contract includes only the terms on which the parties have agreed. One cannot agree to hidden terms, the judge concluded. So far, so good — but one of the terms to which Zeidenberg agreed by purchasing the software is that the transaction was subject to a license. Zeidenberg’s position therefore must be that the printed terms on the outside of a box are the parties’ contract— except for printed terms that refer to or incorporate other terms. But why would Wisconsin fetter the parties’ choice in this *1451 way? Vendors can put the entire terms of a contract on the outside of a box only by using microscopic type, removing other information that buyers might find more useful (such as what the software does, and on which computers it works), or both. The “Read Me” file included with most software, describing system requirements and potential incompatibilities, may be equivalent to ten pages of type; warranties and license restrictions take still more space. Notice on the outside, terms on the inside, and a right to return the software for a refund if the terms are unacceptable (a right that the license expressly extends), may be a means of doing business valuable to buyers and sellers alike. See E. Allan Farnsworth, 1 Farnsworth on Contracts § 4.26 (1990); Restatement (2d) of Contracts § 211 comment a (1981) (“Standardization of agreements serves many of the same functions as standardization of goods and services; both are essential to a system of mass production and distribution. Scarce and costly time and skill can be devoted to a class of transactions rather than the details of individual transactions.”). Doubtless a state could forbid the use of standard contracts in the software business, but we do not think that Wisconsin has done so.

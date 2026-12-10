@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/804/202/
+final: https://www.courtlistener.com/opinion/3124896/authors-guild-v-google-inc/
+title: Authors Guild v. Google, Inc. – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion by Leval
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+Oct. 16, 2015
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+Authors Guild v. Google, Inc.
+Court of Appeals for the Second Circuit
+Citations: 804 F.3d 202, 116 U.S.P.Q. 2d (BNA) 1423, 43 Media L. Rep. (BNA) 2981, 2015 WL 6079426, 2015 U.S. App. LEXIS 17988
+Docket Number: Docket 13-4829-cv
+Judges: Leval, Cabranes, Parker
+Other Dates: Argued: Dec. 3, 2014.
+OPINION
+AUTHORITIES (30)
+CITED BY (79)
+SUMMARIES (32)
+SIMILAR CASES (3.4K)
+PDF
+Headmatter
+The AUTHORS GUILD, Betty Miles, Jim Bouton, Joseph Goulden, individually and on behalf of all others similarly situated, Plaintiff-Appellants, *203 Herbert Mitgang, Daniel Hoffman, individually and on behalf of all others similarly situated, Paul Dickson, The McGraw-Hill Companies, Inc., Pearson Education, Inc., Simon & Schuster, Inc., Association of American Publishers, Inc., Canadian Standard Association, John Wiley & Sons, Inc., individually and on behalf of all others similarly situated, Plaintiffs, v. GOOGLE, INC., Defendant-Appellee.
+Docket No. 13-4829-cv.
+United States Court of Appeals, Second Circuit.
+Argued: Dec. 3, 2014.
+Decided: Oct. 16, 2015.
+*206 Paul M. Smith, Jenner & Block LLP, Washington, DC (Edward H. Rosenthal, Jeremy S. Goldman, Anna Kadyshevich, Andrew D. Jacobs, Frankfurt Kurnit Klein & Selz PC, New York, N.Y., on the brief), for Plaintiff-Appellants.
+Seth P. Waxman, Wilmer Cutler Pickering Hale and Dorr LLP, Washington, D.C. (Louis R. Cohen, Daniel P. Kearney, Jr., Weili J. Shaw, Wilmer Cutler Pickering Hale and Dorr LLP, Washington D.C & Daralyn J. Durie, Joseph C. Gratz, Durie Tangri LLP, San Francisco, CA, on the brief), for Defendant-Appellee.
+Before: LEVAL, CABRANES, PARKER, Circuit Judges.
+Combined Opinion by Leval
+LEVAL, Circuit Judge:
+This copyright dispute tests the boundaries of fair use. Plaintiffs, who are authors of published books under copyright, sued Google,, Inc. (“Google”) for copyright infringement in the United States District *207 Court for the Southern District of New York (Chin, /.). They appeal from the grant of summary judgment in Google’s favor. Through its Library Project and its Google Books project, acting without permission of rights holders, Google has made digital copies of tens of millions of books, including Plaintiffs’, that were submitted to it for that purpose by major libraries. Google has scanned the digital copies and established a publicly available search function. An Internet user can use this function to search without charge to determine whether the book contains a specified word or term and also see “snippets” of text containing the searched-for terms. In addition, Google has allowed the participating libraries to download and retain digital copies of the books they submit, under agreements which commit the libraries not to use their digital copies in violation of the copyright laws. These activities of Google are alleged to constitute infringement of Plaintiffs’ copyrights. Plaintiffs sought injunctive and declaratory relief as well as damages.
+Google defended on the ground that its actions constitute “fair use,” which, under 17 U.S.C. § 107, is “not an infringement.” The district court agreed. Authors Guild, Inc. v. Google Inc., 954 F.Supp.2d 282, 294 (S.D.N.Y.2013). Plaintiffs brought this appeal.
+Plaintiffs contend the district court’s ruling was flawed in several respects. They argue: (1) Google’s digital copying of entire books, allowing users through the snippet function to read portions, is not a “transformative use” within the meaning of Campbell v. Acuff-Rose Music, Inc., 510 U.S. 569, 578-585, 114 S.Ct. 1164, 127 L.Ed.2d 500 (1994), and provides a substitute for Plaintiffs’ works; (2) notwithstanding that Google provides public access to the search and snippet functions without charge and without advertising, its ultimate commercial profit motivation and its derivation of revenue from its dominance of the world-wide Internet search market to which the books project contributes, preclude a finding of fair use; (3) even if Google’s copying and revelations of text do not infringe plaintiffs’ books, they infringe Plaintiffs’ derivative rights in search functions, depriving Plaintiffs of revenues or other benefits they would gain from licensed search markets; (4) Google’s storage of digital copies exposes Plaintiffs to the risk that hackers will make their books freely (or cheaply) available on the Internet, destroying the value of their copyrights; and (5) Google’s distribution of digital copies to participant libraries is not a transformative use, and it subjects Plaintiffs to the risk of loss of copyright revenues through access allowed by libraries. We reject these arguments and conclude that the district court correctly sustained Google’s fair use defense.
+Google’s making of a digital copy to provide a search function is a transforma-tive use, which augments public knowledge by making available information about Plaintiffs’ books without providing the public with a substantial substitute for matter protected by the Plaintiffs’ copyright interests in the original works or derivatives of them. The same is true, at least under present conditions, of Google’s provision of the snippet function. Plaintiffs’ contention that Google has usurped their opportunity to access paid and unpaid licensing markets for substantially the same functions that Google provides fails, in part because the licensing markets in fact involve very different functions than those that Google provides, and in part because an author’s derivative rights do not include an exclusive right to supply information (of the sort provided by Google) about her works. Google’s profit motivation does not in these circumstances justify denial of fair use. Google’s pro *208 gram does not, at this time and on the record before us, expose Plaintiffs to an unreasonable risk of loss of copyright value through incursions of hackers. Finally, Google’s provision of digital copies to participating libraries, authorizing them to make non-infringing uses, is non-infringing, and the mere speculative possibility that the libraries might allow use of their copies in an infringing manner does not make Google a contributory infringer. Plaintiffs have failed to show a material issue of fact in dispute.
+We affirm the judgment.
+BACKGROUND
+I. Plaintiffs
+The author-plaintiffs are Jim Bouton, author of Ball Four; Betty Miles, author of The Trouble with Thirteen; and Joseph Goulden, author of The Superlawyers: The Small and Powerful World of the Great. Washington Law Firms. Each of them has a legal or beneficial ownership in the copyright for his or her book. 1 Their books have been scanned without their permission by Google, which made them available to Internet users for search and snippet view on Google’s website. 2
+II. Google Books and the Google Library Project
+Google’s Library Project, which began in 2004, involves bi-lateral agreements between Google and a number of the world’s major research libraries. 3 Under these agreements, the participating libraries select books from their collections to submit to Google for inclusion in the project. Google makes a digital scan of each book, extracts a machine-readable text, and creates an index of the machine-readable text of each book. Google retains the original scanned image of each book, in part so as to improve the accuracy of the machine-readable texts and indices as image-to-text conversion technologies improve.
+Since 2004, Google has scanned, rendered machine-readable, and indexed more than 20 million books, including both copyrighted works and works in the public domain. The vast majority of the books are non-fiction, and most are out of print. All of the digital information created by Google in the process is stored on servers protected by the same security systems Google uses to shield its own confidential information.
+The digital corpus created by the scanning of these millions of books enables the Google Books search engine. Members of the public who access the Google Books *209 website can enter search words or terms of their own choice, receiving in response a list of all books in the database in which those terms appear, as well as the number of times the term appears in each book. A brief description of each book, entitled “About the Book,” gives some rudimentary additional information, including a list of the words and terms that appear with most frequency in the book. It sometimes provides links to buy the book online and identifies libraries where the book can be found. 4 The search tool permits a researcher to identify those books, out of millions, that do, as well as those that do not, use the terms selected by the researcher. Google notes that this identifying information instantaneously supplied would otherwise not be obtainable in lifetimes of searching.
+No advertising is displayed to a user of the search function. Nor does Google receive payment by reason of the searcher’s use of Google’s link to purchase the book.
+The search engine also makes possible new forms of research, known as “text mining” and “data mining.” Google’s “ngrams” research tool draws on the Google Library Project corpus to furnish statistical information to Internet users about the frequency of word and phrase usage over centuries. 5 This tool permits users to discern fluctuations of interest in a particular subject over time and space by showing increases and decreases in the frequency of reference and usage in different periods and different linguistic regions. It also allows researchers to comb over the tens of millions of books Google has scanned in order to examine “word frequencies, syntactic patterns, and thematic markers” and to derive information on how nomenclature, linguistic usage, and literary style have changed over time. Authors Guild, Inc., 954 F.Supp.2d at 287. The district court gave as an example “tracking] the frequency of references to the United States as a single entity (‘the United States is’) versus references to the United States in the plural (‘the United States are’) and how that usage has changed over time.” Id. 6

@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/U.S./384/436/
+final: https://www.courtlistener.com/opinion/107252/miranda-v-arizona/
+title: Miranda v. Arizona – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Lead Opinion by Warren
+In Part Opinion by Clark
+Dissent by White
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+June 13, 1966
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+Miranda v. Arizona
+Supreme Court of the United States
+Citations: 384 U.S. 436, 86 S. Ct. 1602, 16 L. Ed. 2d 694, 10 A.L.R. 3d 974, 10 Ohio Misc. 9, 36 Ohio Op. 2d 237, 1966 U.S. LEXIS 2817
+Docket Number: 759
+Judges: Warren, Clark, Stewart, White, Harlan
+Other Dates: Argued February 28-March 1, 1966.
+OPINION
+AUTHORITIES
+CITED BY
+SUMMARIES
+SIMILAR CASES
+PDF
+Headmatter
+MIRANDA v. ARIZONA.
+No. 759.
+Argued February 28-March 1, 1966.
+Decided June 13, 1966 *
+*438 John J. Flynn argued the cause for petitioner in No. 759. With him on the brief was John P. Frank. Victor M. Earle III argued the cause and filed a brief for petitioner in No. 760. F. Conger Fawcett argued the cause, and filed a brief for petitioner in No. 761. Gordon Ringer, Deputy Attorney General of California, argued the cause for petitioner in No. 584. With him on the briefs were Thomas C. Lynch, Attorney General, and William E. James, Assistant Attorney General.
+Gary K. Nelson, Assistant Attorney General of Arizona, argued the cause for respondent in No. 759. With him on the brief was Darrell F. Smith, Attorney General. William I. Siegel argued the cause for respondent in No. 760. With him on the brief was Aaron E. Koota. Solicitor General Marshall argued the cause for the United States in No. 761. With him on the brief were Assistant Attorney General Vinson, Ralph S. Spritzer, Nathan Lewin, Beatrice Rosenberg and Ronald L. Gainer. William A. Norris, by appointment of the Court, 382 U. S. 952, argued the cause and filed a brief for respondent in No. 584.
+Telford Taylor, by special leave of Court, argued the cause for the State of New York, as amicus curiae, in all cases. With him on the brief were Louis J. Lefkowitz, Attorney General of New York, Samuel A. Hirshowitz, First Assistant Attorney General, and Barry Mahoney and George D. Zuckerman, Assistant Attorneys General, joined by the Attorneys General for their respective States and jurisdictions as follows: RichmondM. Flowers of Alabama, Darrell F. Smith of Arizona, Bruce Bennett of Arkansas, Duke W. Dunbar of Colorado, David P. Buckson of Delaware, Earl Faircloth of Florida, Arthur K. Bolton of Georgia, Allan G. Shepard of Idaho, William G. Clark of Illinois, Robert C. Londerholm of Kansas, Robert Matthews of Kentucky, Jack P. F. *439 Gremillion of Louisiana, Richard J. Dubord of Maine, Thomas B. Finan of Maryland, Norman H. Anderson of Missouri, Forrest H. Anderson of Montana, Clarence A. H. Meyer of Nebraska, T. Wade Bruton of North Carolina, Helgi Johanneson of North Dakota, Robert Y. Thornton of Oregon, Walter E. Alessandroni of Pennsylvania, J. Joseph Nugent of Rhode Island, Daniel R. McLeod of South Carolina, Waggoner Carr of Texas, Robert Y. Button of Virginia, John J. O’Connell of Washington, C. Donald Robertson of West Virginia, John F. Raper of Wyoming, Rafael Hernandez Colon of Puerto Rico and Francisco Corneiro of the Virgin Islands.
+Duane R. Nedrud, by special leave of Court, argued the cause for the National District Attorneys Association, as amicus curiae, urging affirmance in Nos. 759 and 760, and reversal in No. 584. With him on the brief was Marguerite D. Oberto.
+Anthony G. Amsterdam, Paul J. Mishkin, Raymond L, Bradley, Peter Hearn and Melvin L. Wulf filed a brief for the American Civil Liberties Union, as amicus curiae, in all cases.
+*
+Together with No. 760, Vignera v. New York, on certiorari to the Court of Appeals of New York and No. 761, Westover v. United States, on certiorari to the United States Court of Appeals for the Ninth Circuit, both argued February 28-March 1, 1966; and No. 584, California v. Stewart, on certiorari to the Supreme Court of California, argued February 28-March 2, 1966.
+↵
+Lead Opinion by Warren
+Mr. Chief Justice Warren
+delivered the opinion of the Court.
+The cases before us raise questions which go to the roots of our concepts of American criminal jurisprudence: the restraints society must observe consistent with the Federal Constitution in prosecuting individuals for crime. More specifically, we deal with the admissibility of statements obtained from an individual who is subjected to custodial police interrogation and the necessity for procedures which assure that the individual is accorded his privilege under the Fifth Amendment to the Constitution not to be compelled to incriminate himself.
+*440We dealt with certain phases of this problem recently in Escobedo v. Illinois, 378 U. S. 478 (1964). There, as in the four cases before us, law enforcement officials took the defendant into custody and interrogated him in a police station for the purpose of obtaining a confession. The police did not effectively advise him of his right to remain silent or of his right to consult with his attorney. Rather, they confronted him with an alleged accomplice who accused him of having perpetrated a murder. When the defendant denied the accusation and said “I didn’t shoot Manuel, you did it,” they handcuffed him and took him to an interrogation room. There, while handcuffed and standing, he was questioned for four hours until he confessed. During this interrogation, the police denied his request to speak to his attorney, and they prevented his retained attorney, who had come to the police station, from consulting with him. At his trial, the State, over his objection, introduced the confession against him. We held that the statements thus made were constitutionally inadmissible.
+This case has been the subject of judicial interpretation and spirited legal debate since it was decided two years ago. Both state and federal courts, in assessing its implications, have arrived at varying conclusions.1 A wealth of scholarly material has been written tracing its ramifications and underpinnings.2 Police and prose*441cutor have speculated on its range and desirability.3 We granted certiorari in these cases, 382 U. S. 924, 925, 937, in order further to explore some facets of the problems, thus exposed, of applying the privilege against self-incrimination to in-custody interrogation, and to give *442concrete constitutional guidelines for law enforcement agencies and courts to follow.
+We start here, as we did in Escobedo, with the premise that our holding is not an innovation in our jurisprudence, but is an application of principles long recognized and applied in other settings. We have undertaken a thorough re-examination of the Escobedo decision and the principles it announced, and we reaffirm it. That case was but an explication of basic rights that are enshrined in our Constitution — that “No person . . . shall be compelled in any criminal case to be a witness against himself,” and that “the accused shall . . . have the Assistance of Counsel” — rights which were put in jeopardy in that case through official overbearing. These precious rights were fixed in our Constitution only after centuries of persecution and struggle. And in the words of Chief Justice Marshall, they were secured “for ages to come, and . . . designed to approach immortality as nearly as human institutions can approach it,” Cohens v. Virginia, 6 Wheat. 264, 387 (1821).
+Over 70 years ago, our predecessors on this Court eloquently stated:
+“The maxim nemo tenetur seipsum acensare had its origin in a protest against the inquisitorial and manifestly unjust methods of- interrogating accused persons, which [have] long obtained in the continental system, and, until the expulsion of the Stuarts from the British throne in 1688, and the erection of additional barriers for the protection of the people against the exercise of arbitrary power, [were] not uncommon even in England. While the admissions or confessions of the prisoner, when voluntarily and freely made, have always ranked high in the scale of incriminating evidence, if an accused person be asked to explain his apparent connection with a crime under investigation, the ease with which the *443questions put to him may assume an inquisitorial character, the temptation to press the witness unduly, to browbeat him if he be timid or reluctant, to push him into a corner, and to entrap him into fatal contradictions, which is so painfully evident in many of the earlier state trials, notably in those of Sir Nicholas Throckmorton, and Udal, the Puritan minister, made the system so odious as to give rise to a demand for its total abolition. The change in the English criminal procedure in that particular seems to be founded upon no statute and no judicial opinion, but upon a general and silent acquiescence of the courts in a popular demand. But, however adopted, it has become firmly embedded in English, as well as in American jurisprudence. So deeply did the iniquities of the ancient system impress themselves upon the minds of the American colonists that the States, with one accord, made a denial of the right to question an accused person a part of their fundamental law, so that a maxim, which in England was a mere rule of evidence, became clothed in this country with the impregnability of a constitutional enactment.” Brown v. Walker, 161 U. S. 591, 596-597 (1896).
+In stating the obligation of the judiciary to apply these constitutional rights, this Court declared in Weems v. United States, 217 U. S. 349, 373 (1910):
