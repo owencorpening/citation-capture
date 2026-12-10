@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/F.3d/253/34/
+final: https://www.courtlistener.com/opinion/185418/united-states-v-microsoft-corp/
+title: United States v. Microsoft Corp. – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+June 28, 2001
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+United States v. Microsoft Corp.
+Court of Appeals for the D.C. Circuit
+Citations: 253 F.3d 34, 346 U.S. App. D.C. 330, 2001 WL 721343, 2001 U.S. App. LEXIS 14324
+Docket Number: No. 00-5212 consolidated with 00-5213
+Judges: Edwards, Williams, Ginsburg, Sentelle, Randolph, Rogers, Tatel
+Other Dates: Argued Feb. 26 and 27, 2001., Rehearing Denied Aug. 2, 2001.
+OPINION
+AUTHORITIES (133)
+CITED BY (407)
+SUMMARIES (146)
+SIMILAR CASES (4.2K)
+PDF
+Headmatter
+UNITED STATES of America, Appellee, v. MICROSOFT CORPORATION, Appellant.
+Nos. 00-5212 and 00-5213.
+United States Court of Appeals, District of Columbia Circuit.
+Argued Feb. 26 and 27, 2001.
+Decided June 28, 2001.
+Rehearing Denied Aug. 2, 2001.
+*44 Richard J. Urowsky and Steven L. Holley argued the causes for appellant. With them on the briefs were John L. Warden, Richard C. Pepperman, II, William H. Neukom, Thomas W. Burt, David A. Heiner, Jr., Charles F. Rule, Robert A. Long, Jr., and Carter G. Phillips. Christopher J. Meyers entered an appearance.
+Lars H. Liebeler, Griffin B. Bell, Lloyd N. Cutler, Louis R. Cohen, C. Boyden Gray, William J. Kolasky, William F. Ad-Mnson, Jr., Jeffrey D. Ayer, and Jay V. Prabhu were on the brief of amici curiae The Association for Competitive Technology and Computing Technology Industry Association in support of appellant.
+David R. Burton was on the brief for amicus curiae Center for the Moral Defense of Capitalism in support of appellant.
+Robert S. Getman was on the brief for amicus curiae Association for Objective Law in support of appellant.
+Jeffrey P. Minear and David C. Frederick, Assistants to the Solicitor General, United States Department of Justice, and John G. Roberts, Jr., argued the causes for appellees. With them on the brief were A. Douglas Melamed, Acting Assistant Attorney General, United States Department of Justice, Jeffrey H. Blattner, Deputy Assistant Attorney General, Mary Jean Molten-Summary . brey, Director, Catherine G. O’Sullivan, Robert B. Nicholson, Adam D. Hirsh, Andrea Limmer, David Seidman, and Christopher Sprigman, Attorneys, Eliot Spitzer, Attorney General, State of New York, Richard L. Schwartz, Assistant Attorney General, and Kevin J. O’Connor, Office of the Attorney General, State of Wisconsin.
+John Rogovin, Kenneth W. Starr, John F. Wood, Elizabeth Petrela, Robert H. Bork, Theodore W. Ullyot, Jason M. Mahler, Stephen M. Shapiro, Donald M. Falk, Mitchell S. Pettit, Kevin J. Arquit, and Michael C. Naughton were on the brief for amici curiae America Online, Inc., et ah, in support of appellee. Paul T. Cappuccio entered an appearance.
+Lee A. Hollaar, appearing pro se, was on the brief for amicus curiae Lee A. Hollaar.
+Carl Lundgren, appearing pro se, was on the brief for amicus curiae Carl Lund-gren.
+Before: EDWARDS, Chief Judge, WILLIAMS, GINSBURG, SENTELLE, RANDOLPH, ROGERS and TATEL, Circuit Judges.
+Combined Opinion
+Opinion for the Court filed PER CURIAM.
+Table of Contents
+.44
+I. Introduction.47
+A. Background.47
+B. Overview.48
+II. Monopolization.50
+A. Monopoly Power.51

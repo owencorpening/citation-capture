@@ -1,0 +1,65 @@
+url: https://www.courtlistener.com/c/U.S./418/683/
+final: https://www.courtlistener.com/opinion/109101/united-states-v-nixon/
+title: United States v. Nixon – CourtListener.com
+blocked: no
+
+About
+Sign in / Register
+Case Law
+RECAP Archive
+Oral Arguments
+Judges
+Financial Disclosures
+Join FLP
+Jump To
+Top
+Caption
+Headmatter
+Combined Opinion by Burger
+The text of this document was obtained by analyzing a scanned document and may have typos.
+Support FLP
+CourtListener is a project of Free Law Project, a federally-recognized 501(c)(3) non-profit. Members help support our work and get special access to features.
+Please become a member today.
+Join Free.law Now
+July 24, 1974
+Get Citation Alerts
+Toggle Dropdown
+Download PDF
+Add Note
+United States v. Nixon
+Supreme Court of the United States
+Citations: 418 U.S. 683, 94 S. Ct. 3090, 41 L. Ed. 2d 1039, 1974 U.S. LEXIS 93
+Docket Number: 73-1766
+Judges: Burger
+Other Dates: Argued July 8, 1974
+OPINION
+AUTHORITIES (60)
+CITED BY (2.9K)
+SUMMARIES (648)
+SIMILAR CASES (54.5K)
+PDF
+Headmatter
+UNITED STATES v. NIXON, PRESIDENT OF THE UNITED STATES, et al.
+No. 73-1766.
+Argued July 8, 1974
+Decided July 24, 1974 *
+*685 Leon Jaworski and Philip A. Lacovara argued the cause and filed briefs for the United States in both cases.
+James D. St. Clair argued the cause for the President *686 in both cases. With him on the briefs were Charles Alan Wright, Leonard Garment, Michael A. Sterlacci, Jerome J. Murphy, Loren A. Smith, James R. Prochnow, Theodore J. Garrish, James J. Tansey, and Larry G. Gutter-ridge. William Snow Frates, Andrew C. Hall, Spencer H. Boyer, and Henry H. Jones filed a brief for respondent Ehrlichman in No. 73-1766. John M. Bray filed a brief for respondent Strachan in No. 73-1766. †
+*
+Together with No. 73-1834, Nixon, President of the United States v. United States, also on certiorari before judgment to the same court.
+↵
+†
+Norman Dorsen and Melvin L Wulf filed a brief for the American Civil Liberties Union as amicus curiae urging affirmance of the District Court judgment.
+↵
+Combined Opinion by Warren Earl Burger
+Mr. Chief Justice Burger
+delivered the opinion of the Court.
+This litigation presents for review the denial of a motion, filed in the District Court on behalf of the President of the United States, in the case of United States v. Mitchell (D. C. Crim. No. 74-110), to quash a third-party-subpoena duces tecum issued by the United States District Court for the District of Columbia, pursuant to Fed. Rule Crim. Proc. 17 (c). The subpoena directed the President to produce certain tape recordings and documents relating to his conversations with aides and advisers. The court rejected the President’s claims of absolute executive privilege, of lack of jurisdiction, and of failure to satisfy the requirements of Rule 17 (c). The President appealed to the Court of Appeals. We granted both the United States’ petition for certiorari before judgment (No. 73-1766), 1 and also the President’s cross-petition for certio- *687 rari before judgment (No. 73-1834), 2 because of the public importance of the issues presented and the need for their prompt resolution. 417 U. S. 927 and 960 (1974).
+On March 1, 1974, a grand jury of the United States District Court for the District of Columbia returned an indictment charging seven named individuals 3 with various offenses, including conspiracy to defraud the United States and to obstruct justice. Although he was not designated as such in the indictment, the grand jury named the President, among others, as an unindicted co-conspirator. 4 On April 18, 1974, upon motion of the Spe *688 cial Prosecutor, see n. 8, infra, a subpoena duces tecum was issued pursuant to Rule 17 (c) to the President by the United States District Court and made returnable on May 2, 1974. This subpoena required the production, in advance of the September 9 trial date, of certain tapes, memoranda, papers, transcripts, or other writings relating to certain precisely identified meetings between the President and others. 5 The Special Prosecutor was able to fix the time, place, and persons present at these discussions because the White House daily logs and appointment records had been delivered to him. On April 30, the President publicly released edited transcripts of 43 conversations; portions of 20 conversations subject to subpoena in the present case were included. On May 1, 1974, the President’s counsel filed a “special appearance” and a motion to quash the subpoena under Rule 17 (c). This motion was accompanied by a formal claim of privilege. At a subsequent hearing, 6 further motions to expunge the grand jury’s action naming the President as an unindicted coconspirator and for protective orders against the disclosure of that information were filed or raised orally by counsel for the President.
+On May 20, 1974, the District Court denied the motion to quash and the motions to expunge and for protective orders. 377 F. Supp. 1326. It further ordered “the President or any subordinate officer, official, or employee with custody or control of the documents or *689 objects subpoenaed,” id., at 1331, to deliver to the District Court, on or before May 31, 1974, the originals of all subpoenaed items, as well as an index and analysis of those items, together with tape copies of those portions of the subpoenaed recordings for which transcripts had been released to the public by the President on April 30. The District Court rejected jurisdictional challenges based on a contention that the dispute was non justiciable because it was between the Special Prosecutor and the Chief Executive and hence “intra-executive” in character; it also rejected the contention that the Judiciary was without authority to review an assertion of executive privilege by the President. The court’s rejection of the first challenge was based on the authority and powers vested in the Special Prosecutor by the regulation promulgated by the Attorney General; the court concluded that a justiciable controversy was presented. The second challenge was held to be foreclosed by the decision in Nixon v. Sirica, 159 U. S. App. D. C. 58, 487 P. 2d 700 (1973).
+The District Court held that the judiciary, not the President, was the final arbiter of a claim of executive privilege. The court concluded that, under the circumstances of this case, the presumptive privilege was overcome by the Special Prosecutor’s prima facie “demonstration of need sufficiently compelling to warrant judicial examination in chambers . . . .” 377 F. Supp., at 1330. The court held, finally, that the Special Prosecutor had satisfied the requirements of Rule 17 (c). The District Court stayed its order pending appellate review on condition that review was sought before 4 p. m., May 24. The court further provided that matters filed under seal remain under seal when transmitted as part of the record.
+On May 24, 1974, the President filed a timely notice of appeal from the District Court order, and the certified record from the District Court was docketed in the United *690 States Court of Appeals for the District of Columbia Circuit. On the same day, the President also filed a petition for writ of mandamus in the Court of Appeals seeking review of the District Court order.
+Later on May 24, the Special Prosecutor also filed, in this Court, a petition for a writ of certiorari before judgment. On May 31, the petition was granted with an expedited briefing schedule. 417 U. S. 927. On June 6, the President filed, under seal, a cross-petition for writ of certiorari before judgment. This cross-petition was granted June 15, 1974, 417 U. S. 960, and the case was set for argument on July 8, 1974.
+I
+JURISDICTION
+The threshold question presented is whether the May 20, 1974, order of the District Court was an appeal-able order and whether this case was properly “in” the Court of Appeals when the petition for certiorari was filed in this Court. 28 U. S. C. § 1254. The Court of Appeals’ jurisdiction under 28 U. S. C. § 1291 encompasses only “final decisions of the district courts.” Since the appeal was timely filed and all other procedural requirements were met, the petition is properly before this Court for consideration if the District Court order was final. 28 U. S. C. §§ 1254 (1), 2101 (e).
