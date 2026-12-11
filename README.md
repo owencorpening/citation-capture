@@ -182,6 +182,15 @@ A mid-size litigation firm with 10 associates averaging 2 hours per week on cita
 
 ---
 
+## Alternatives
+
+- If you want a full reference library with sharing and sync across browsers, Zotero is free and open source, and its connector saves cases from Google Scholar and Lexis+.
+- If you work with legal materials across many jurisdictions or languages, Jurism builds on Zotero for that.
+
+See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
+
+---
+
 ## Status
 
 Version 0.1, in testing. It can be loaded unpacked as above; it isn't in the Chrome Web Store yet. If you'd like early access or want to shape what comes next, open an issue.
