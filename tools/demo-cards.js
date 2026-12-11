@@ -31,7 +31,7 @@ function html(card, w, h, url) {
   const big = square ? 84 : 104;
   const lines = card === 'title'
     ? `<h1>Cite a case in one click.</h1>
-       <p class="brand">Citation Capture · An OAT tool</p>`
+       <p class="brand">Sectionmark · An OAT tool</p>`
     : `<h1 class="end">Free. Nothing to install from a store.<br>Sends nothing anywhere.</h1>
        <p class="brand ${url ? '' : 'todo'}">${url || PLACEHOLDER}</p>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>

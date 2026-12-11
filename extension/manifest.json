@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Citation Capture",
-  "short_name": "Citation Capture",
-  "version": "0.1.0",
+  "name": "Sectionmark",
+  "short_name": "Sectionmark",
+  "version": "0.2.0",
   "description": "One-click case citation logging for legal research, tagged to your matter. Your data stays in your browser or your own Google Sheet.",
   "action": {
     "default_title": "Capture this case (Alt+Shift+C)",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Citation Capture bookmarklet: extension/src/scrapers.js and
+// Builds the Sectionmark bookmarklet: extension/src/scrapers.js and
 // format.js plus a small overlay, bundled into one self-contained javascript:
 // URL. It loads no remote script and makes no network call of any kind.
 //
@@ -73,9 +73,9 @@ function overlay(S, F, doc, win) {
 
   var box = el('div', 'box');
   box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'Citation Capture');
+  box.setAttribute('aria-label', 'Sectionmark');
   var head = el('div', 'head');
-  head.appendChild(el('h1', null, 'Citation Capture'));
+  head.appendChild(el('h1', null, 'Sectionmark'));
   var x = el('button', 'x', '×');
   x.setAttribute('aria-label', 'Close');
   x.addEventListener('click', function () { host.remove(); });

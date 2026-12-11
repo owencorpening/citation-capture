@@ -8,7 +8,7 @@
 
   const PLACEHOLDER = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
   const API = 'https://sheets.googleapis.com/v4/spreadsheets';
-  const SHEET_TITLE = 'Citation Capture';
+  const SHEET_TITLE = 'Sectionmark';
   const TAB = 'Citations';
 
   function deps() {
