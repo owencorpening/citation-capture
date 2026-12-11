@@ -1,4 +1,4 @@
-// Citation Capture popup.
+// Sectionmark popup.
 (function () {
   'use strict';
   const F = window.CitationFormat;
@@ -68,7 +68,7 @@
     $('sheetText').textContent = !configured
       ? "Saving to Google Sheets isn't set up in this build yet. Captures stay in your browser and in Export CSV."
       : connected
-        ? 'Saving to the "Citation Capture" sheet in your Google Drive. The extension can see only that sheet.'
+        ? 'Saving to the "Sectionmark" sheet in your Google Drive. The extension can see only that sheet.'
         : 'Optional: keep a copy in a Google Sheet in your own Drive. The extension can see only the sheet it creates.';
   }
 

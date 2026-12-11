@@ -3,13 +3,15 @@
   <img src="brand/banner/citation-capture-readme-1280x320.png" alt="Citation Capture: One-click citation logging for legal research." width="100%">
 </picture>
 
-# Citation Capture
+# Sectionmark
 
 [![status](https://img.shields.io/badge/status-beta-orange)](#status)
 
+Formerly Citation Capture.
+
 **Log every case the moment you find it, tagged to the matter you're working on.**
 
-Citation Capture is a free Chrome extension for legal research. One click on a case page reads the case name, citation, court and date into a box you can edit, tags it with your current matter and section, and saves it. Captures stay in your browser and export as CSV. There is no server, and nothing you capture passes through the developer.
+Sectionmark is a free Chrome extension for legal research. One click on a case page reads the case name, citation, court and date into a box you can edit, tags it with your current matter and section, and saves it. Captures stay in your browser and export as CSV. There is no server, and nothing you capture passes through the developer.
 
 ---
 
@@ -24,7 +26,7 @@ Then the brief is due.
 - **Citation errors** from transcription: wrong reporter, wrong page, wrong year
 - **Missed authority** that was found once and lost in the shuffle
 
-Citation Capture closes the loop at the moment of discovery.
+Sectionmark closes the loop at the moment of discovery.
 
 ---
 
@@ -106,13 +108,13 @@ Permissions it asks for: `activeTab` and `scripting` (read the page you clicked 
 
 ## Install (for testing)
 
-Citation Capture isn't in the Chrome Web Store yet. To try it now:
+Sectionmark isn't in the Chrome Web Store yet. To try it now:
 
 1. On this repo's GitHub page, click **Code**, then **Download ZIP**, and unzip it somewhere it can stay.
 2. In Chrome, open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the **extension** folder inside the unzipped folder.
-5. Click the puzzle-piece icon in the toolbar and pin **Citation Capture**.
+5. Click the puzzle-piece icon in the toolbar and pin **Sectionmark**.
 6. Open a case on CourtListener and click the icon, or press **Alt+Shift+C**.
 
 If you move the folder, Chrome loses the extension; load it again from the new place. After you download a newer version, click the reload arrow on the extension's card in `chrome://extensions`.
@@ -121,7 +123,7 @@ If you move the folder, Chrome loses the extension; load it again from the new p
 
 ## Google Sheets (optional, not yet switched on)
 
-The code to save each capture to a "Citation Capture" sheet in your own Google Drive is in `extension/src/sheets.js`. It needs a Google OAuth client ID, which the project owner sets up once. Until then the popup says it isn't set up, and everything else works.
+The code to save each capture to a "Sectionmark" sheet in your own Google Drive is in `extension/src/sheets.js`. It needs a Google OAuth client ID, which the project owner sets up once. Until then the popup says it isn't set up, and everything else works.
 
 To switch it on:
 

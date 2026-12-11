@@ -1,12 +1,12 @@
-# Citation Capture and its alternatives
+# Sectionmark and its alternatives
 
 ## Summary
 
-The closest alternative is Zotero, the free, open-source reference manager, whose browser connector saves cases into a desktop library. Citation Capture wins on the moment of research: one click on a case page fills an editable box, tags the case with your current matter and section, and shows a Bluebook-style citation as you go, with nothing to install but a Chrome extension. On Westlaw, Lexis and Fastcase it still saves the case name and link for you to finish, where Zotero cannot detect cases on Westlaw. It loses on maturity and reach: it is version 0.1, in testing, not yet in the Chrome Web Store, Chrome only, and so far checked on live CourtListener pages only. Zotero is the better choice for a full library with sharing and sync, and Jurism, built on Zotero, for legal materials across many jurisdictions and languages.
+The closest alternative is Zotero, the free, open-source reference manager, whose browser connector saves cases into a desktop library. Sectionmark wins on the moment of research: one click on a case page fills an editable box, tags the case with your current matter and section, and shows a Bluebook-style citation as you go, with nothing to install but a Chrome extension. On Westlaw, Lexis and Fastcase it still saves the case name and link for you to finish, where Zotero cannot detect cases on Westlaw. It loses on maturity and reach: it is version 0.1, in testing, not yet in the Chrome Web Store, Chrome only, and so far checked on live CourtListener pages only. Zotero is the better choice for a full library with sharing and sync, and Jurism, built on Zotero, for legal materials across many jurisdictions and languages.
 
 ## Feature comparison
 
-| Feature | Citation Capture [1] | Zotero [2] [3] [4] | Jurism [5] |
+| Feature | Sectionmark [1] | Zotero [2] [3] [4] | Jurism [5] |
 | --- | --- | --- | --- |
 | Price | Free | Free; extra file storage is paid | Free to install; sync file storage by subscription |
 | What you install | A Chrome extension | A desktop app and a browser connector | Not stated |
@@ -24,7 +24,7 @@ The closest alternative is Zotero, the free, open-source reference manager, whos
 
 Checked dates are `YYYY-MM-DD`. Refresh at each minor release or every six months, whichever comes first.
 
-1. Citation Capture: [README.md](../README.md) and `manifest.json` in this repository, version 0.1.0, checked 2026-12-10
+1. Sectionmark: [README.md](../README.md) and `manifest.json` in this repository, version 0.1.0, checked 2026-12-10
 2. Zotero: <https://www.zotero.org/> and <https://www.zotero.org/download/>, checked 2026-12-10
 3. Zotero for legal research (Cornell Law Library guide, updated Feb 24, 2026): <https://guides.library.cornell.edu/zotero-for-legal-references/zotero-add-items>, checked 2026-12-10
 4. Zotero and CourtListener: <https://forums.zotero.org/discussion/123539/connector-to-https-www-courtlistener-com-broken>, checked 2026-12-10; the thread doesn't say whether the April 29 fix worked

@@ -43,7 +43,7 @@ test('connect creates one sheet with the README headers', async () => {
   await sheets.connect();
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(calls[0].url, 'https://sheets.googleapis.com/v4/spreadsheets');
-  assert.strictEqual(calls[0].body.properties.title, 'Citation Capture');
+  assert.strictEqual(calls[0].body.properties.title, 'Sectionmark');
   const headerCells = calls[0].body.sheets[0].data[0].rowData[0].values.map((v) => v.userEnteredValue.stringValue);
   assert.deepStrictEqual(headerCells, format.HEADERS);
   assert.strictEqual(sheets.isConnected(), true);
