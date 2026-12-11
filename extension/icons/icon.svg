@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <title>Citation Capture</title>
+  <title>Sectionmark</title>
   <!-- Master mark: the flat tile from the Citation Capture brand kit (master/citation-capture-icon.svg, 2026-11-27).
        Used for 48 px and up. 32 px comes from icon-small.svg, 16 px from icon-16.svg. Section sign: Source Serif 4 SemiBold, as outlines. -->
   <rect x="9" y="9" width="110" height="110" rx="16" fill="#511E27" stroke="#3E161D" stroke-width="6"/>
