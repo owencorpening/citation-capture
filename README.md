@@ -5,6 +5,8 @@
 
 # Citation Capture
 
+[![status](https://img.shields.io/badge/status-beta-orange)](#status)
+
 **Log every case the moment you find it, tagged to the matter you're working on.**
 
 Citation Capture is a free Chrome extension for legal research. One click on a case page reads the case name, citation, court and date into a box you can edit, tags it with your current matter and section, and saves it. Captures stay in your browser and export as CSV. There is no server, and nothing you capture passes through the developer.
