@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <title>Citation Capture (32 px)</title>
+  <title>Sectionmark (32 px)</title>
   <!-- Hand-tuned for the toolbar: no outline, full-bleed tile, bigger and heavier section sign,
        16 px has its own pixel-drawn file, icon-16.svg. -->
   <rect x="0" y="0" width="32" height="32" rx="6" fill="#511E27"/>

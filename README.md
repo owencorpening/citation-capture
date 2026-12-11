@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/banner/citation-capture-readme-1280x320-dark.png">
-  <img src="brand/banner/citation-capture-readme-1280x320.png" alt="Citation Capture: One-click citation logging for legal research." width="100%">
+  <img src="brand/banner/citation-capture-readme-1280x320.png" alt="Sectionmark: One-click citation logging for legal research." width="100%">
 </picture>
 
 # Sectionmark

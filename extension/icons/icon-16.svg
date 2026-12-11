@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-  <title>Citation Capture (16 px)</title>
+  <title>Sectionmark (16 px)</title>
   <!-- Pixel-drawn for 16 px: a type section sign turns to mush at this size, so the sign is set
        one pixel at a time. Same tile, lip and brass bookmark as icon-small.svg. -->
   <rect x="0" y="0" width="16" height="16" rx="3" fill="#511E27" shape-rendering="auto"/>
