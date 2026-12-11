@@ -21,8 +21,8 @@ const FONTS = path.join(ROOT, 'docs', 'demo', 'fonts');
 // Inlined as data: URLs, since a page set from a string can't read file:// URLs.
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(FONTS, f)).toString('base64');
 const PLACEHOLDER = 'Install page: address to come';
-// Live since 2026-12-07 (issue #9): oat-tools tools/site/static/tools/citation-capture/.
-const DEFAULT_URL = 'owensappliedthinking.com/tools/citation-capture';
+// Live since 2026-12-07 (issue #9) at /tools/citation-capture/; since 2026-12-11 at /tools/sectionmark/ (the old address redirects).
+const DEFAULT_URL = 'owensappliedthinking.com/tools/sectionmark';
 
 const SIZES = { '1920': [1920, 1080], '1080': [1080, 1080] };
 
