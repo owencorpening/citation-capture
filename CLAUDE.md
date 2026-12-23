@@ -2,7 +2,7 @@
 
 ## Status
 - **State:** In Progress
-- **Next action:** Owen loads `extension/` unpacked in Chrome (README, "Install (for testing)") and tries it on a CourtListener case; then runs `tools/selector-check.js` on 5 Google Scholar case pages and sends back the tables.
+- **Next action:** Owen loads `extension/` unpacked in Chrome (README, "Install") and tries it on a CourtListener case; then runs `tools/selector-check.js` on 5 Google Scholar case pages and sends back the tables.
 - **Last updated:** 2026-11-29
 
 ## What this is
@@ -31,7 +31,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 ## Commands
 
 ```bash
-npm install && npm test   # from the repo root
+npm install && npm test   # from the repo root; popup-browser.test.js needs `npx playwright install chromium`, else it is skipped
 ```
 
 ## Source notes

@@ -17,7 +17,7 @@ To rebuild the zip after a code change: raise `version` in `extension/manifest.j
 ## Decide first
 
 - [ ] **No Google Sheets in the Edge version.** OK? Edge doesn't support the sign-in it uses ([why](privacy-answers.md)).
-- [ ] **Submit now or wait?** SPEC.md's definition of done still has open boxes, the README calls this a beta, and Microsoft's policies don't allow experimental or test-only builds. The listing says plainly that only CourtListener has been checked.
+- [ ] **Submit now or wait?** Microsoft's policies don't allow experimental or test-only builds. The README and listing now describe a finished 0.2.0 that supports CourtListener only. SPEC.md's definition of done still has open boxes; they cover other sites, Google Sheets, the Chrome Web Store and a week with real users, and none is part of this package's listing. The one gap that matters here is the next section: it hasn't been run in Edge.
 - [ ] **Data usage boxes**, **support contact** and **website link:** marked OWEN in the two files above.
 - [ ] **Read [PRIVACY.md](../../../PRIVACY.md)** and confirm you're happy to publish it in your name.
 

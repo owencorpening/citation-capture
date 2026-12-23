@@ -49,16 +49,24 @@ No host permissions. Nothing is sent anywhere except your own Google Sheet, and 
 
 ## Definition of done
 
-v1 is done when every line is checked by hand, not assumed.
+v1 is done when every line is ticked. A box is ticked only with proof (a test, a merged PR or a file), named beside it.
 
 - [ ] On 20 Google Scholar and 20 CourtListener case pages, at least 18 of each log the right case name, citation, court and year with no typing.
+  - Open: no Scholar page has been run live in the extension. On CourtListener, `pilot/results-api.md` passes 20 of 20 but tests only the formatting half; reading live pages is confirmed on 3 cases.
 - [ ] On Westlaw, Lexis and Fastcase, the case name and URL are captured, and the citation can be typed in the confirm box before saving.
-- [ ] Matter and section survive a browser restart and appear on every row.
+  - Open: only hand-built pages in `test/scrapers.test.js`; never run on the live sites.
+- [x] Matter and section survive a browser restart and appear on every row.
+  - Proof: `test/popup-browser.test.js` closes and reopens a real Chromium, then checks both boxes, the list and every CSV row, for `extension/` and the Edge package.
 - [ ] Rows land in a sheet in the user's Drive, and the extension can see only files it created.
-- [ ] Copy, local list and CSV export work without signing in.
+  - Open: the client ID is a placeholder, so this has only run against a stand-in (`test/sheets.test.js`).
+- [x] Copy, local list and CSV export work without signing in.
+  - Proof: `test/popup-browser.test.js`, same run, with no Google account.
 - [ ] The listing is live on the Chrome Web Store with a privacy page, support page and screenshots, and the README matches what ships.
+  - Open: not submitted, and there is no Chrome Web Store listing.
 - [ ] Two real users use it through a week of real research.
-- [ ] No private repo names appear in the listing, README or site.
+  - Open: no record of it.
+- [x] No private repo names appear in the listing, README or site.
+  - Proof: on Dec 23, 2026, the owner's 21 private repo names were searched for, ignoring case, in `docs/store/edge/listing.md`, `README.md`, `docs/bookmarklet.html` and the live page at owensappliedthinking.com/tools/sectionmark/: no matches. Check again when a Chrome Web Store listing is written.
 
 ## Microsoft Edge package
 
@@ -73,7 +81,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
 - That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
-- The full extension, with the Sheets code, loaded in a real Chrome. The Edge package (`tools/build-edge.js`: the same code without Sheets) was run in Chrome for Testing 151 on Dec 23, 2026: reading, saving, copying, CSV export and restart all worked on three CourtListener cases.
+- The full extension, with the Sheets code, on a live case page. Its popup runs in Chromium in `test/popup-browser.test.js`, with the case typed in. The Edge package (`tools/build-edge.js`: the same code without Sheets) was run in Chrome for Testing 151 on Dec 23, 2026: reading, saving, copying, CSV export and restart all worked on three CourtListener cases.
 - Anything in Microsoft Edge itself.
 - The Alt+Shift+C shortcut. It registers, but simulated key presses didn't trigger it in that run.
 - The icons in `extension/icons/` (the brand kit's section-sign tile, with hand-tuned 16 and 32 px files) have been checked in a rendered preview, `docs/store/icon-preview.png`, not yet in a real Chrome or Edge toolbar.

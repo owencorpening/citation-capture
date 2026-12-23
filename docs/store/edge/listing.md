@@ -6,12 +6,12 @@ Paste-ready text for Partner Center. Field rules are from Microsoft's [Publish a
 | --- | --- | --- |
 | Extension name | Read-only; comes from `name` in the manifest. No length given on that page | Sectionmark (11 characters) |
 | Short description | Read-only; comes from `description` in the manifest. No length given on that page; Chrome's manifest format, which Edge shares, allows [132 characters](https://developer.chrome.com/docs/extensions/reference/manifest/description) | 110 characters |
-| Description | 250 to 10,000 characters | 1,889 characters |
+| Description | 250 to 10,000 characters | 1,844 characters |
 | Search terms | At most 7 terms, 30 characters each, 21 words in all | 7 terms, 13 words |
 | Logo | 1:1, 300 x 300 recommended, 128 x 128 minimum | 300 x 300 |
 | Screenshots | At most 6, each 640 x 480 or 1280 x 800 | 3, each 1280 x 800 |
 
-The [developer policies](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) (1.1.2) also say a listing must not reference other browsers and must state important limitations, so the text below names no other browser and says what isn't checked.
+The [developer policies](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) (1.1.2) also say a listing must not reference other browsers and must state important limitations, so the text below names no other browser and says which site is supported and which aren't.
 
 ## Extension name
 
@@ -43,10 +43,9 @@ WHAT IT DOES
 • Exports the whole list as a CSV file you can open in a spreadsheet
 
 WHERE IT WORKS
-• CourtListener: fills in the case name, citation, court and date. Checked on live case pages.
-• Google Scholar case pages: built to fill in the same details, but not yet checked on live pages.
-• Westlaw, Lexis and Fastcase: built to fill in the case name and link; you type the citation. Not yet checked on live pages.
+• Supported: CourtListener case pages. Fills in the case name, citation, court and date. Tested on live case pages.
 • Any other web page: fills in the page title and link; you type the rest.
+• Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
 
