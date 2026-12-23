@@ -1,4 +1,4 @@
-// Citation Capture: optional copy to a Google Sheet in the user's own Drive.
+// Sectionmark: optional copy to a Google Sheet in the user's own Drive.
 // Uses chrome.identity with the drive.file scope only, so the extension can
 // see only the sheet it creates. No server: the popup talks to Google directly.
 // Until a real OAuth client ID replaces the placeholder in manifest.json,

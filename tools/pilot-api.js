@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Citation Capture pilot over the CourtListener REST API (v4) instead of live pages.
+// Sectionmark pilot over the CourtListener REST API (v4) instead of live pages.
 //
 //   node tools/pilot-api.js        writes pilot/results-api.json and pilot/results-api.md
 //
@@ -102,7 +102,7 @@ const showList = (v) => [].concat(v).join(' or ');
 
 function table(results, summary) {
   const lines = [
-    '# Citation Capture pilot: CourtListener API run',
+    '# Sectionmark pilot: CourtListener API run',
     '',
     `Run ${summary.ranAt} with \`node tools/pilot-api.js\`, ${summary.requests} API requests at most 5 a minute.`,
     '',

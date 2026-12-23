@@ -1,4 +1,4 @@
-// Citation Capture: citation cleanup, court abbreviations, the Bluebook-style
+// Sectionmark: citation cleanup, court abbreviations, the Bluebook-style
 // string and CSV. Plain functions; loaded by popup.html and by the tests.
 (function (root) {
   'use strict';

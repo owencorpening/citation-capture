@@ -9,6 +9,7 @@
   --muted: #5c5f63;
 }
 * { box-sizing: border-box; }
+html { width: 380px; }
 body {
   margin: 0;
   width: 380px;

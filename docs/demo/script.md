@@ -1,4 +1,4 @@
-# Citation Capture demo video plan
+# Sectionmark demo video plan
 
 Shot-by-shot script for two cuts from one recording session. Every expected citation below is the exact string the bookmarklet's own tests require on the bookmarklet branch (commit 2d8f536). If the box shows anything else, stop: that is a bug, not a take.
 
@@ -14,8 +14,8 @@ cc runs every check on your machine and writes the results to docs/demo/prereqs.
 2. **Screen:** the display is at least 1920 by 1080.
 3. **Recorder:** GNOME's version is printed, and its Print Screen recorder or OBS is installed. The older shortcut Ctrl+Shift+Alt+R is not used, because it can stop by itself after 30 seconds.
 4. **ffmpeg:** installed, with libx264 and the drawtext filter (needed for captions).
-5. **Font:** the brand font from the Citation Capture brand kit is installed, or cc names the fallback it will use.
-6. **Chrome demo profile:** a separate Chrome profile named Demo, with no other bookmarks, no extensions showing, the bookmarks bar on, and the Citation Capture bookmarklet as the only bookmark. The unpacked extension is not loaded in this profile, so the red extension icon can't appear in shot.
+5. **Font:** the brand font from the Sectionmark brand kit is installed, or cc names the fallback it will use.
+6. **Chrome demo profile:** a separate Chrome profile named Demo, with no other bookmarks, no extensions showing, the bookmarks bar on, and the Sectionmark bookmarklet as the only bookmark. The unpacked extension is not loaded in this profile, so the red extension icon can't appear in shot.
 7. **Practice brief page:** docs/demo/brief.html exists: a plain white page titled Brief, with an editable paragraph reading "As the court held in " and the cursor ready at the end. This replaces a Google Doc, so no account picture or name shows.
 8. **Cards:** cc has rendered the title and end cards as PNGs (see Cut 1, shots 1 and 6) and shown you screenshots.
 
@@ -39,12 +39,12 @@ How to reach each page:
 
 | Clip | Page | Actions, in order | Box must show exactly |
 | --- | --- | --- | --- |
-| A-tarasoff | Tarasoff on Scholar | Click the Citation Capture bookmark. Hold 4 s. Click Copy. Press Ctrl+Tab to the Brief tab. Press Ctrl+V. Hold 3 s. | Tarasoff v. Regents of Univ. of Cal., 551 P.2d 334 (Cal. 1976). |
+| A-tarasoff | Tarasoff on Scholar | Click the Sectionmark bookmark. Hold 4 s. Click Copy. Press Ctrl+Tab to the Brief tab. Press Ctrl+V. Hold 3 s. | Tarasoff v. Regents of Univ. of Cal., 551 P.2d 334 (Cal. 1976). |
 | B-brown | Brown on Scholar | Click the bookmark. Hold 4 s. | Brown v. Bd. of Educ., 347 U.S. 483 (1954). |
 | C-lotus | Lotus on Scholar | Click the bookmark. Hold 4 s. | Lotus Dev. Corp. v. Borland Int'l, Inc., 49 F.3d 807 (1st Cir. 1995). |
 | D-miranda | Miranda on CourtListener | Click the bookmark. Hold 4 s. | Miranda v. Arizona, 384 U.S. 436 (1966). |
 | E-unsupported | Scholar home page | Click the bookmark. Hold 3 s. | Works on Google Scholar and CourtListener case pages. |
-| F-install | Install page | Drag the Citation Capture button up to the bookmarks bar slowly. Hold 2 s. | The bookmark appears on the bar. |
+| F-install | Install page | Drag the Sectionmark button up to the bookmarks bar slowly. Hold 2 s. | The bookmark appears on the bar. |
 
 For clip A the Brief tab must already be open as the second tab in that window.
 
@@ -54,7 +54,7 @@ If a click does nothing, or the text differs, stop and send the channel the clip
 
 | # | Time | Source | On screen | Caption |
 | --- | --- | --- | --- | --- |
-| 1 | 0:00 to 0:03 | Title card | Cite a case in one click. Below it: Citation Capture, An OAT tool | none |
+| 1 | 0:00 to 0:03 | Title card | Cite a case in one click. Below it: Sectionmark, An OAT tool | none |
 | 2 | 0:03 to 0:07.2 | A-tarasoff, the click to just before Copy | The box with the Tarasoff citation | Bluebook-correct: regional reporter, standard abbreviations. |
 | 3 | 0:07.2 to 0:12.7 | A-tarasoff, the Copy click (1.5 s), then cut to the Brief tab for the paste (4 s) | The citation lands in the brief | Copy. Paste. Done. |
 | 4 | 0:12.7 to 0:19.6 | B-brown | The box with the Brown citation | Any case on Google Scholar. |
@@ -86,7 +86,7 @@ Cut 2 plays in a 600 px player on the install page, so its box and brief shots a
 ## Cards and captions
 
 - **Colors:** the brand palette in docs/bookmarklet.html: background #6E2A35, text #F4F1EA, accent #D9A93A.
-- **Title card:** "Cite a case in one click." in the cream text, large; "Citation Capture · An OAT tool" under it in the accent color.
+- **Title card:** "Cite a case in one click." in the cream text, large; "Sectionmark · An OAT tool" under it in the accent color.
 - **End card:** "Free. Nothing to install from a store. Sends nothing anywhere." and the install page address. That address does not exist yet, so the final render waits until the page is live on your site.
 - **Captions:** bottom centre, cream text on a 70 percent dark band, at least 48 px tall at 1920 by 1080, on screen for the whole shot.
 
@@ -107,6 +107,6 @@ Read docs/demo/script.md (I'll paste the script there first, from my Claude Doc)
 
 ## Still open
 
-- **Install page address:** done. The page is live at owensappliedthinking.com/tools/citation-capture (2026-12-07), and `node tools/demo-cards.js` puts that address on the end card.
+- **Install page address:** done. The page is live at owensappliedthinking.com/tools/sectionmark (since 2026-12-11; the old /tools/citation-capture address redirects), and `node tools/demo-cards.js` puts that address on the end card.
 - **Icons:** the cards leave the icon off. Real icons arrived after Cut 1 and Cut 2 were rendered (`extension/icons/`); a later card render can add them.
 - **Live check:** the clips are also the first test of the bookmarklet on the real sites. A blocked site changes the script.

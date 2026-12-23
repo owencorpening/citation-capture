@@ -125,7 +125,7 @@
     });
     captures.unshift(capture);
     await saveStorage();
-    setStatus(d.citation ? 'Saved.' : 'Saved without a citation. You can add it in your sheet or CSV.');
+    setStatus(d.citation ? 'Saved.' : 'Saved without a citation. You can add it in the exported CSV.');
     if (sheetsOn()) {
       try {
         await S.appendRows([F.toRow(capture)], false);
@@ -155,7 +155,7 @@
     const blob = new Blob([F.toCsv(captures.slice().reverse())], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'citation-capture-' + stamp(new Date()).slice(0, 10) + '.csv';
+    a.download = 'sectionmark-' + stamp(new Date()).slice(0, 10) + '.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -174,7 +174,7 @@
     await saveStorage();
     clearArmed = false;
     $('clear').textContent = 'Clear list';
-    setStatus('List cleared. Your sheet, if any, is untouched.');
+    setStatus(sheetsOn() ? 'List cleared. Your sheet is untouched.' : 'List cleared.');
     renderList();
   }
 

@@ -1,4 +1,4 @@
-// Citation Capture: read case details from the page you are on.
+// Sectionmark: read case details from the page you are on.
 // Injected into the active tab only when you click the button or press the
 // shortcut; also loaded by the tests. Reads the page, sends nothing.
 (function (root) {

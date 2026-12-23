@@ -1,0 +1,100 @@
+# Edge Add-ons listing: Sectionmark
+
+Paste-ready text for Partner Center. Field rules are from Microsoft's [Publish a Microsoft Edge extension](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) (page dated 2026-11-23, read 2026-12-23), steps 5 and 7, unless another page is named.
+
+| Field | Rule | Ours |
+| --- | --- | --- |
+| Extension name | Read-only; comes from `name` in the manifest. No length given on that page | Sectionmark (11 characters) |
+| Short description | Read-only; comes from `description` in the manifest. No length given on that page; Chrome's manifest format, which Edge shares, allows [132 characters](https://developer.chrome.com/docs/extensions/reference/manifest/description) | 110 characters |
+| Description | 250 to 10,000 characters | 1,889 characters |
+| Search terms | At most 7 terms, 30 characters each, 21 words in all | 7 terms, 13 words |
+| Logo | 1:1, 300 x 300 recommended, 128 x 128 minimum | 300 x 300 |
+| Screenshots | At most 6, each 640 x 480 or 1280 x 800 | 3, each 1280 x 800 |
+
+The [developer policies](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) (1.1.2) also say a listing must not reference other browsers and must state important limitations, so the text below names no other browser and says what isn't checked.
+
+## Extension name
+
+```
+Sectionmark
+```
+
+## Short description
+
+Already in the package's manifest. To change it, edit `DESCRIPTION` in `tools/build-edge.js`, rebuild and upload again.
+
+```
+One-click case citation logging for legal research, tagged to your matter. Your captures stay in your browser.
+```
+
+## Description
+
+```
+Log every case the moment you find it, tagged to the matter you're working on.
+
+Sectionmark is a free tool for legal research. Open a case, click the Sectionmark button, and it reads the case name, citation, court and date into a box you can edit. Press Save and the case joins a list in your browser, tagged with your current matter and section.
+
+WHAT IT DOES
+• Reads the case details from the page, only when you open it
+• Shows a Bluebook-style citation as you go, for you to check before you file
+• Tags each case with the matter and section you type, and remembers them until you change them
+• Copies the citation with one click
+• Keeps up to 500 cases and shows the latest 20
+• Exports the whole list as a CSV file you can open in a spreadsheet
+
+WHERE IT WORKS
+• CourtListener: fills in the case name, citation, court and date. Checked on live case pages.
+• Google Scholar case pages: built to fill in the same details, but not yet checked on live pages.
+• Westlaw, Lexis and Fastcase: built to fill in the case name and link; you type the citation. Not yet checked on live pages.
+• Any other web page: fills in the page title and link; you type the rest.
+
+Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
+
+PRIVATE BY DESIGN
+Your captures stay on your computer. There is no server, no account, no analytics and no ads, and the extension sends nothing to the developer or anyone else. It can read a page only when you open it there.
+
+GOOD TO KNOW
+The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Google, Westlaw, Lexis, Fastcase or the publishers of any citation manual.
+
+An OAT tool from Owen's Applied Thinking.
+```
+
+## Category
+
+**Productivity.** The category list shows only after sign-in, so if that name isn't in the dropdown, pick the closest one.
+
+## Search terms
+
+One per box:
+
+```
+legal research
+case citation
+citation logger
+Bluebook-style citation
+case law
+CourtListener
+law student
+```
+
+## Links
+
+| Field (page) | Value | Checked 2026-12-23 |
+| --- | --- | --- |
+| Website (Properties) | `https://owensappliedthinking.com/tools/sectionmark/` | Opens. **OWEN:** it describes the bookmarklet, not the extension, and its video still shows the old name (issue #25). The field is optional; leave it empty if you'd rather wait. |
+| Support contact detail (Properties) | `https://github.com/owencorpening/citation-capture/issues` | Public repo, so anyone can read it; opening an issue needs a GitHub account. **OWEN:** use an email address instead if you prefer; it will be shown publicly. |
+| Privacy Policy URL (Privacy) | `https://github.com/owencorpening/citation-capture/blob/master/PRIVACY.md` | Works once this branch is merged. |
+
+## Images
+
+- Logo: `docs/store/edge-logo-300.png`
+- Screenshots, in this order:
+  1. `screenshot-1-capture.png`: Miranda v. Arizona read into the box
+  2. `screenshot-2-state-case.png`: State v. Grant, a state case with its regional citation
+  3. `screenshot-3-saved-list.png`: three cases saved to one matter
+
+How they were made: the Edge package, loaded in Chrome for Testing 151 (Edge isn't installed on this machine) with its own empty profile, on live CourtListener pages on 2026-12-23. The browser window was cropped to 1280 x 800 and nothing was retouched. "Smith v. Jones" is a made-up matter.
+
+**Google Sheets shot:** none, on purpose. The Edge package has no Sheets feature (see [privacy-answers.md](privacy-answers.md)). For a store whose browser supports it, once the client ID is set up: load `extension/` in a separate profile signed in to a Google account with nothing private in it, save a case, click **Save to Google Sheets**, finish the sign-in, then shoot the popup saying *Saving to the "Sectionmark" sheet in your Google Drive* at 1280 x 800, with no account name or picture in view.
+
+Not made: the promotional tiles (440 x 280 and 1400 x 560) and a YouTube video. Both are optional.

@@ -1,4 +1,4 @@
-# Citation Capture pilot: CourtListener API run
+# Sectionmark pilot: CourtListener API run
 
 Run 2026-12-09 22:51 UTC with `node tools/pilot-api.js`, 30 API requests at most 5 a minute.
 
