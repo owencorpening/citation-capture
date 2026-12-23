@@ -66,7 +66,7 @@
     if (connected && S.sheetUrl()) $('openSheet').href = S.sheetUrl();
     $('sendUnsent').hidden = !connected || unsent === 0;
     $('sheetText').textContent = !configured
-      ? "Saving to Google Sheets isn't set up in this build yet. Captures stay in your browser and in Export CSV."
+      ? "Saving to Google Sheets is off. Captures stay in your browser, and Export CSV gives you all of them."
       : connected
         ? 'Saving to the "Sectionmark" sheet in your Google Drive. The extension can see only that sheet.'
         : 'Optional: keep a copy in a Google Sheet in your own Drive. The extension can see only the sheet it creates.';

@@ -5,7 +5,7 @@
 
 # Sectionmark
 
-[![status](https://img.shields.io/badge/status-beta-orange)](#status)
+[![version](https://img.shields.io/badge/version-0.2.0-blue)](#status)
 
 Formerly Citation Capture.
 
@@ -39,22 +39,19 @@ Click the toolbar button, or press **Alt+Shift+C**, on a case page:
 3. **Tags** it with the matter and section typed at the top of the popup
 4. **Saves** it to a list in your browser when you press Save, or copies the citation with one more click
 
-The popup shows your latest 20 captures and keeps up to 500. **Export CSV** gives you all of them as a spreadsheet file. Saving straight to a Google Sheet in your own Drive is written but switched off until it is set up (see [Google Sheets](#google-sheets-optional-not-yet-switched-on)).
+The popup shows your latest 20 captures and keeps up to 500. **Export CSV** gives you all of them as a spreadsheet file. Saving straight to a Google Sheet in your own Drive is written but switched off until it is set up (see [Google Sheets](#google-sheets-optional-switched-off)).
 
 ---
 
 ## Where It Works
 
-| Source | What is filled in for you | Checked on live pages |
-| ------ | ------------------------- | --------------------- |
-| CourtListener | case name, citation, court, date | Yes, three cases (Nov and Dec 2026) |
-| Google Scholar | case name, citation, court, year | Not yet |
-| Westlaw | case name and link; you type the citation | Not yet |
-| Lexis | case name and link; you type the citation | Not yet |
-| Fastcase / vLex | case name and link; you type the citation | Not yet |
-| Any other page | page title and link; you type the rest | n/a |
+**Supported: CourtListener.** The extension fills in the case name, citation, court and date. Tested on three live cases (November and December 2026).
 
-"Not yet" means the page reader is written from the sites' known structure but hasn't been tried on a real page. Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
+**Any other web page:** it fills in the page title and link, and you type the rest.
+
+**Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
+
+Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
 
 Typed citations are tidied when you leave the box: `384 us 436` becomes `384 U.S. 436`.
 
@@ -106,9 +103,9 @@ Permissions it asks for: `activeTab` and `scripting` (read the page you clicked 
 
 ---
 
-## Install (for testing)
+## Install
 
-Sectionmark isn't in the Chrome Web Store yet. To try it now:
+Sectionmark isn't in a browser store yet. To install it from this repo:
 
 1. On this repo's GitHub page, click **Code**, then **Download ZIP**, and unzip it somewhere it can stay.
 2. In Chrome, open `chrome://extensions`.
@@ -121,7 +118,7 @@ If you move the folder, Chrome loses the extension; load it again from the new p
 
 ---
 
-## Google Sheets (optional, not yet switched on)
+## Google Sheets (optional, switched off)
 
 The code to save each capture to a "Sectionmark" sheet in your own Google Drive is in `extension/src/sheets.js`. It needs a Google OAuth client ID, which the project owner sets up once. Until then the popup says it isn't set up, and everything else works.
 
@@ -197,7 +194,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2, in testing. It can be loaded unpacked as above; it isn't in the Chrome Web Store yet. If you'd like early access or want to shape what comes next, open an issue.
+Version 0.2.0. It supports CourtListener, and you can type in a case from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 
