@@ -1,4 +1,4 @@
-// Citation Capture selector check.
+// Sectionmark selector check.
 // Paste this whole file into the Chrome DevTools console on a case page
 // (Google Scholar or CourtListener) and press Enter. It only reads the page.
 // It never sends anything anywhere. Copy the table it prints and send it back.
@@ -46,5 +46,5 @@
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent.slice(0, 80)).join(' | '));
 
   console.table(rows);
-  return 'Citation Capture selector check done: ' + rows.length + ' rows';
+  return 'Sectionmark selector check done: ' + rows.length + ' rows';
 })();

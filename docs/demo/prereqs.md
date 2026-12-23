@@ -13,15 +13,15 @@ The checks from "Step 0: prerequisites" in [script.md](script.md), run on Owen's
 | 5 | Brand font | PASS | The brand kit lettering is Source Serif 4 and Inter (brand/notes.txt). Inter is installed (`/usr/share/fonts/opentype/inter/`), so captions use Inter Medium. Source Serif 4 isn't installed system-wide. The cards load it from `docs/demo/fonts/` (copied from oat-standards, SIL OFL), so no fallback is used. |
 | 6 | Chrome demo profile | **FAIL (not checked)** | cc was denied reading Chrome's settings folder, and was told not to change profiles. Owen sets it up and checks it (steps 1 and 2). |
 | 7 | Practice brief page | PASS | `docs/demo/brief.html`: a white page titled Brief, with one editable paragraph "As the court held in ". The cursor goes to the end on load and whenever the tab gets focus, so it's ready after Ctrl+Tab. Paste is plain text only. The column is 560 px wide so the pasted citation stays inside the square crop. |
-| 8 | Title and end cards | PASS, end card pending | Made by `node tools/demo-cards.js` as `docs/demo/cards/{title,end}-{1920,1080}.png`. Since 2026-12-07 the end card shows the live install page's address, owensappliedthinking.com/tools/citation-capture, by default. |
+| 8 | Title and end cards | PASS, end card pending | Made by `node tools/demo-cards.js` as `docs/demo/cards/{title,end}-{1920,1080}.png`. Since 2026-12-07 the end card shows the live install page's address by default, now owensappliedthinking.com/tools/sectionmark. |
 
 ## What Owen does
 
 1. **Make the Demo profile in Chrome.** Click the profile picture at the top right, then Add, then "Continue without an account", and name it **Demo**. In that profile:
    - Turn on the bookmarks bar with Ctrl+Shift+B.
    - Delete any bookmarks Chrome added.
-   - Open the puzzle-piece menu and make sure no extension is pinned or installed. In particular, don't load the unpacked Citation Capture extension.
-2. **Put the bookmarklet on the bar.** In the Demo profile, press Ctrl+O, open `docs/bookmarklet.html` from the repo, and drag the Citation Capture button onto the bookmarks bar. It should be the only bookmark. Then tell cc, and cc marks check 6 PASS.
+   - Open the puzzle-piece menu and make sure no extension is pinned or installed. In particular, don't load the unpacked Sectionmark extension.
+2. **Put the bookmarklet on the bar.** In the Demo profile, press Ctrl+O, open `docs/bookmarklet.html` from the repo, and drag the Sectionmark button onto the bookmarks bar. It should be the only bookmark. Then tell cc, and cc marks check 6 PASS.
 3. **Record with Spectacle or OBS, window only.** In Spectacle: pick Recording, choose Window, set the format to MP4, then click the Chrome window.
 4. **Hold clip A longer.** In clip A-tarasoff, hold **6 s** after the first click, not 4. Shot 2 of both cuts is 8 s long and runs from the start of the clip to just before Copy: 2 s of stillness, the click, then the hold. With a 4 s hold, the Copy click and the tab switch would end up in shot 2.
 5. **Record F-install last.** First remove the bookmarklet from the bar (right-click it, then Delete). Then open the install page and drag the button back.

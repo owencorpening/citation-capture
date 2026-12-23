@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the Citation Capture demo videos from the recorded clips, to the
+# Renders the Sectionmark demo videos from the recorded clips, to the
 # Cut 1 and Cut 2 tables in docs/demo/script.md.
 #
 #   tools/render-demo.sh                 # clips from ~/Videos/citation-capture-demo/

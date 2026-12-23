@@ -47,7 +47,7 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 | Source | What is filled in for you | Checked on live pages |
 | ------ | ------------------------- | --------------------- |
-| CourtListener | case name, citation, court, date | Yes, two cases (Nov 2026) |
+| CourtListener | case name, citation, court, date | Yes, three cases (Nov and Dec 2026) |
 | Google Scholar | case name, citation, court, year | Not yet |
 | Westlaw | case name and link; you type the citation | Not yet |
 | Lexis | case name and link; you type the citation | Not yet |
@@ -197,7 +197,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.1, in testing. It can be loaded unpacked as above; it isn't in the Chrome Web Store yet. If you'd like early access or want to shape what comes next, open an issue.
+Version 0.2, in testing. It can be loaded unpacked as above; it isn't in the Chrome Web Store yet. If you'd like early access or want to shape what comes next, open an issue.
 
 ---
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Records the Citation Capture demo clips A–E on the live sites, as a live
+// Records the Sectionmark demo clips A–E on the live sites, as a live
 // check of the bookmarklet. See "Recording the demo clips" in README.md.
 //
 //   node tools/record-demo.mjs [--only A-tarasoff,B-brown] [--blocked scholar] [--out DIR]
@@ -20,7 +20,7 @@
 // - Browser: Google Chrome with its own profile in
 //   ~/.config/citation-capture-demo-chrome (never ~/.config/google-chrome),
 //   1280x800, zoom 125% (the profile's default zoom), bookmarks bar on, no
-//   extensions, and one bookmark, "Citation Capture", holding the bookmarklet.
+//   extensions, and one bookmark, "Sectionmark", holding the bookmarklet.
 // - Video: Playwright's recordVideo, page area only. On Wayland the window's
 //   toolbar and bookmarks bar can't be filmed, so a small dot shows the
 //   pointer and moves to each click; the bookmark click is shown at the top
@@ -113,7 +113,7 @@ function makeProfile(bookmarkUrl) {
   const folder = (id, name, children) => ({ children, date_added: '13380000000000000', date_modified: '0', id: String(id), name, type: 'folder' });
   fs.writeFileSync(path.join(def, 'Bookmarks'), JSON.stringify({
     roots: {
-      bookmark_bar: folder(1, 'Bookmarks bar', [node(4, 'Citation Capture', bookmarkUrl)]),
+      bookmark_bar: folder(1, 'Bookmarks bar', [node(4, 'Sectionmark', bookmarkUrl)]),
       other: folder(2, 'Other bookmarks', []),
       synced: folder(3, 'Mobile bookmarks', []),
     },

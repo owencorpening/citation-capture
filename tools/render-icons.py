@@ -48,7 +48,7 @@ def preview():
     W, rowh = 1280, 200
     sheet = Image.new("RGBA", (W, 60 + rowh * len(bgs) + 340), "#F4F1EA")
     dr = ImageDraw.Draw(sheet)
-    dr.text((24, 18), "Citation Capture icons: actual size, then 16 and 32 px enlarged", fill="#1E2226", font=big)
+    dr.text((24, 18), "Sectionmark icons: actual size, then 16 and 32 px enlarged", fill="#1E2226", font=big)
     y = 60
     for name, bg, fg in bgs:
         dr.rectangle([0, y, W, y + rowh - 10], fill=bg)
@@ -75,7 +75,7 @@ def preview():
     sheet.alpha_composite(logo, (24, y + 30))
     dr.text((360, y + 6), "Popup header (32 px file shown at 20 px)", fill="#1E2226", font=small)
     sheet.alpha_composite(icons[32].resize((20, 20), Image.LANCZOS), (360, y + 34))
-    dr.text((388, y + 35), "Citation Capture", fill="#1E2226", font=big)
+    dr.text((388, y + 35), "Sectionmark", fill="#1E2226", font=big)
     sheet.convert("RGB").save(STORE + "icon-preview.png")
 
 

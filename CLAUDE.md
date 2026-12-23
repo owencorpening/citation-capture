@@ -22,6 +22,8 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `icons/` — `icon.svg` (brand-kit tile, 48 px and up), `icon-small.svg` (32 px), `icon-16.svg` (pixel-drawn 16 px); PNGs rebuilt by `python3 tools/render-icons.py`
 - `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
 - `docs/store/` — store-only assets (Edge Add-ons logo 300x300, icon preview sheet); kept out of `extension/`
+  - `edge/` — Edge Add-ons submission: listing, privacy answers, checklist, screenshots, and the zip built by `node tools/build-edge.js` (no Sheets: Edge lacks `identity.getAuthToken`); rebuild it after any change in `extension/`
+- `PRIVACY.md` — the store privacy policy; keep it true to the code
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
 - `docs/pitch.html` — swipeable pitch deck; keep its claims in step with the README
 - `brand/` — README banners from the brand kit (see `brand/license.txt`)
@@ -36,7 +38,7 @@ npm install && npm test   # from the repo root
 
 | Source | How it is read | Verified on a live page |
 | --- | --- | --- |
-| CourtListener | first `h1` = case name; first `h4` beside it = court; `li` starting "Citations:"; first date in the header | Yes, 2026-11-29 (Miranda v. Arizona; State v. Grant) |
+| CourtListener | first `h1` = case name; first `h4` beside it = court; `li` starting "Citations:"; first date in the header | Yes, 2026-11-29 and 2026-12-23 (Miranda v. Arizona; State v. Grant; Brown v. Board, December only) |
 | Google Scholar | `#gsl_case_name`, `#gsl_reference`, then `document.title` ("Case, cite - Court Year - Google Scholar") | No: Scholar sent the cloud browser to a Google sign-in |
 | Westlaw / Lexis / Fastcase | case name from `.co_headtext` / `.titletext` / `.case-name`, else `document.title`; citation typed by the user | No |
 
