@@ -40,7 +40,7 @@ function edgeFiles() {
     'manifest.json': Buffer.from(JSON.stringify(edgeManifest(), null, 2) + '\n'),
     'popup.html': Buffer.from(html.replace(SHEETS_TAG, '')),
   };
-  for (const f of ['popup.css', 'popup.js', 'list.html', 'list.js', 'src/format.js', 'src/saved.js', 'src/scrapers.js',
+  for (const f of ['popup.css', 'popup.js', 'list.html', 'list.js', 'src/format.js', 'src/saved.js', 'src/scrapers.js', 'src/selection.js',
     'icons/icon-16.png', 'icons/icon-32.png', 'icons/icon-48.png', 'icons/icon-128.png']) files[f] = read(f);
   return files;
 }

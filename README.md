@@ -69,6 +69,22 @@ Every action works from the keyboard. The citations are drafts: check each one b
 
 ---
 
+## Quotes and Page Numbers
+
+Select a passage on the page **before** you open Sectionmark, and it goes in the Quote box. On CourtListener, Sectionmark also looks for the page:
+
+- **Where the page comes from:** the last page number (`*444`) before your selection in the opinion. A passage that runs over a page number gets a range, as in `384 U.S. 436, 444-45 (1966)`.
+- **When it's filled in:** only when the page numbers start where the case starts in the reporter being cited, and don't fit any other citation the page lists. CourtListener doesn't say whose page numbers they are, so this is worked out from the numbers. A reporter the page doesn't list can't be ruled out.
+- **When it's blank:** the popup says why. That covers opinions with no page numbers, a page number missing near the passage, numbers that could be another reporter's, and anything before the first number in that opinion.
+- **Footnotes:** the quote is kept and the page is left blank. Type it, as in `444 n.4`.
+- **Dissents and concurrences:** the page is filled in, and the popup says whose opinion it is if CourtListener gives it a heading. In a combined opinion it can't tell.
+- **Outside an opinion** (headmatter, syllabus, sidebar), or across two opinions: both boxes stay blank.
+- **Westlaw and Lexis cites:** CourtListener doesn't say which of the two its star pages follow, so type the page. `7` becomes `at *7` in the draft.
+
+Page numbers and footnote numbers are taken out of the quote. On any other site the quote is filled in and the page is left to you. You can edit both boxes. Check the quote and the page against the reporter before you file: this has been tested only on a hand-written page, not yet on live opinions.
+
+---
+
 ## Matter Tagging
 
 Type the matter and section at the top of the popup before you start:
@@ -81,7 +97,7 @@ Every capture is tagged with them until you change them, and they're remembered 
 
 ## Bookmarklet
 
-No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or CourtListener case page and shows the case name, citation, court, date and a Bluebook-style citation to copy, in a small box on the page. It saves nothing and sends nothing. Build it with `node tools/build-bookmarklet.js` (writes `dist/bookmarklet.txt` and the install page's button).
+No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or CourtListener case page and shows the case name, citation, court, date and a Bluebook-style citation to copy, in a small box on the page. It saves nothing and sends nothing. It doesn't read a selected quote or its page; only the extension does. Build it with `node tools/build-bookmarklet.js` (writes `dist/bookmarklet.txt` and the install page's button).
 
 ## What Gets Logged
 
@@ -97,12 +113,16 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | H | Source URL |
 | I | Full Bluebook-style string |
 | J | Docket number |
+| K | Quote |
+| L | Pincite (the page of the quote) |
+
+New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 
 The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
 
 The Bluebook-style string cites a state case to its regional reporter with the court, as in *Tarasoff v. Regents of Univ. of Cal.*, 551 P.2d 334 (Cal. 1976), and abbreviates the case name by the Bluebook's Table T6 (and T10 for place names). It leaves the court out when the reporter already names it (384 U.S. 436 (1966)). The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
 
-**Unreported cases.** With no citation, or only a Westlaw or Lexis one, the draft uses the docket number and full date: *State v. Green*, No. 2012AP1475-CR, 2013 WL 5811261 (Wis. Ct. App. Oct. 30, 2013). If the docket number, court or full date is missing, the popup calls the draft incomplete and says what it needs. The form follows the [Indigo Book](https://law.resource.org/pub/us/code/blue/indigobook-2.0.html), R12.4. Add a page cite (*at \*7*) yourself.
+**Unreported cases.** With no citation, or only a Westlaw or Lexis one, the draft uses the docket number and full date: *State v. Green*, No. 2012AP1475-CR, 2013 WL 5811261 (Wis. Ct. App. Oct. 30, 2013). If the docket number, court or full date is missing, the popup calls the draft incomplete and says what it needs. The form follows the [Indigo Book](https://law.resource.org/pub/us/code/blue/indigobook-2.0.html), R12.4. Type the page in the page box and the draft adds it as *at \*7*.
 
 **Court names.** Federal district and bankruptcy courts are abbreviated (S.D.N.Y., Bankr. S.D.N.Y., D.D.C.). When Sectionmark has no abbreviation for a court, the popup asks you to check it.
 

@@ -1,6 +1,6 @@
 # Sectionmark privacy policy
 
-*Last updated: December 23, 2026*
+*Last updated: December 24, 2026*
 
 This policy covers the Sectionmark browser extension published at Microsoft Edge Add-ons. Sectionmark is made by Owen Corpening (Owen's Applied Thinking).
 
@@ -8,13 +8,13 @@ This policy covers the Sectionmark browser extension published at Microsoft Edge
 
 ## What it reads, and when
 
-Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. It can't read pages in the background.
+Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. If you selected a passage first, it also reads that passage and the page numbers in the opinion. It can't read pages in the background.
 
 ## What it stores, and where
 
 These are stored on your computer, in Microsoft Edge's extension storage:
 
-- **Each case you save:** the case name, citations, court, date and docket number, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 cases.
+- **Each case you save:** the case name, citations, court, date and docket number, the quote and its page if there is one, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 cases.
 - **The matter and section** you typed last, so they are there next time.
 
 Nothing about a page is stored unless you press **Save**.

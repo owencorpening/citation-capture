@@ -8,10 +8,12 @@
   const SHOWN = 20;
 
   const $ = (id) => document.getElementById(id);
-  const fields = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided'];
+  const fields = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'];
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
+  let selected = null; // { selection, allCitations } read from the page
+  let pinciteTyped = false;
 
   function setStatus(msg) { $('status').textContent = msg || ''; }
 
@@ -24,6 +26,8 @@
     const d = {};
     fields.forEach((f) => { d[f] = $(f).value.trim(); });
     d.docketNumber = F.normalizeDocket(d.docketNumber);
+    d.quote = F.squish(d.quote);
+    d.pincite = F.normalizePincite(d.pincite);
     return d;
   }
 
@@ -44,6 +48,24 @@
   function courtCheck(show) {
     $('courtCheck').textContent = show ? 'Check the court: Sectionmark has no abbreviation for this one.' : '';
     $('courtCheck').hidden = !show;
+  }
+
+  function pinciteNote(msg) {
+    $('pinciteNote').textContent = msg || '';
+    $('pinciteNote').hidden = !msg;
+  }
+
+  // The page number belongs to one reporter, so it is worked out again when the
+  // citation changes. A page you typed is yours: it stays, with a reminder.
+  function fillPincite() {
+    if (pinciteTyped) {
+      if ($('pincite').value.trim()) pinciteNote('You changed the citation. Check that the page is still right for it.');
+      return;
+    }
+    if (!selected) return;
+    const { pincite, note } = F.findPincite(selected.selection, currentDraft(), selected.allCitations);
+    $('pincite').value = pincite;
+    pinciteNote(note);
   }
 
   function sheetsOn() { return !!(S && S.isConfigured() && S.isConnected()); }
@@ -104,10 +126,14 @@
       return;
     }
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['src/scrapers.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['src/scrapers.js', 'src/selection.js'] });
       const [res] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: () => globalThis.CitationCaptureScrapers.scrapePage(document, location.href),
+        func: () => {
+          const page = globalThis.CitationCaptureScrapers.scrapePage(document, location.href);
+          try { page.selection = globalThis.CitationCaptureSelection.readSelection(document, page.source); } catch (e) { page.selection = null; }
+          return page;
+        },
       });
       const data = res && res.result;
       if (!data) throw new Error('no result');
@@ -119,6 +145,11 @@
       courtCheck(!!data.court && !F.courtKnown(data.court));
       $('docketNumber').value = F.normalizeDocket(data.docketNumber);
       $('dateDecided').value = data.dateDecided || '';
+      if (data.selection) {
+        selected = { selection: data.selection, allCitations: data.allCitations };
+        $('quote').value = data.selection.quote;
+        fillPincite();
+      }
       if (data.manual) {
         notice('Type the citation from the page. Case name and link are filled in.');
         $('citation').focus();
@@ -259,6 +290,8 @@
     $('section').value = stored.section || '';
     $('matter').addEventListener('input', () => chrome.storage.local.set({ matter: $('matter').value }));
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
+    $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
+    ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
     fields.forEach((f) => $(f).addEventListener('input', updatePreview));
     $('court').addEventListener('input', () => courtCheck(false));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
@@ -267,6 +300,7 @@
       if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
     }));
     $('docketNumber').addEventListener('blur', () => { $('docketNumber').value = F.normalizeDocket($('docketNumber').value); });
+    $('pincite').addEventListener('blur', () => { $('pincite').value = F.normalizePincite($('pincite').value); });
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
     $('export').addEventListener('click', onExport);
