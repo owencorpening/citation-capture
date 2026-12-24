@@ -1,11 +1,12 @@
 {
   "name": "citation-capture",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "One-click case citation logging for legal research (Chrome extension in extension/).",
   "license": "UNLICENSED",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:release": "test/release.test.sh"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

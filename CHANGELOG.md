@@ -1,0 +1,16 @@
+# Changelog
+
+What changed for people who use Sectionmark. New entries go under "Unreleased";
+`bin/release` moves them to a version (README, "Releasing").
+
+## Unreleased
+
+- Unreported cases: the draft uses the docket number and full date, and the popup says what is missing. Bankruptcy courts are abbreviated. (#35)
+- A full list of your saved captures: edit, delete with undo, copy, and filter by matter. At 500 captures, Save asks before it drops any. (#37)
+- Select a passage before you open Sectionmark and it is saved with the case. On CourtListener opinions with page numbers, the page is filled in too. (#38)
+- Look up a typed citation on CourtListener, with your own token. Off until you turn it on. (#39)
+
+## 0.2.0
+
+- Renamed from Citation Capture to Sectionmark. (#24)
+- Saves cases with matter and section, copies a Bluebook-style citation, and exports CSV. Supports CourtListener. (#28, #29)

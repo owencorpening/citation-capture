@@ -1,8 +1,6 @@
 # Partner Center privacy answers: Sectionmark
 
-For the **Privacy** page in Partner Center ([Microsoft's description, step 6](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)). Every answer describes the next release, the first with **Look up on CourtListener**. `sectionmark-edge-0.2.0.zip`, built before it, has no network code at all: **don't submit these answers with that zip, or that zip's old answers with a newer one.** **OWEN** marks a choice only you can make.
-
-**At the next release:** `extension/` now also reads a passage the user selected and the page numbers in the opinion, and injects src/selection.js as well as src/scrapers.js. The 0.2.0 zip doesn't. Add both to the answers below when you rebuild it; PRIVACY.md already says so.
+For the **Privacy** page in Partner Center ([Microsoft's description, step 6](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)). Every answer describes the package `bin/release` builds from the code beside it. **Submit them only with a zip from the same run:** the zip built on 2026-12-23 had no network code and no Look up. **OWEN** marks a choice only you can make.
 
 ## Read first: the Edge package has no Google Sheets
 
@@ -16,7 +14,7 @@ For the **Privacy** page in Partner Center ([Microsoft's description, step 6](ht
 ## Single purpose description
 
 ```
-Sectionmark logs legal case citations. When the user opens it on a web page, it reads the case name, citation, court, date and docket number into an editable form, and saves the result to a list in the browser, tagged with the user's matter and section, to copy or export as CSV.
+Sectionmark logs legal case citations. When the user opens it on a web page, it reads the case name, citation, court, date, docket number and any passage the user selected into an editable form, and saves the result to a list in the browser, tagged with the user's matter and section, to copy or export as CSV.
 ```
 
 ## Permission justification
@@ -25,13 +23,13 @@ Partner Center should show a box for each of these three. It may also ask about 
 
 **activeTab**
 ```
-Lets Sectionmark read the current tab only when the user clicks its button or presses its shortcut. It is used to get the page address and read the case details. The extension has no host permissions when installed, so it cannot read pages in the background.
+Lets Sectionmark read the current tab only when the user clicks its button or presses its shortcut. It is used to get the page address and read the case details and the passage the user selected. The extension has no host permissions when installed, so it cannot read pages in the background.
 ```
 In the code: `readPage()` in `popup.js` runs when the popup opens.
 
 **scripting**
 ```
-Runs the extension's own packaged file, src/scrapers.js, in the current tab after the user opens Sectionmark. The script reads the case name, citations, court, date and docket number from the page and returns them to the form. It does not change the page.
+Runs the extension's own packaged files, src/scrapers.js and src/selection.js, in the current tab after the user opens Sectionmark. They read the case name, citations, court, date and docket number, the passage the user selected and the opinion's page numbers around it, and return them to the form. They do not change the page.
 ```
 In the code: two `chrome.scripting.executeScript` calls in `readPage()`, `popup.js`.
 
@@ -39,7 +37,7 @@ In the code: two `chrome.scripting.executeScript` calls in `readPage()`, `popup.
 ```
 Saves the user's captured cases (up to 500) and their current matter and section on their own computer, so the list is still there after the browser restarts. If the user turns on Look up, their own CourtListener token is kept there too. Only local storage is used, not sync.
 ```
-In the code: `chrome.storage.local`, with the keys `captures`, `matter`, `section` and `courtListenerToken`.
+In the code: `chrome.storage.local` in `popup.js`, `src/saved.js` and `src/lookup.js`, with the keys `captures`, `matter`, `section` and `courtListenerToken`.
 
 **Optional site access: https://www.courtlistener.com/***
 ```
