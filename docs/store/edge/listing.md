@@ -6,7 +6,7 @@ Paste-ready text for Partner Center. Field rules are from Microsoft's [Publish a
 | --- | --- | --- |
 | Extension name | Read-only; comes from `name` in the manifest. No length given on that page | Sectionmark (11 characters) |
 | Short description | Read-only; comes from `description` in the manifest. No length given on that page; Chrome's manifest format, which Edge shares, allows [132 characters](https://developer.chrome.com/docs/extensions/reference/manifest/description) | 110 characters |
-| Description | 250 to 10,000 characters | 1,844 characters |
+| Description | 250 to 10,000 characters | `bin/release` prints it |
 | Search terms | At most 7 terms, 30 characters each, 21 words in all | 7 terms, 13 words |
 | Logo | 1:1, 300 x 300 recommended, 128 x 128 minimum | 300 x 300 |
 | Screenshots | At most 6, each 640 x 480 or 1280 x 800 | 3, each 1280 x 800 |
@@ -39,7 +39,8 @@ WHAT IT DOES
 • Shows a Bluebook-style citation as you go, for you to check before you file
 • Tags each case with the matter and section you type, and remembers them until you change them
 • Copies the citation with one click
-• Keeps up to 500 cases and shows the latest 20
+• Keeps a passage you selected on the page, with its page number on CourtListener opinions that show page breaks
+• Keeps up to 500 cases in a full list you can edit, filter by matter, copy or delete from, and asks before it drops any
 • Exports the whole list as a CSV file you can open in a spreadsheet
 
 WHERE IT WORKS

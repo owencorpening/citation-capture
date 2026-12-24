@@ -222,6 +222,31 @@ node tools/record-demo.mjs --offline            # test the recorder on the saved
 
 ---
 
+## Releasing
+
+```bash
+bin/release --dry-run 0.3.0   # try it: nothing is committed, pushed or merged
+bin/release 0.3.0
+```
+
+Run it from a clean, up-to-date `master`. What it does:
+
+1. Sets the version in `extension/manifest.json`, `package.json`, its lock file, this README and the Edge checklist, and moves the "Unreleased" entries in [CHANGELOG.md](CHANGELOG.md) under it.
+2. Rebuilds the Edge package (`docs/store/edge/sectionmark-edge-<version>.zip`, replacing the old one) and the bookmarklet, then runs `npm ci` and `npm test`.
+3. Checks the files in the package, its version and its size, and that it has no Google Sheets code.
+4. Commits the bump on a branch, opens a pull request, merges it and pulls.
+5. Prints "Your steps", with every store field's text read from `docs/store/edge/`.
+
+If something fails or you press Ctrl+C, it undoes its edits and says where things stand. A version with no tag can be released again: `bin/release 0.2.0` adds the "Unreleased" entries to 0.2.0.
+
+What stays with the owner: trying the package in Edge, pushing the tag, and everything in Partner Center. The script never does those.
+
+**Only the Edge package is set up.** A Chrome Web Store package would still need a real Google client ID in `extension/manifest.json` (or the Sheets code left out, as for Edge), a Chrome listing with its own privacy answers, and screenshots.
+
+`npm run test:release` tests the script in temporary clones with a stand-in for GitHub.
+
+---
+
 ## The ROI Case
 
 *This is an illustration, not measured data.*
