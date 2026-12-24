@@ -39,6 +39,16 @@
     'Wisconsin': 'Wis.', 'Wyoming': 'Wyo.', 'District of Columbia': 'D.C.',
   };
 
+  // Places with a federal court that aren't in STATES (Indigo Book T12.1; Canal
+  // Zone from its T3). Used for federal court names only.
+  const TERRITORIES = {
+    'Guam': 'Guam', 'Northern Mariana Islands': 'N. Mar. I.', 'Puerto Rico': 'P.R.',
+    'Virgin Islands': 'V.I.', 'Canal Zone': 'C.Z.',
+  };
+
+  // Month names in citations (Indigo Book T17).
+  const MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+
   const STATE_REPORTER = new RegExp('^(?:' + Object.values(STATES).map((a) => a.replace(/[.\s]/g, '').toUpperCase()).join('|') +
     ')(?:ST|APP)?(?:2D|3D|4TH|5TH)?$');
   function stateReporter(key) { return STATE_REPORTER.test(key); }
@@ -93,6 +103,7 @@
   const SCOTUS_UNOFFICIAL = new Set(['SCT', 'LED', 'LED2D']);
   // A state's own reporter: its Bluebook abbreviation, maybe with "St." or
   // "App." and a series ("N.Y.", "Cal. 3d", "Ohio St. 3d", "Cal. App. 4th").
+  const DATABASE = /\bLEXIS\b|\bWL\b/;
   const NEVER = /\bLEXIS\b|\bWL\b|\bA\.\s?L\.\s?R\./; // database cites and A.L.R. annotations
 
   // How good a citation is to cite: 0 best. Specialty reporters (U.S.P.Q.,
@@ -212,6 +223,19 @@
     return STATES[n] || null;
   }
 
+  // The district in a federal trial court's name: "S.D. New York", "SD New York"
+  // or "Southern District of New York" -> "S.D.N.Y."; "D. Guam" -> "D. Guam";
+  // "District of Columbia" -> "D.D.C."; '' when it isn't one we know.
+  function districtAbbrev(name) {
+    const n = squish(name);
+    const place = (s) => stateAbbr(s) || TERRITORIES[squish(s)];
+    if (place(n)) return closeUp('D.', place(n));
+    let m = n.match(/^([NSEWMC])\.? ?D\.? (?:of )?(.+)$/i) || n.match(/^([NSEWMC])(?:orthern|outhern|astern|estern|iddle|entral) District of (.+)$/i);
+    if (m && place(m[2])) return closeUp(m[1].toUpperCase() + '.D.', place(m[2]));
+    m = n.match(/^(?:District of |D\.? )(.+)$/i);
+    return m && place(m[1]) ? closeUp('D.', place(m[1])) : '';
+  }
+
   // Courts whose names don't follow the usual pattern (Bluebook T1, T7). A high
   // court can be a "Court of Appeals" (N.Y., Md. before 2022, D.C.), a "Supreme
   // Judicial Court" (Mass., Me.) or a "Supreme Court of Appeals" (W. Va.); New
@@ -234,7 +258,13 @@
   // Whether it goes in the citation's parenthetical is bluebook()'s call
   // (see reporterNamesCourt).
   function courtAbbrev(court, citation) {
-    return courtName(court, citation);
+    return courtName(court) || shortenCourt(court);
+  }
+
+  // False when no rule covers this court, so courtAbbrev() could only shorten
+  // its words and the user should check it.
+  function courtKnown(court) {
+    return !!courtName(court);
   }
 
   // True when the reporter already says which court decided the case, so
@@ -253,9 +283,9 @@
     return sameState && /APP/.test(key) === /Ct\. App\.$/.test(abbr);
   }
 
-  function courtName(court, citation) {
-    const c = squish(court);
-    const cite = squish(citation);
+  // The abbreviation when a rule covers this court, else ''.
+  function courtName(court) {
+    const c = squish(court).replace(/([a-z])\.$/, '$1'); // CourtListener has "S.D. Florida."
     if (!c) return '';
     if (/^(the )?Supreme Court( of (the )?United States)?$/i.test(c) || /^U\.?S\.? Supreme Court$/i.test(c)) return 'U.S.';
     for (const [re, abbr] of COURT_EXCEPTIONS) {
@@ -271,13 +301,11 @@
       if (k === 'federal') return 'Fed. Cir.';
     }
     if (/Court of Appeals,? (?:for the )?District of Columbia Circuit/i.test(c)) return 'D.C. Cir.';
-    m = c.match(/^(?:United States )?Dist(?:rict|\.) Court,? (?:for the )?([NSEWMC])\.? ?D\.? (?:of )?(.+)$/i);
-    if (m) {
-      const st = stateAbbr(m[2]);
-      if (st) return closeUp(m[1].toUpperCase() + '.D.', st);
-    }
-    m = c.match(/^(?:United States )?Dist(?:rict|\.) Court,? (?:for the )?(?:District of |D\.? )?(.+)$/i);
-    if (m && stateAbbr(m[1])) return closeUp('D.', stateAbbr(m[1]));
+    // "Bankr. S.D.N.Y.", "B.A.P. 9th Cir." (Indigo Book T1, federal courts)
+    m = c.match(/^(?:(?:United States|U\.?S\.?) )?(Dist|Bankr)(?:rict|uptcy|\.) Court,? (?:for the )?(.+)$/i);
+    if (m && districtAbbrev(m[2])) return (/^b/i.test(m[1]) ? 'Bankr. ' : '') + districtAbbrev(m[2]);
+    m = c.match(/^(?:United States )?Bankruptcy Appellate Panel (?:of|for) the (\w+) Circuit$/i);
+    if (m && CIRCUITS[m[1].toLowerCase()]) return 'B.A.P. ' + CIRCUITS[m[1].toLowerCase()] + ' Cir.';
     m = c.match(/^Supreme Court of (.+)$/i);
     if (m && stateAbbr(m[1])) return stateAbbr(m[1]);
     for (const [name, abbr] of Object.entries(STATES)) {
@@ -289,7 +317,14 @@
         return abbr + (kind === 'court of criminal appeals' ? ' Crim. App.' : ' Ct. App.');
       }
     }
-    // Fallback: shorten the common words and let the user finish it.
+    return '';
+  }
+
+  // Fallback: shorten the common words and let the user finish it. A bankruptcy
+  // court no rule covers keeps its whole name.
+  function shortenCourt(court) {
+    const c = squish(court);
+    if (/bankruptcy/i.test(c)) return c;
     return c
       .replace(/\bof the\b|\bof\b|\bthe\b/gi, ' ')
       .replace(/\bCourt\b/g, 'Ct.').replace(/\bAppeals\b|\bAppellate\b/g, 'App.')
@@ -303,23 +338,72 @@
     return m ? m[1] : '';
   }
 
+  // "October 30, 2013", "30 Oct. 2013" or "2013-10-30" -> "Oct. 30, 2013"; ''
+  // unless day, month and year are all there. 10/3/2013 is left out: it can
+  // mean two different days.
+  function fullDate(date) {
+    const d = squish(date);
+    const word = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+    const names = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+    let m = d.match(new RegExp('\\b' + word + ' (\\d{1,2}),? (\\d{4})\\b', 'i'));
+    let parts = m && [m[3], names.indexOf(m[1].toLowerCase()), m[2]];
+    if (!m && (m = d.match(new RegExp('\\b(\\d{1,2}) ' + word + ',? (\\d{4})\\b', 'i')))) parts = [m[3], names.indexOf(m[2].toLowerCase()), m[1]];
+    if (!m && (m = d.match(/^(\d{4})-(\d\d)-(\d\d)$/))) parts = [m[1], m[2] - 1, m[3]];
+    if (!parts || !yearOf(parts[0])) return '';
+    const [year, month, day] = parts.map(Number);
+    const real = new Date(Date.UTC(year, month, day));
+    return real.getUTCMonth() === month && real.getUTCDate() === day ? MONTHS[month] + ' ' + day + ', ' + year : '';
+  }
+
+  // The number alone, without "No." or "Docket" in front; '' for "Unknown",
+  // which is what CourtListener shows when it has none.
+  function normalizeDocket(docket) {
+    const d = squish(docket).replace(/^(?:dockets?\b\.?:?\s*)?(?:(?:nos?\.|numbers?:?|nos?(?=\s+\d))\s*)?/i, '');
+    return /^(?:unknown|none|n\/a)?\.?$/i.test(d) ? '' : d;
+  }
+
+  // No reporter prints it: there is no citation, or only a database one (WL, LEXIS).
+  function isUnreported({ citation, regionalCitation }) {
+    const cite = squish(regionalCitation) || squish(citation);
+    return !cite || DATABASE.test(cite);
+  }
+
+  // What an unreported case's draft still needs (Indigo Book R12.4), in words
+  // for the popup. Empty for a reported case, or before there is a case name.
+  function missingParts(capture) {
+    if (!squish(capture.caseName) || !isUnreported(capture)) return [];
+    return [
+      !normalizeDocket(capture.docketNumber) && 'docket number',
+      !squish(capture.court) && 'court',
+      !fullDate(capture.dateDecided) && 'full date',
+    ].filter(Boolean);
+  }
+
   // "Case Name, Citation (Court Year)." A draft for the user to check. The
   // court is left out when the reporter already names it ("384 U.S. 436 (1966)").
   // A state case with a regional cite (P.2d, N.E.2d ...) is cited to the
   // regional reporter, with the court: "551 P.2d 334 (Cal. 1976)".
-  function bluebook({ caseName, citation, regionalCitation, court, dateDecided }) {
+  // An unreported case has its docket number and full date instead: "Doe v.
+  // Roe, No. 12-34, 2013 WL 5811261 (D. Mass. Oct. 30, 2013)."
+  function bluebook({ caseName, citation, regionalCitation, court, dateDecided, docketNumber }) {
     const name = bluebookCaseName(caseName);
     const cite = squish(regionalCitation) || squish(citation);
     const shownCourt = reporterNamesCourt(court, cite) ? '' : squish(court);
-    const paren = [shownCourt, yearOf(dateDecided)].filter(Boolean).join(' ');
+    const unreported = isUnreported({ citation, regionalCitation });
+    const date = (unreported && fullDate(dateDecided)) || yearOf(dateDecided);
+    const paren = [shownCourt, date].filter(Boolean).join(' ');
     let out = name;
+    const docket = unreported ? normalizeDocket(docketNumber) : '';
+    // Two or more numbers are "Nos."
+    if (docket) out += (out ? ', ' : '') + (/\d.*(?:[,;&]|\band\b).*\d/.test(docket) ? 'Nos. ' : 'No. ') + docket;
     if (cite) out += (out ? ', ' : '') + cite;
     if (paren) out += (out ? ' ' : '') + '(' + paren + ')';
     return out ? out + '.' : '';
   }
 
+  // New columns go last, so a sheet someone already uses keeps its columns.
   const HEADERS = ['Timestamp', 'Case name', 'Citation', 'Regional citation', 'Court', 'Date decided',
-    'Matter / section', 'Source URL', 'Full Bluebook-style string'];
+    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number'];
 
   function matterLabel(matter, section) {
     return [squish(matter), squish(section)].filter(Boolean).join(' — ');
@@ -328,7 +412,7 @@
   function toRow(capture) {
     return [capture.timestamp, capture.caseName, capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
-      bluebook(capture)].map((v) => (v == null ? '' : String(v)));
+      bluebook(capture), capture.docketNumber].map((v) => (v == null ? '' : String(v)));
   }
 
   // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
@@ -344,7 +428,8 @@
     return lines.join('\r\n') + '\r\n';
   }
 
-  const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, reporterNamesCourt, yearOf, bluebook,
+  const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
+    normalizeDocket, isUnreported, missingParts, bluebook,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

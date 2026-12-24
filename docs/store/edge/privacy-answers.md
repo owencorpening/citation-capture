@@ -14,7 +14,7 @@ For the **Privacy** page in Partner Center ([Microsoft's description, step 6](ht
 ## Single purpose description
 
 ```
-Sectionmark logs legal case citations. When the user opens it on a web page, it reads the case name, citation, court and date into an editable form, and saves the result to a list in the browser, tagged with the user's matter and section, to copy or export as CSV.
+Sectionmark logs legal case citations. When the user opens it on a web page, it reads the case name, citation, court, date and docket number into an editable form, and saves the result to a list in the browser, tagged with the user's matter and section, to copy or export as CSV.
 ```
 
 ## Permission justification
@@ -29,7 +29,7 @@ In the code: `readPage()` in `popup.js` runs when the popup opens.
 
 **scripting**
 ```
-Runs the extension's own packaged file, src/scrapers.js, in the current tab after the user opens Sectionmark. The script reads the case name, citations, court and date from the page and returns them to the form. It does not change the page.
+Runs the extension's own packaged file, src/scrapers.js, in the current tab after the user opens Sectionmark. The script reads the case name, citations, court, date and docket number from the page and returns them to the form. It does not change the page.
 ```
 In the code: two `chrome.scripting.executeScript` calls in `readPage()`, `popup.js`.
 

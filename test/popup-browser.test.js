@@ -94,3 +94,46 @@ for (const [label, prepare] of [['extension/', () => EXTENSION], ['the Edge pack
     }
   });
 }
+
+test('unreported cases: old captures load, and the popup says what is missing', { skip, timeout: 90000 }, async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sectionmark-test-'));
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open(path.join(tmp, 'profile'), EXTENSION));
+    // A capture as 0.2.0 saved it, and a stand-in for the page being read.
+    await page.evaluate(() => chrome.storage.local.set({ captures: [{ id: '1', timestamp: '2026-12-01 10:00', caseName: 'Old v. Case',
+      citation: '1 F.3d 2', regionalCitation: '', court: '1st Cir.', dateDecided: '1993', matter: '', section: '', url: '', synced: false }] }));
+    await page.addInitScript(() => {
+      chrome.tabs.query = async () => [{ id: 1, url: 'https://www.courtlistener.com/opinion/1/x/' }];
+      chrome.scripting.executeScript = async (o) => (o.files ? [] : [{ result: { caseName: 'Doe v. Roe', allCitations: [],
+        court: 'District Court, Orleans', dateDecided: 'June 1, 1810', docketNumber: 'Unknown', manual: false } }]);
+    });
+    await page.reload();
+    await page.waitForFunction(() => document.getElementById('preview').textContent);
+    assert.match(await page.textContent('#list'), /Old v\. Case, 1 F\.3d 2 \(1st Cir\. 1993\)/);
+    assert.match(await page.textContent('#missing'), /still needs: docket number\.$/);
+    assert.equal(await page.textContent('#previewLabel'), 'Incomplete draft');
+    assert.ok(await page.isVisible('#courtCheck'));
+    await page.click('#copy');
+    await page.waitForFunction(() => /^Copied an incomplete draft/.test(document.getElementById('status').textContent));
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, fullPage: true });
+
+    await page.fill('#court', 'D. Orleans');
+    assert.ok(!(await page.isVisible('#courtCheck')));
+    await page.fill('#docketNumber', 'No. 12');
+    assert.ok(!(await page.isVisible('#missing')));
+    assert.equal(await page.textContent('#preview'), 'Doe v. Roe, No. 12 (D. Orleans June 1, 1810).');
+    assert.match(await page.textContent('#previewLabel'), /^Bluebook-style/);
+    await page.click('#save');
+    await page.waitForFunction(() => document.getElementById('status').textContent === 'Saved.');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
+    const rows = fs.readFileSync(await download.path(), 'utf8').trim().split(/\r?\n/);
+    assert.match(rows[0], /"Docket number"$/);
+    assert.match(rows[1], /Old v\. Case.*,""$/);
+    assert.match(rows[2], /Doe v\. Roe.*,"12"$/);
+  } finally {
+    if (ctx) await ctx.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

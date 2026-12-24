@@ -45,7 +45,7 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 ## Where It Works
 
-**Supported: CourtListener.** The extension fills in the case name, citation, court and date. Tested on three live cases (November and December 2026).
+**Supported: CourtListener.** The extension fills in the case name, citation, court, date and docket number. Tested on three live cases (November and December 2026); the docket number has been tested only on saved pages, not live.
 
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
@@ -84,10 +84,15 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | G | Matter / document section |
 | H | Source URL |
 | I | Full Bluebook-style string |
+| J | Docket number |
 
 The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
 
 The Bluebook-style string cites a state case to its regional reporter with the court, as in *Tarasoff v. Regents of Univ. of Cal.*, 551 P.2d 334 (Cal. 1976), and abbreviates the case name by the Bluebook's Table T6 (and T10 for place names). It leaves the court out when the reporter already names it (384 U.S. 436 (1966)). The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
+
+**Unreported cases.** With no citation, or only a Westlaw or Lexis one, the draft uses the docket number and full date: *State v. Green*, No. 2012AP1475-CR, 2013 WL 5811261 (Wis. Ct. App. Oct. 30, 2013). If the docket number, court or full date is missing, the popup calls the draft incomplete and says what it needs. The form follows the [Indigo Book](https://law.resource.org/pub/us/code/blue/indigobook-2.0.html), R12.4. Add a page cite (*at \*7*) yourself.
+
+**Court names.** Federal district and bankruptcy courts are abbreviated (S.D.N.Y., Bankr. S.D.N.Y., D.D.C.). When Sectionmark has no abbreviation for a court, the popup asks you to check it.
 
 ---
 

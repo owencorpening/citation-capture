@@ -4,7 +4,7 @@ Sectionmark v1 is a free Chrome extension (Manifest V3) that logs the case on th
 
 ## What v1 does
 
-- **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court and date from the page and shows them in an editable confirm box.
+- **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court, date and docket number from the page and shows them in an editable confirm box.
 - **Matter tagging:** the popup holds the current matter and section. They persist until you change them.
 - **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). If Google Sheets is switched on and you have signed in, it also appends a row to a "Sectionmark" sheet the extension created in your Drive.
 - **No-Google mode:** Copy citation, the recent list and Export CSV all work without signing in.
@@ -16,7 +16,7 @@ The old Apps Script and bookmarklet design is a possible later do-it-yourself op
 
 | Source | What is read automatically | What you type | Checked on a live page |
 | --- | --- | --- | --- |
-| CourtListener | Case name, citation, court, date | Nothing, unless a field is wrong | Yes, two cases on Nov 29 and three on Dec 23, 2026 |
+| CourtListener | Case name, citation, court, date, docket number | Nothing, unless a field is wrong | Yes, two cases on Nov 29 and three on Dec 23, 2026; the docket number no |
 | Google Scholar | Case name, citation, court, year | Nothing, unless a field is wrong | No |
 | Westlaw, Lexis, Fastcase | Case name (page title fallback), URL | Citation, court, date | No |
 | Any other page | Page title as case name, URL | Citation, court, date | n/a |
@@ -30,13 +30,17 @@ A typed citation is tidied when you leave the box (`384 us 436` becomes `384 U.S
 | A | Timestamp |
 | B | Case name |
 | C | Citation |
-| D | Court |
-| E | Date decided |
-| F | Matter / section |
-| G | Source URL |
-| H | Full Bluebook-style string |
+| D | Regional citation |
+| E | Court |
+| F | Date decided |
+| G | Matter / section |
+| H | Source URL |
+| I | Full Bluebook-style string |
+| J | Docket number |
 
-The Bluebook-style string is `Case Name, Citation (Court Year).` with the court left out when the reporter already names it (U.S.). It is a draft the user checks.
+New columns go last, so a sheet already in use keeps its columns.
+
+The Bluebook-style string is `Case Name, Citation (Court Year).` with the court left out when the reporter already names it (U.S.). An unreported case (no citation, or only a WL or LEXIS one) is `Case Name, No. X, YYYY WL N (Court Mon. D, YYYY).`; the popup calls it incomplete while the docket number, court or full date is missing. It is a draft the user checks.
 
 ## Permissions
 
@@ -79,6 +83,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 ## Not checked yet
 
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
+- The docket number on a live CourtListener page. It has only been read from saved pages in `test/fixtures/`.
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
 - That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
 - The full extension, with the Sheets code, on a live case page. Its popup runs in Chromium in `test/popup-browser.test.js`, with the case typed in. The Edge package (`tools/build-edge.js`: the same code without Sheets) was run in Chrome for Testing 151 on Dec 23, 2026: reading, saving, copying, CSV export and restart all worked on three CourtListener cases.
