@@ -14,6 +14,13 @@ Steps are from Microsoft's [Publish a Microsoft Edge extension](https://learn.mi
 
 To rebuild the zip after a code change: raise `version` in `extension/manifest.json`, run `node tools/build-edge.js`, delete the old zip, then run `npm test`. A test fails if the zip doesn't match the code.
 
+**The zip is behind the code (Dec 24, 2026).** `extension/` now has the full list page (edit, delete, filter, Copy list) and the warning at 500 captures; the 0.2.0 zip doesn't. When you rebuild it for the next release:
+
+- Take the `todo` off the zip test in `test/edge-build.test.js`.
+- In listing.md, change "Keeps up to 500 cases and shows the latest 20" and add the full list.
+- In privacy-answers.md, say storage is used in `src/saved.js` too.
+- Retake all three screenshots: none shows the Docket number box or the link to the full list.
+
 ## Decide first
 
 - [ ] **No Google Sheets in the Edge version.** OK? Edge doesn't support the sign-in it uses ([why](privacy-answers.md)).

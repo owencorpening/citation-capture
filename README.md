@@ -39,7 +39,7 @@ Click the toolbar button, or press **Alt+Shift+C**, on a case page:
 3. **Tags** it with the matter and section typed at the top of the popup
 4. **Saves** it to a list in your browser when you press Save, or copies the citation with one more click
 
-The popup shows your latest 20 captures and keeps up to 500. **Export CSV** gives you all of them as a spreadsheet file. Saving straight to a Google Sheet in your own Drive is written but switched off until it is set up (see [Google Sheets](#google-sheets-optional-switched-off)).
+The popup shows your latest 20 captures and keeps up to 500. **Export CSV** gives you all of them as a spreadsheet file. At 500, Save stops and asks: export first, drop the oldest, or don't save. Nothing is dropped until you choose. Saving straight to a Google Sheet in your own Drive is written but switched off until it is set up (see [Google Sheets](#google-sheets-optional-switched-off)).
 
 ---
 
@@ -54,6 +54,18 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
 
 Typed citations are tidied when you leave the box: `384 us 436` becomes `384 U.S. 436`.
+
+---
+
+## Your Saved List
+
+**All saved captures**, in the popup, opens the full list in a tab:
+
+- **Copy, Edit or Delete** any capture. Delete has an Undo until you delete another or close the tab. An edit changes the list and the CSV; if the capture is already in your Google Sheet, the page says the sheet row was not changed.
+- **Filter by matter**, or by "No matter". Export CSV and Copy list on that page cover what the filter shows.
+- **Copy list** copies the citations grouped by brief section, with case names in italics, plus a plain-text version. It hasn't been pasted into Word or Google Docs yet.
+
+Every action works from the keyboard. The citations are drafts: check each one before you file.
 
 ---
 
@@ -102,7 +114,7 @@ The Bluebook-style string cites a state case to its regional reporter with the c
 - **Where your data goes:** your captures, matter and section are stored in Chrome on your computer. Export CSV writes a file to your computer.
 - **Nothing goes to the developer.** There is no server, no analytics, and no account with us.
 - **Google Sheets, once switched on:** only if you choose to sign in. The extension then uses Google's `drive.file` permission, which lets it see only the one sheet it creates, nothing else in your Drive.
-- **Clear list** removes your captures from the browser. Removing the extension removes everything it stored.
+- **Delete** removes one capture, and **Clear list** removes them all. Removing the extension removes everything it stored.
 
 Permissions it asks for: `activeTab` and `scripting` (read the page you clicked on), `storage` (keep your list), and `identity` (Google sign-in, used only if Sheets is switched on and you choose it).
 

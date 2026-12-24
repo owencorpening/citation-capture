@@ -23,12 +23,13 @@ Nothing about a page is stored unless you press **Save**.
 
 Nothing. The extension makes no network requests. The developer can't see your captures. Your data isn't sold, transferred or used for advertising.
 
-Two actions put your data somewhere else, and only when you choose them: **Copy citation** puts the citation on your clipboard, and **Export CSV** saves a file to your computer.
+Two actions put your data somewhere else, and only when you choose them: **Copy citation** (or **Copy** and **Copy list** in the full list) puts citations on your clipboard, and **Export CSV** saves a file to your computer.
 
 ## Your controls
 
-- **See it:** the latest 20 captures are in the Sectionmark window; **Export CSV** gives you all of them.
-- **Delete it:** **Clear list** removes every saved case. Removing the extension removes everything it stored. CSV files you exported are yours to delete.
+- **See it:** the latest 20 captures are in the Sectionmark window, and **All saved captures** there opens the full list; **Export CSV** gives you all of them.
+- **Correct it:** **Edit** in the full list changes a saved case.
+- **Delete it:** **Delete** in the full list removes one case, and **Clear list** removes every saved case. Removing the extension removes everything it stored. CSV files you exported are yours to delete.
 - **Change the matter or section:** edit or empty the boxes at the top.
 
 ## Google Sheets

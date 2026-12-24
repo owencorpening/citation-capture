@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved captures - Sectionmark</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="page">
+  <header>
+    <img src="icons/icon-32.png" alt="" width="20" height="20">
+    <h1>Sectionmark: saved captures</h1>
+  </header>
+
+  <div class="bar">
+    <label>Matter <select id="matterFilter"></select></label>
+    <button type="button" id="copyList">Copy list</button>
+    <button type="button" id="export">Export CSV</button>
+  </div>
+  <p class="hint">Copy list and Export CSV cover the captures shown here. Every citation is a draft: check it before you file.</p>
+
+  <div class="status-bar"><p id="status" class="status" role="status"></p><button type="button" id="undo" hidden>Undo delete</button></div>
+
+  <ol id="list"></ol>
+
+  <template id="editor">
+    <form class="editor">
+      <label>Case name <input name="caseName" type="text" autocomplete="off"></label>
+      <label>Citation <input name="citation" type="text" autocomplete="off"></label>
+      <div class="row">
+        <label>Regional citation <input name="regionalCitation" type="text" autocomplete="off"></label>
+        <label>Docket number <input name="docketNumber" type="text" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <label>Court <input name="court" type="text" autocomplete="off"></label>
+        <label>Date decided <input name="dateDecided" type="text" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <label>Matter <input name="matter" type="text" autocomplete="off"></label>
+        <label>Section <input name="section" type="text" autocomplete="off"></label>
+      </div>
+      <p class="preview-label"></p>
+      <p class="preview"></p>
+      <p class="notice in-sheet" hidden>This capture is already in your Google Sheet. Saving changes it here, not in the sheet.</p>
+      <div class="buttons">
+        <button type="submit" class="primary">Save changes</button>
+        <button type="button" class="cancel">Cancel</button>
+      </div>
+      <p class="status" role="alert"></p>
+    </form>
+  </template>
+
+  <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
+
+  <script src="src/format.js"></script>
+  <script src="src/saved.js"></script>
+  <script src="list.js"></script>
+</body>
+</html>
