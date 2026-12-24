@@ -4,6 +4,7 @@
   const F = window.CitationFormat;
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
+  const Lookup = window.CitationLookup;
   const { MAX_KEPT, stamp } = Saved;
   const SHOWN = 20;
 
@@ -190,6 +191,86 @@
     $('full').hidden = true;
   }
 
+  // --- Look up on CourtListener. Shows the result and changes nothing else:
+  // it isn't put in the boxes, the draft, the saved capture or the CSV. ---
+  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  const described = (name, year) => (name || 'a case with no name') + (year ? ' (' + year + ')' : '');
+  let lookups = 0; // a reply that arrives after a newer click or an edit is dropped
+
+  async function renderLookup() {
+    const on = await Lookup.isOn();
+    $('lookupRow').hidden = !on;
+    $('lookupSetup').hidden = on;
+    $('lookupOff').hidden = !on;
+    $('lookupText').textContent = on
+      ? 'Look up is on. It sends the citation to CourtListener only when you click the button.'
+      : 'Optional: look up a citation you typed on CourtListener. Off, so nothing is sent.';
+    if (!on) clearLookup();
+  }
+
+  function clearLookup() {
+    lookups++;
+    $('lookupResult').hidden = true;
+    $('lookupResult').textContent = '';
+    $('lookup').disabled = false;
+  }
+
+  function showLookup(...parts) {
+    $('lookupResult').replaceChildren(...parts);
+    $('lookupResult').hidden = false;
+  }
+
+  async function onLookup() {
+    clearLookup();
+    const mine = lookups;
+    const d = currentDraft();
+    const typed = { name: d.caseName, year: F.yearOf(d.dateDecided) };
+    $('lookup').disabled = true;
+    showLookup(el('p', 'Looking it up\u2026'));
+    const r = await Lookup.lookUp(d.citation || d.regionalCitation, await Lookup.token(), fetch.bind(window));
+    if (mine !== lookups) return;
+    $('lookup').disabled = false;
+    if (r.kind === 'problem') { showLookup(el('p', r.message)); return; }
+    if (r.kind === 'none') { showLookup(el('p', r.citation + ': Not found on CourtListener. It may still be a real case.')); return; }
+    const parts = [];
+    if (r.matches.length > 1) parts.push(el('p', 'CourtListener lists ' + r.matches.length + ' cases at ' + r.citation + ':'));
+    r.matches.forEach((m) => {
+      const p = el('p', r.matches.length > 1 ? '' : 'CourtListener lists ' + r.citation + ' as ');
+      const a = el(m.url ? 'a' : 'span', described(m.name, m.year));
+      if (m.url) Object.assign(a, { href: m.url, target: '_blank', rel: 'noopener noreferrer' });
+      p.append(a);
+      parts.push(p);
+    });
+    // Side by side when what you typed matches none of them.
+    if (r.matches.every((m) => Lookup.differs(typed, m))) {
+      const row = el('div', '');
+      row.className = 'compare';
+      const cell = (head, lines) => {
+        const c = el('div', '');
+        c.append(el('b', head), ...lines.map((t) => el('div', t)));
+        return c;
+      };
+      row.append(cell('You typed', [described(typed.name, typed.year)]),
+        cell('CourtListener lists', r.matches.map((m) => described(m.name, m.year))));
+      parts.push(row);
+    }
+    showLookup(...parts);
+  }
+
+  async function onLookupOn() {
+    const r = await Lookup.turnOn($('lookupToken').value);
+    if (r.on) $('lookupToken').value = '';
+    await renderLookup();
+    $('lookupStatus').textContent = r.message;
+    if (r.on) $('lookup').focus();
+  }
+
+  async function onLookupOff() {
+    await Lookup.turnOff();
+    await renderLookup();
+    $('lookupStatus').textContent = 'Token removed. Look up is off.';
+  }
+
   async function onCopy() {
     const text = $('preview').textContent;
     if (!text) { setStatus('Nothing to copy yet.'); return; }
@@ -269,6 +350,11 @@
     $('docketNumber').addEventListener('blur', () => { $('docketNumber').value = F.normalizeDocket($('docketNumber').value); });
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
+    ['caseName', 'citation', 'regionalCitation', 'dateDecided'].forEach((id) => $(id).addEventListener('input', clearLookup));
+    $('lookup').addEventListener('click', onLookup);
+    $('lookupOn').addEventListener('click', onLookupOn);
+    $('lookupOff').addEventListener('click', onLookupOff);
+    $('lookupToken').addEventListener('keydown', (e) => { if (e.key === 'Enter') onLookupOn(); });
     $('export').addEventListener('click', onExport);
     $('clear').addEventListener('click', onClear);
     $('fullExport').addEventListener('click', onExport);
@@ -284,6 +370,7 @@
       $('sheetBox').hidden = true;
     }
     renderList();
+    await renderLookup();
     await readPage();
     updatePreview();
   }

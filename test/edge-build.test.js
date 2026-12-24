@@ -9,15 +9,21 @@ test('the Edge manifest asks only for what the package uses', () => {
   const m = edgeManifest();
   assert.deepEqual(m.permissions, ['activeTab', 'scripting', 'storage']);
   for (const key of ['oauth2', 'host_permissions', 'content_scripts', 'background', 'update_url', 'key']) assert.equal(m[key], undefined, key);
+  assert.deepEqual(m.optional_host_permissions, ['https://www.courtlistener.com/*']);
+  assert.equal(m.optional_permissions, undefined);
   assert.equal(m.name, 'Sectionmark');
   assert.ok(m.description.length <= 132, 'manifest description limit');
   assert.doesNotMatch(m.name + m.description, /chrome|google|sheet/i);
 });
 
-test('no network code or address ships in the Edge package', () => {
+// src/lookup.js is the one file that may send anything, and only to CourtListener.
+test('the Edge package has no network code or address but the CourtListener lookup', () => {
   for (const [name, data] of Object.entries(edgeFiles())) {
     if (name.endsWith('.png')) continue;
-    assert.doesNotMatch(data.toString('utf8'), /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\/|getAuthToken/, name);
+    const code = data.toString('utf8').replace(/https:\/\/www\.courtlistener\.com\b/g, '');
+    const comments = name === 'src/lookup.js' ? /^\s*\/\/.*$/gm : /(?!)/g;
+    assert.doesNotMatch(code.replace(comments, ''), /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\/|getAuthToken/, name);
+    if (!['src/lookup.js', 'popup.js'].includes(name)) assert.doesNotMatch(code, /\bfetch\b|fetchFn/, name);
   }
 });
 

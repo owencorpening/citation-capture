@@ -20,6 +20,10 @@
     <p id="notice" class="notice" hidden></p>
     <label>Case name <input id="caseName" type="text" autocomplete="off"></label>
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
+    <div id="lookupRow" class="lookup" hidden>
+      <button type="button" id="lookup">Look up on CourtListener</button>
+      <div id="lookupResult" class="notice" role="status" hidden></div>
+    </div>
     <div class="row">
       <label>Regional citation <input id="regionalCitation" type="text" autocomplete="off" placeholder="P.2d … (state case)"></label>
       <label>Docket number <input id="docketNumber" type="text" autocomplete="off" placeholder="If it's unreported"></label>
@@ -57,6 +61,18 @@
     </div>
   </section>
 
+  <section class="sheet" id="lookupBox">
+    <p id="lookupText"></p>
+    <details id="lookupSetup" hidden>
+      <summary>Turn on Look up</summary>
+      <p>Paste your own token from <a href="https://www.courtlistener.com/profile/api-token/" target="_blank" rel="noopener">your CourtListener profile</a>. It is kept only in this browser. Your browser will ask to allow courtlistener.com.</p>
+      <label>CourtListener token <input id="lookupToken" type="password" autocomplete="off" spellcheck="false"></label>
+      <button type="button" id="lookupOn">Turn on</button>
+    </details>
+    <button type="button" id="lookupOff" class="link" hidden>Remove token and turn off</button>
+    <p id="lookupStatus" class="status" role="status"></p>
+  </section>
+
   <section class="recent">
     <div class="recent-head">
       <h2>Recent <span id="count"></span></h2>
@@ -72,6 +88,7 @@
   <script src="src/format.js"></script>
   <script src="src/sheets.js"></script>
   <script src="src/saved.js"></script>
+  <script src="src/lookup.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
