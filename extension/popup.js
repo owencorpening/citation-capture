@@ -3,7 +3,8 @@
   'use strict';
   const F = window.CitationFormat;
   const S = window.CitationSheets; // undefined until the Sheets code is present
-  const MAX_KEPT = 500;
+  const Saved = window.SavedCaptures;
+  const { MAX_KEPT, stamp } = Saved;
   const SHOWN = 20;
 
   const $ = (id) => document.getElementById(id);
@@ -43,11 +44,6 @@
   function courtCheck(show) {
     $('courtCheck').textContent = show ? 'Check the court: Sectionmark has no abbreviation for this one.' : '';
     $('courtCheck').hidden = !show;
-  }
-
-  function stamp(date) {
-    const p = (n) => String(n).padStart(2, '0');
-    return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate()) + ' ' + p(date.getHours()) + ':' + p(date.getMinutes());
   }
 
   function sheetsOn() { return !!(S && S.isConfigured() && S.isConnected()); }
@@ -95,10 +91,6 @@
       : connected
         ? 'Saving to the "Sectionmark" sheet in your Google Drive. The extension can see only that sheet.'
         : 'Optional: keep a copy in a Google Sheet in your own Drive. The extension can see only the sheet it creates.';
-  }
-
-  async function saveStorage() {
-    await chrome.storage.local.set({ captures: captures.slice(0, MAX_KEPT) });
   }
 
   async function readPage() {
@@ -150,22 +142,52 @@
       url: pageUrl,
       synced: false,
     });
-    captures.unshift(capture);
-    await saveStorage();
-    const missing = F.missingParts(d);
+    await store(capture, null);
+  }
+
+  // Saves a capture. At the limit nothing is dropped until the user says so:
+  // drop is null, or the id of the oldest capture they agreed to drop.
+  let pending = null;
+  async function store(capture, drop) {
+    let over = null;
+    captures = await Saved.change((list) => {
+      over = list.slice(MAX_KEPT - 1);
+      if (over.length && over[over.length - 1].id !== drop) return undefined;
+      over = null;
+      return [capture, ...list.slice(0, MAX_KEPT - 1)];
+    });
+    if (over) { askToDrop(capture, over); return; }
+    closeFull();
+    const missing = F.missingParts(capture);
     const gap = missing.length ? ' Still missing: ' + missing.join(', ') + '.' : '';
     setStatus('Saved.' + gap);
     if (sheetsOn()) {
       try {
         await S.appendRows([F.toRow(capture)], false);
-        capture.synced = true;
-        await saveStorage();
+        captures = await Saved.markSynced([capture.id]);
         setStatus('Saved, and added to your sheet.' + gap);
       } catch (e) {
         setStatus("Saved here. Couldn't reach your sheet, so use Send unsent rows later.");
       }
     }
     renderList();
+  }
+
+  function askToDrop(capture, over) {
+    const oldest = over[over.length - 1];
+    pending = { capture, drop: oldest.id };
+    $('fullText').textContent = 'Not saved yet: your list is full (' + captures.length + ' captures). Saving this one drops ' +
+      (over.length === 1 ? 'the oldest, ' : 'the ' + over.length + ' oldest, back to ') + (oldest.caseName || 'an unnamed case') + ' (' + oldest.timestamp +
+      '). Export CSV first to keep a copy of everything, or delete captures you don\u2019t need in the full list.';
+    $('full').hidden = false;
+    setStatus('');
+    $('fullExport').focus();
+    renderList();
+  }
+
+  function closeFull() {
+    pending = null;
+    $('full').hidden = true;
   }
 
   async function onCopy() {
@@ -182,14 +204,7 @@
 
   function onExport() {
     if (!captures.length) { setStatus('Nothing to export yet.'); return; }
-    const blob = new Blob([F.toCsv(captures.slice().reverse())], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'sectionmark-' + stamp(new Date()).slice(0, 10) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    Saved.download(captures);
     setStatus('Exported ' + captures.length + ' rows.');
   }
 
@@ -200,8 +215,8 @@
       setTimeout(() => { clearArmed = false; $('clear').textContent = 'Clear list'; }, 4000);
       return;
     }
-    captures = [];
-    await saveStorage();
+    captures = await Saved.change(() => []);
+    closeFull();
     clearArmed = false;
     $('clear').textContent = 'Clear list';
     setStatus(sheetsOn() ? 'List cleared. Your sheet is untouched.' : 'List cleared.');
@@ -229,8 +244,7 @@
     if (!unsent.length) return;
     try {
       await S.appendRows(unsent.map(F.toRow), false);
-      unsent.forEach((c) => { c.synced = true; });
-      await saveStorage();
+      captures = await Saved.markSynced(unsent.map((c) => c.id));
       setStatus('Sent ' + unsent.length + ' rows to your sheet.');
     } catch (e) {
       setStatus("Couldn't reach your sheet. Try again later.");
@@ -257,6 +271,10 @@
     $('copy').addEventListener('click', onCopy);
     $('export').addEventListener('click', onExport);
     $('clear').addEventListener('click', onClear);
+    $('fullExport').addEventListener('click', onExport);
+    $('fullSave').addEventListener('click', () => { if (pending) store(pending.capture, pending.drop); });
+    $('fullCancel').addEventListener('click', () => { closeFull(); setStatus('Not saved.'); $('save').focus(); });
+    Saved.onChange((list) => { captures = list; renderList(); });
     if (S) {
       await S.load();
       $('signIn').addEventListener('click', onSignIn);

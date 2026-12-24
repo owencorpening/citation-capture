@@ -6,7 +6,9 @@ Sectionmark v1 is a free Chrome extension (Manifest V3) that logs the case on th
 
 - **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court, date and docket number from the page and shows them in an editable confirm box.
 - **Matter tagging:** the popup holds the current matter and section. They persist until you change them.
-- **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). If Google Sheets is switched on and you have signed in, it also appends a row to a "Sectionmark" sheet the extension created in your Drive.
+- **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). At 500, Save drops nothing until the user picks: export, drop the oldest, or don't save. If Google Sheets is switched on and you have signed in, it also appends a row to a "Sectionmark" sheet the extension created in your Drive.
+- **Saved list:** `list.html`, linked from the popup, shows every capture, with Copy, Edit, Delete (with Undo) and a matter filter. Export CSV and Copy list there cover what the filter shows; "this matter" means the same text once spaces are tidied, and captures with no matter are their own group. Copy list puts rich text (case names in italics) and plain text on the clipboard, grouped by brief section in the order captured. An edit keeps the capture's id and date and never changes a sheet row; the page says so.
+- **Two windows:** every change re-reads storage under a lock (`src/saved.js`). If another window changed the same field, the edit asks before replacing it.
 - **No-Google mode:** Copy citation, the recent list and Export CSV all work without signing in.
 - **No server:** data goes from the browser to your own sheet and never passes through the developer.
 
@@ -87,6 +89,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
 - That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
 - The full extension, with the Sheets code, on a live case page. Its popup runs in Chromium in `test/popup-browser.test.js`, with the case typed in. The Edge package (`tools/build-edge.js`: the same code without Sheets) was run in Chrome for Testing 151 on Dec 23, 2026: reading, saving, copying, CSV export and restart all worked on three CourtListener cases.
+- Copy list pasted into Word or Google Docs. `test/popup-browser.test.js` checks the clipboard's HTML and plain text only.
 - Anything in Microsoft Edge itself.
 - The Alt+Shift+C shortcut. It registers, but simulated key presses didn't trigger it in that run.
 - The icons in `extension/icons/` (the brand kit's section-sign tile, with hand-tuned 16 and 32 px files) have been checked in a rendered preview, `docs/store/icon-preview.png`, not yet in a real Chrome or Edge toolbar.

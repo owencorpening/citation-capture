@@ -36,6 +36,14 @@
       <button type="submit" id="save" class="primary">Save</button>
       <button type="button" id="copy">Copy citation</button>
     </div>
+    <div id="full" class="notice" role="alert" hidden>
+      <p id="fullText"></p>
+      <div class="buttons">
+        <button type="button" id="fullExport">Export CSV</button>
+        <button type="button" id="fullSave">Drop it and save</button>
+        <button type="button" id="fullCancel">Don't save</button>
+      </div>
+    </div>
     <p id="status" class="status" role="status"></p>
   </form>
 
@@ -55,6 +63,7 @@
       <button type="button" id="export">Export CSV</button>
       <button type="button" id="clear" class="link">Clear list</button>
     </div>
+    <p class="all"><a id="openList" href="list.html" target="_blank">All saved captures: edit, delete, copy or filter</a></p>
     <ol id="list"></ol>
   </section>
 
@@ -62,6 +71,7 @@
 
   <script src="src/format.js"></script>
   <script src="src/sheets.js"></script>
+  <script src="src/saved.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

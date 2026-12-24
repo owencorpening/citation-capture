@@ -1,0 +1,242 @@
+// Sectionmark's full list: every saved capture, with copy, edit and delete.
+// Page text goes in with textContent, or escaped in the copied rich text.
+(function () {
+  'use strict';
+  const F = window.CitationFormat;
+  const Saved = window.SavedCaptures;
+  const $ = (id) => document.getElementById(id);
+  const FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'matter', 'section'];
+  const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket };
+
+  let captures = [];
+  let editing = null; // { id, original, form } while a capture is being edited
+  let deleted = null; // { capture, after } for Undo
+  const say = (msg) => { $('status').textContent = msg || ''; };
+
+  // --- which captures are shown ---
+  // The filter's value: 'all', or 'm:' and the matter ('m:' alone is no matter).
+  const filter = () => $('matterFilter').value || 'all';
+  const shown = () => (filter() === 'all' ? captures : Saved.inMatter(captures, filter().slice(2)));
+  const filterName = () => (filter() === 'all' ? '' : filter().slice(2) || 'No matter');
+
+  function renderFilter() {
+    const before = filter();
+    const add = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; $('matterFilter').appendChild(o); };
+    $('matterFilter').textContent = '';
+    add('all', 'All matters (' + captures.length + ')');
+    Saved.matters(captures).forEach((m) => add('m:' + m, (m || 'No matter') + ' (' + Saved.inMatter(captures, m).length + ')'));
+    $('matterFilter').value = before;
+    if (!$('matterFilter').value) $('matterFilter').value = 'all';
+  }
+
+  function line(className, text) {
+    const div = document.createElement('div');
+    div.className = className;
+    div.textContent = text;
+    return div;
+  }
+
+  function button(action, c, run) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = action;
+    b.dataset.action = action.toLowerCase();
+    b.setAttribute('aria-label', action + ' ' + (c.caseName || 'this capture'));
+    b.addEventListener('click', () => run(c));
+    return b;
+  }
+
+  function item(c) {
+    const li = document.createElement('li');
+    li.dataset.id = c.id;
+    const cite = document.createElement('div');
+    const parts = Saved.citationParts(c);
+    const name = document.createElement('i');
+    name.textContent = parts.name;
+    cite.append(name, parts.rest);
+    li.append(cite, line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
+    const missing = F.missingParts(c);
+    if (missing.length) li.append(line('unsent', 'Incomplete: no ' + missing.join(', no ')));
+    const buttons = document.createElement('div');
+    buttons.className = 'buttons';
+    buttons.append(button('Copy', c, onCopy), button('Edit', c, openEditor), button('Delete', c, onDelete));
+    li.append(buttons);
+    return li;
+  }
+
+  function render() {
+    renderFilter();
+    if (editing) return; // what's being typed stays; closing the editor draws the list again
+    $('list').replaceChildren(...shown().map(item));
+    if (!captures.length) $('list').append(line('meta', 'Nothing saved yet.'));
+  }
+
+  const row = (id) => [...$('list').children].find((li) => li.dataset.id === String(id));
+  function focusOn(id, action) {
+    const li = row(id);
+    if (li) li.querySelector('[data-action="' + action + '"]').focus();
+    else $('matterFilter').focus();
+  }
+
+  // --- copy ---
+  async function put({ html, text }) {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([text], { type: 'text/plain' }),
+    })]);
+  }
+
+  async function onCopy(c) {
+    try {
+      await put(Saved.copyOne(c));
+      const missing = F.missingParts(c);
+      say(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied. Check it before you file.');
+    } catch (e) { say("Couldn't copy. Select the citation and press Ctrl+C."); }
+  }
+
+  async function onCopyList() {
+    const list = shown();
+    if (!list.length) return say('Nothing to copy yet.');
+    try {
+      await put(Saved.copyList(list));
+      const gaps = list.filter((c) => F.missingParts(c).length).length;
+      say('Copied ' + count(list) + '.' + (gaps ? ' ' + gaps + ' incomplete.' : '') + ' Check each one before you file.');
+    } catch (e) { say("Couldn't copy. Use Export CSV instead."); }
+  }
+
+  const count = (list) => list.length + (list.length === 1 ? ' citation' : ' citations');
+
+  function onExport() {
+    const list = shown();
+    if (!list.length) return say('Nothing to export yet.');
+    Saved.download(list, filterName());
+    say('Exported ' + list.length + (list.length === 1 ? ' row.' : ' rows.'));
+  }
+
+  // --- delete and undo ---
+  async function onDelete({ id }) {
+    if (editing) return say('Save or cancel your edit first.');
+    let gone = null;
+    captures = await Saved.change((list) => {
+      const i = list.findIndex((c) => c.id === id);
+      if (i < 0) return undefined;
+      gone = { capture: list[i], after: i ? list[i - 1].id : null };
+      return list.filter((c) => c.id !== id);
+    });
+    render();
+    if (!gone) return say('That capture was already deleted in another window.');
+    deleted = gone;
+    $('undo').hidden = false;
+    $('undo').focus();
+    say('Deleted ' + (gone.capture.caseName || 'the capture') + '.' + (gone.capture.synced ? ' The row in your Google Sheet was not changed.' : ''));
+  }
+
+  async function onUndo() {
+    const back = deleted;
+    captures = await Saved.change((list) => {
+      if (!back || list.some((c) => c.id === back.capture.id)) return undefined;
+      const at = back.after === null ? list.findIndex((c) => c.timestamp <= back.capture.timestamp) : list.findIndex((c) => c.id === back.after) + 1;
+      const next = list.slice();
+      next.splice(at < 0 ? next.length : at, 0, back.capture);
+      return next;
+    });
+    deleted = null;
+    $('undo').hidden = true;
+    render();
+    focusOn(back.capture.id, 'delete');
+    say('Restored ' + (back.capture.caseName || 'the capture') + '.');
+  }
+
+  // --- edit ---
+  function openEditor(c) {
+    if (editing) { editing.form.elements.caseName.focus(); return say('Save or cancel this edit first.'); }
+    const form = $('editor').content.firstElementChild.cloneNode(true);
+    const original = {};
+    FIELDS.forEach((f) => { original[f] = c[f] || ''; form.elements[f].value = original[f]; });
+    editing = { id: c.id, original, form };
+    form.querySelector('.in-sheet').hidden = !c.synced;
+    form.addEventListener('input', () => preview(form));
+    form.addEventListener('focusout', (ev) => {
+      const tidy = TIDY[ev.target.name];
+      if (tidy) { ev.target.value = tidy(ev.target.value); preview(form); }
+    });
+    form.addEventListener('submit', onSaveEdit);
+    form.querySelector('.cancel').addEventListener('click', () => { closeEditor(); say('Nothing was changed.'); });
+    form.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { closeEditor(); say('Nothing was changed.'); } });
+    row(c.id).replaceChildren(form);
+    preview(form);
+    say('');
+    form.elements.caseName.focus();
+  }
+
+  function values(form) {
+    const v = {};
+    FIELDS.forEach((f) => { const s = form.elements[f].value.trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
+    return v;
+  }
+
+  function preview(form) {
+    const missing = F.missingParts(values(form));
+    form.querySelector('.preview').textContent = F.bluebook(values(form));
+    form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : 'Bluebook-style (check before you file)';
+  }
+
+  function closeEditor() {
+    const { id } = editing;
+    editing = null;
+    render();
+    focusOn(id, 'edit');
+  }
+
+  async function onSaveEdit(ev) {
+    ev.preventDefault();
+    const { id, original, form } = editing;
+    const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
+    const v = values(form);
+    if (!v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
+    // Only what was changed here is written, so another window's change to
+    // another field stays. The same field changed in both: ask.
+    const mine = FIELDS.filter((f) => v[f] !== original[f]);
+    let found = null;
+    let clash = [];
+    captures = await Saved.change((list) => {
+      found = list.find((c) => c.id === id);
+      if (!found) return undefined;
+      clash = mine.filter((f) => (found[f] || '') !== original[f] && (found[f] || '') !== v[f]);
+      if (clash.length || !mine.length) return undefined;
+      const next = { ...found };
+      mine.forEach((f) => { next[f] = v[f]; });
+      return list.map((c) => (c.id === id ? next : c));
+    });
+    if (!found) return complain('This capture was deleted in another window, so there is nothing to change. Copy what you need, then Cancel.');
+    if (clash.length) {
+      const theirs = clash.map((f) => '"' + (found[f] || 'blank') + '"').join(', ');
+      clash.forEach((f) => { original[f] = found[f] || ''; });
+      return complain('Another window changed this too, to ' + theirs + '. Save again to replace that with yours, or Cancel to keep it.');
+    }
+    closeEditor();
+    say(!mine.length ? 'Nothing was changed.' : 'Changes saved.' + (found.synced ? ' The row in your Google Sheet was not changed.' : ''));
+  }
+
+  async function init() {
+    captures = await Saved.load();
+    $('matterFilter').addEventListener('change', () => {
+      say('');
+      if (editing) { closeEditor(); $('matterFilter').focus(); say('Your edit was closed without saving.'); } else render();
+    });
+    $('copyList').addEventListener('click', onCopyList);
+    $('export').addEventListener('click', onExport);
+    $('undo').addEventListener('click', onUndo);
+    render();
+    Saved.onChange((list) => {
+      if (JSON.stringify(list) === JSON.stringify(captures)) return; // this window's own change
+      captures = list;
+      const at = document.activeElement;
+      const li = at && at.closest && at.closest('#list > li');
+      render();
+      if (!editing && li) focusOn(li.dataset.id, at.dataset.action || 'edit');
+    });
+  }
+
+  init();
+})();

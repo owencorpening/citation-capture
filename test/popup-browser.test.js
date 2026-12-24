@@ -137,3 +137,159 @@ test('unreported cases: old captures load, and the popup says what is missing', 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+// --- the full list (list.html) and the 500 limit ---
+const old = (id, more) => ({ id: String(id), timestamp: '2026-12-01 10:00', caseName: 'Case ' + id + ' v. State', citation: id + ' F.3d 2',
+  regionalCitation: '', court: '1st Cir.', dateDecided: '1993', matter: '', section: '', url: '', synced: false, ...more }); // no docketNumber, as 0.2.0 saved it
+
+async function withList(captures, run, ext = () => EXTENSION) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sectionmark-test-'));
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open(path.join(tmp, 'profile'), ext(path.join(tmp, 'ext'))));
+    await page.evaluate((list) => chrome.storage.local.set({ captures: list }), captures);
+    const popupUrl = page.url();
+    const errors = [];
+    const list = await ctx.newPage();
+    for (const p of [page, list]) p.on('pageerror', (e) => errors.push(e.message));
+    await list.goto(popupUrl.replace('popup.html', 'list.html'));
+    await list.waitForSelector('#list > li');
+    await run({ ctx, popup: page, list });
+    assert.deepEqual(errors, []);
+  } finally {
+    if (ctx) await ctx.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+const stored = (page) => page.evaluate(async () => (await chrome.storage.local.get('captures')).captures);
+const says = (page, re) => page.waitForFunction((src) => new RegExp(src).test(document.getElementById('status').textContent), re.source);
+async function csv(page, button) {
+  const [d] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+  return { name: d.suggestedFilename(), rows: fs.readFileSync(await d.path(), 'utf8').trim().split(/\r?\n/) };
+}
+const clipboard = (page) => page.evaluate(async () => {
+  const [item] = await navigator.clipboard.read();
+  const get = async (t) => (await item.getType(t)).text();
+  return { html: await get('text/html'), text: await get('text/plain') };
+});
+
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: edit, delete and undo by keyboard`, { skip, timeout: 90000 }, () => withList(
+    [old(3), old(2, { synced: true, matter: 'Smith' }), old(1)], async ({ list }) => {
+      const act = (id, action) => list.focus(`li[data-id="${id}"] [data-action="${action}"]`).then(() => list.keyboard.press('Enter'));
+      await act(2, 'edit');
+      assert.ok(await list.isVisible('.in-sheet'), 'says the sheet row will not change');
+      assert.equal(await list.evaluate(() => document.activeElement.name), 'caseName');
+      await list.keyboard.press('Control+A');
+      await list.keyboard.type('Roe v. Wade');
+      await list.keyboard.press('Tab');
+      await list.keyboard.press('Control+A');
+      await list.keyboard.type('410 us 113');
+      await list.keyboard.press('Enter');
+      await says(list, /^Changes saved\..*Google Sheet was not changed/);
+      assert.match(await list.textContent('li[data-id="2"]'), /Roe v\. Wade, 410 U\.S\. 113/);
+      let c = (await stored(list))[1];
+      assert.deepEqual([c.id, c.timestamp, c.citation, c.synced], ['2', '2026-12-01 10:00', '410 U.S. 113', true]);
+      assert.match((await csv(list, '#export')).rows[2], /Roe v\. Wade.*410 U\.S\. 113/);
+
+      await act(2, 'edit');
+      await list.keyboard.type('x');
+      await list.keyboard.press('Escape');
+      await says(list, /^Nothing was changed/);
+      assert.equal((await stored(list))[1].caseName, 'Roe v. Wade');
+
+      await act(2, 'delete');
+      await says(list, /^Deleted Roe v\. Wade\..*Google Sheet was not changed/);
+      assert.deepEqual((await stored(list)).map((x) => x.id), ['3', '1']);
+      assert.equal(await list.evaluate(() => document.activeElement.id), 'undo');
+      await list.keyboard.press('Enter');
+      await says(list, /^Restored Roe v\. Wade/);
+      assert.deepEqual((await stored(list)).map((x) => x.id), ['3', '2', '1']);
+    }, ext));
+}
+
+test('the full list: all captures, the filter, one matter as CSV, and the copied text', { skip, timeout: 90000 }, () => withList([
+  ...Array.from({ length: 25 }, (_, i) => old(100 - i)),
+  old(5, { matter: ' Smith  v. Jones ', section: 'II' }), old(4, { matter: 'Smith v. Jones', caseName: '<img src=x onerror=alert(1)> v. A & B' }),
+  old(3, { matter: 'Smith v. Jones', section: 'I' }), old(2, { matter: 'Smith v. Jones', section: 'II' }), old(1, { matter: 'Other' }),
+], async ({ popup, list }) => {
+  assert.equal(await list.locator('#list > li').count(), 30);
+  assert.deepEqual(await list.locator('#matterFilter option').allTextContents(),
+    ['All matters (30)', 'Other (1)', 'Smith v. Jones (4)', 'No matter (25)']);
+  await list.selectOption('#matterFilter', 'm:');
+  assert.equal(await list.locator('#list > li').count(), 25);
+  assert.equal((await csv(list, '#export')).rows.length, 26);
+  await list.selectOption('#matterFilter', 'm:Smith v. Jones');
+  assert.equal(await list.locator('#list > li').count(), 4);
+  const one = await csv(list, '#export');
+  assert.match(one.name, /^sectionmark-Smith-v-Jones-\d{4}-\d\d-\d\d\.csv$/);
+  assert.equal(one.rows.length, 5);
+  if (process.env.SHOT_LIST) await list.screenshot({ path: process.env.SHOT_LIST });
+
+  await list.context().grantPermissions(['clipboard-read']);
+  await list.bringToFront();
+  await list.click('#copyList');
+  await says(list, /^Copied 4 citations/);
+  const copied = await clipboard(list);
+  assert.equal(copied.text, ['II', 'Case 2 v. State, 2 F.3d 2 (1st Cir. 1993).', 'Case 5 v. State, 5 F.3d 2 (1st Cir. 1993).', '',
+    'I', 'Case 3 v. State, 3 F.3d 2 (1st Cir. 1993).', '', 'No section', '<img src=x onerror=alert(1)> v. A & B, 4 F.3d 2 (1st Cir. 1993).'].join('\n'));
+  assert.match(copied.html, /<b>II<\/b>.*<i>Case 2 v\. State<\/i>, 2 F\.3d 2 .*<b>I<\/b>.*<i>Case 3/);
+  assert.match(copied.html, /<i>&lt;img src=x onerror=alert\(1\)&gt; v\. A &amp; B<\/i>/);
+  assert.doesNotMatch(copied.html, /<img/);
+  await list.click('li[data-id="3"] [data-action="copy"]');
+  await says(list, /^Copied\. Check it/);
+  assert.match((await clipboard(list)).html, /<i>Case 3 v\. State<\/i>, 3 F\.3d 2/);
+
+  // The popup still exports everything, and its short list links here.
+  assert.equal((await csv(popup, '#export')).rows.length, 31);
+  assert.equal(await popup.locator('#list > li').count(), 20);
+  assert.equal(await popup.getAttribute('#openList', 'href'), 'list.html');
+}));
+
+test('two open windows: neither overwrites the other', { skip, timeout: 90000 }, () => withList([old(2), old(1)], async ({ popup, list }) => {
+  await list.click('li[data-id="1"] [data-action="edit"]');
+  await list.fill('[name=court]', '9th Cir.');
+  await saveCase(popup, 'New v. Case', '3 F.3d 4', '1994'); // from the popup, mid-edit
+  assert.equal(await list.inputValue('[name=court]'), '9th Cir.', 'the open edit stays');
+  // Another window changes this capture: a different field merges, the same field asks.
+  const change = (more) => popup.evaluate((m) => window.SavedCaptures.change((l) => l.map((c) => (c.id === '1' ? { ...c, ...m } : c))), more);
+  await change({ dateDecided: '1999', court: '5th Cir.' });
+  await list.click('.editor [type=submit]');
+  await list.waitForFunction(() => /Another window changed this too, to "5th Cir\."/.test(document.querySelector('.editor [role=alert]').textContent));
+  assert.equal((await stored(list))[2].court, '5th Cir.');
+  await list.click('.editor [type=submit]');
+  await says(list, /^Changes saved/);
+  const all = await stored(list);
+  assert.deepEqual(all.map((c) => c.caseName), ['New v. Case', 'Case 2 v. State', 'Case 1 v. State']);
+  assert.deepEqual([all[2].court, all[2].dateDecided], ['9th Cir.', '1999']);
+  await list.click('li[data-id="2"] [data-action="delete"]');
+  await popup.waitForFunction(() => document.querySelectorAll('#list > li').length === 2);
+}));
+
+test('at 500, Save drops nothing until the user chooses', { skip, timeout: 90000 }, () => withList(
+  Array.from({ length: 500 }, (_, i) => old(500 - i)), async ({ popup, list }) => {
+    await popup.waitForFunction(() => document.getElementById('count').textContent === '(500)');
+    await popup.fill('#caseName', 'New v. Case');
+    await popup.press('#caseName', 'Enter');
+    await popup.waitForSelector('#full:not([hidden])');
+    assert.match(await popup.textContent('#fullText'), /^Not saved yet: your list is full \(500 captures\)\. Saving this one drops the oldest, Case 1 v\. State/);
+    assert.equal(await popup.evaluate(() => document.activeElement.id), 'fullExport');
+    if (process.env.SHOT_FULL) await popup.screenshot({ path: process.env.SHOT_FULL, fullPage: true });
+    assert.equal((await csv(popup, '#fullExport')).rows.length, 501);
+    assert.equal((await stored(popup)).length, 500);
+    await popup.click('#fullCancel');
+    assert.equal((await stored(popup))[0].id, '500');
+
+    await popup.click('#save');
+    await popup.waitForSelector('#full:not([hidden])');
+    // The oldest changes while the question is open: it asks again.
+    await list.locator('li[data-id="1"] [data-action="delete"]').click();
+    await list.click('#undo');
+    await list.waitForFunction(() => document.getElementById('status').textContent.startsWith('Restored'));
+    await popup.focus('#fullSave');
+    await popup.keyboard.press('Enter');
+    await says(popup, /^Saved/);
+    const all = await stored(popup);
+    assert.deepEqual([all.length, all[0].caseName, all[499].id], [500, 'New v. Case', '2']);
+  }));
