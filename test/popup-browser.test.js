@@ -129,9 +129,9 @@ test('unreported cases: old captures load, and the popup says what is missing', 
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Saved.');
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     const rows = fs.readFileSync(await download.path(), 'utf8').trim().split(/\r?\n/);
-    assert.match(rows[0], /"Docket number"$/);
-    assert.match(rows[1], /Old v\. Case.*,""$/);
-    assert.match(rows[2], /Doe v\. Roe.*,"12"$/);
+    assert.match(rows[0], /"Docket number","Quote","Pincite"$/);
+    assert.match(rows[1], /Old v\. Case.*,"","",""$/);
+    assert.match(rows[2], /Doe v\. Roe.*,"12","",""$/);
   } finally {
     if (ctx) await ctx.close();
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -337,6 +337,8 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
     assert.ok(!(await page.isVisible('#lookup')));
     await page.fill('#matter', 'Secret matter');
     await page.fill('#section', 'Secret section');
+    await page.fill('#quote', 'Secret quote');
+    await page.fill('#pincite', '444');
     await saveCase(page, 'Roe v. Wade', '410 U.S. 113', '1973');
     await page.click('#copy');
     await csv(page, '#export');
@@ -416,3 +418,74 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
     assert.equal(await page.evaluate(() => window.asked.at(-1)), 'removed https://www.courtlistener.com/*');
   }));
 }
+
+test('a selected quote and its page: filled in, edited, saved, listed and exported', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ ctx, popup, list }) => {
+    // The real page readers, run on the fixture; chrome's tab calls are stand-ins.
+    const html = fs.readFileSync(path.join(__dirname, 'fixtures', 'courtlistener-pages.html'), 'utf8');
+    await popup.addInitScript((source) => {
+      if (window.top !== window) return; // not in the fixture's own frame
+      const frame = () => window.fixture || (window.fixture = (async () => {
+        const f = document.createElement('iframe');
+        document.body.append(f);
+        f.contentDocument.write(source);
+        f.contentDocument.close();
+        const node = [...f.contentDocument.getElementById('p2').childNodes].find((n) => /It binds/.test(n.data));
+        const end = f.contentDocument.getElementById('439').nextSibling;
+        f.contentDocument.getSelection().setBaseAndExtent(node, node.data.indexOf('It binds'), end, 'courts below.'.length);
+        for (const src of ['src/scrapers.js', 'src/selection.js']) await new Promise((done) => { const s = document.createElement('script'); s.src = src; s.onload = done; document.head.append(s); });
+        return f.contentDocument;
+      })());
+      chrome.tabs.query = async () => [{ id: 1, url: 'https://www.courtlistener.com/opinion/1/x/' }];
+      chrome.scripting.executeScript = async (o) => {
+        const doc = await frame();
+        if (o.files) return [];
+        const result = window.CitationCaptureScrapers.scrapePage(doc, 'https://www.courtlistener.com/opinion/1/x/');
+        result.selection = window.CitationCaptureSelection.readSelection(doc, result.source);
+        return [{ result: JSON.parse(JSON.stringify(result)) }];
+      };
+    }, html);
+    await popup.reload();
+    await popup.waitForFunction(() => document.getElementById('preview').textContent);
+    assert.equal(await popup.inputValue('#quote'), 'It binds the courts below.');
+    assert.equal(await popup.inputValue('#pincite'), '438-39');
+    assert.equal(await popup.textContent('#preview'), 'Alder v. Birch, 384 U.S. 436, 438-39 (1966).');
+    if (process.env.SHOT_QUOTE) await popup.screenshot({ path: process.env.SHOT_QUOTE, fullPage: true });
+
+    // Another reporter: the page no longer applies. Back again: it does.
+    await popup.fill('#citation', '86 S. Ct. 1602');
+    assert.equal(await popup.inputValue('#pincite'), '');
+    assert.match(await popup.textContent('#pinciteNote'), /isn.t clear.*Type the page yourself/);
+    await popup.fill('#citation', '384 U.S. 436');
+    assert.equal(await popup.inputValue('#pincite'), '438-39');
+    // A typed page stays, with a reminder when the citation changes.
+    await popup.fill('#pincite', 'at 440');
+    await popup.fill('#citation', '86 S. Ct. 1602');
+    assert.match(await popup.textContent('#pinciteNote'), /Check that the page is still right/);
+    await popup.fill('#citation', '384 U.S. 436');
+    await popup.fill('#quote', '=cmd <b>bold</b>');
+    await popup.click('#save');
+    await says(popup, /^Saved/);
+    const [saved, older] = await stored(popup);
+    assert.deepEqual([saved.quote, saved.pincite, older.quote], ['=cmd <b>bold</b>', '440', undefined]);
+    const rows = (await csv(popup, '#export')).rows;
+    assert.match(rows[1], /Case 1 v\. State.*,"",""$/);
+    assert.match(rows[2], /384 U\.S\. 436, 440 \(1966\)\.".*,"'=cmd <b>bold<\/b>","440"$/);
+
+    const li = `li[data-id="${saved.id}"]`;
+    await list.waitForSelector(li);
+    assert.match(await list.textContent(li + ' .quote'), /=cmd <b>bold<\/b>/);
+    await list.click(li + ' [data-action="edit"]');
+    await list.fill('[name=pincite]', 'pp. 444–45');
+    await list.fill('[name=citation]', '86 S. Ct. 1602');
+    assert.ok(!(await list.isVisible('.pincite-check')), 'both were changed');
+    await list.fill('[name=pincite]', '440');
+    assert.ok(await list.isVisible('.pincite-check'));
+    await list.fill('[name=citation]', '384 U.S. 436');
+    await list.fill('[name=pincite]', 'pp. 444–45');
+    await list.click('.editor [type=submit]');
+    await says(list, /^Changes saved/);
+    assert.equal((await stored(list))[0].pincite, '444-45');
+    assert.match(await list.textContent(li), /384 U\.S\. 436, 444-45 \(1966\)/);
+    if (process.env.SHOT_QUOTE_LIST) await list.screenshot({ path: process.env.SHOT_QUOTE_LIST, fullPage: true });
+  }));

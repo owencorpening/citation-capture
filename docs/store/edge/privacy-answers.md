@@ -2,6 +2,8 @@
 
 For the **Privacy** page in Partner Center ([Microsoft's description, step 6](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)). Every answer describes the next release, the first with **Look up on CourtListener**. `sectionmark-edge-0.2.0.zip`, built before it, has no network code at all: **don't submit these answers with that zip, or that zip's old answers with a newer one.** **OWEN** marks a choice only you can make.
 
+**At the next release:** `extension/` now also reads a passage the user selected and the page numbers in the opinion, and injects src/selection.js as well as src/scrapers.js. The 0.2.0 zip doesn't. Add both to the answers below when you rebuild it; PRIVACY.md already says so.
+
 ## Read first: the Edge package has no Google Sheets
 
 `tools/build-edge.js` leaves out `src/sheets.js`, the `identity` permission and the `oauth2` block with its `drive.file` scope. `extension/` still has them.
@@ -53,7 +55,7 @@ In the code: `src/lookup.js`.
 
 **OWEN: your call, because this is your public certification.** The facts:
 
-- Nothing leaves the computer unless the user turns on Look up. Then each click on **Look up** sends to courtlistener.com the citation (volume, reporter and page) and the user's own API token, over HTTPS. Never the case name, matter, section, page address or saved cases. Nothing goes to the developer, and there is no server.
+- Nothing leaves the computer unless the user turns on Look up. Then each click on **Look up** sends to courtlistener.com the citation (volume, reporter and page) and the user's own API token, over HTTPS. Never the case name, the quote, the matter, the section, the page address or saved cases. Nothing goes to the developer, and there is no server.
 - It does read page content when opened, and Save keeps each case's page address, name and time on the computer.
 - The form asks what you "plan to collect from users now or in the future". The page we read doesn't say whether local-only storage counts. The form's **FAQ** link may; open it before you tick.
 

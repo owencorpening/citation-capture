@@ -5,8 +5,8 @@
   const F = window.CitationFormat;
   const Saved = window.SavedCaptures;
   const $ = (id) => document.getElementById(id);
-  const FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'matter', 'section'];
-  const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket };
+  const FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
+  const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
@@ -55,6 +55,7 @@
     name.textContent = parts.name;
     cite.append(name, parts.rest);
     li.append(cite, line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
+    if (c.quote) li.append(line('quote', '\u201c' + c.quote + '\u201d'));
     const missing = F.missingParts(c);
     if (missing.length) li.append(line('unsent', 'Incomplete: no ' + missing.join(', no ')));
     const buttons = document.createElement('div');
@@ -158,7 +159,7 @@
     form.addEventListener('input', () => preview(form));
     form.addEventListener('focusout', (ev) => {
       const tidy = TIDY[ev.target.name];
-      if (tidy) { ev.target.value = tidy(ev.target.value); preview(form); }
+      if (tidy && editing) { ev.target.value = tidy(ev.target.value); preview(form); }
     });
     form.addEventListener('submit', onSaveEdit);
     form.querySelector('.cancel').addEventListener('click', () => { closeEditor(); say('Nothing was changed.'); });
@@ -176,8 +177,12 @@
   }
 
   function preview(form) {
-    const missing = F.missingParts(values(form));
-    form.querySelector('.preview').textContent = F.bluebook(values(form));
+    const v = values(form);
+    const missing = F.missingParts(v);
+    const was = editing.original;
+    form.querySelector('.pincite-check').hidden = !v.pincite || v.pincite !== was.pincite ||
+      (v.citation === was.citation && v.regionalCitation === was.regionalCitation);
+    form.querySelector('.preview').textContent = F.bluebook(v);
     form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : 'Bluebook-style (check before you file)';
   }
 

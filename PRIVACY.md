@@ -8,13 +8,13 @@ This policy covers the Sectionmark browser extension published at Microsoft Edge
 
 ## What it reads, and when
 
-Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. It can't read pages in the background.
+Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. If you selected a passage first, it also reads that passage and the page numbers in the opinion. It can't read pages in the background.
 
 ## What it stores, and where
 
 These are stored on your computer, in Microsoft Edge's extension storage:
 
-- **Each case you save:** the case name, citations, court, date and docket number, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 cases.
+- **Each case you save:** the case name, citations, court, date and docket number, the quote and its page if there is one, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 cases.
 - **The matter and section** you typed last, so they are there next time.
 - **Your CourtListener token**, only if you turn on Look up. It isn't synced to other devices and isn't in the CSV.
 
@@ -29,7 +29,7 @@ Nothing, unless you turn on Look up. Without it, the extension makes no network 
 - the citation: volume, reporter and page, such as "384 U.S. 436"
 - your token, which tells CourtListener whose account is asking
 
-It never sends the case name, the matter, the section, the page address or your saved cases. As with any web request, CourtListener also sees your internet address and browser type. CourtListener is run by the nonprofit Free Law Project, not by us. Its [API page](https://wiki.free.law/c/courtlistener/help/api/rest/v4/citation-lookup) says the lookup "does not keep submitted data after processing is complete" (read December 24, 2026); its own privacy policy covers your account.
+It never sends the case name, the quote or its page, the matter, the section, the page address or your saved cases. As with any web request, CourtListener also sees your internet address and browser type. CourtListener is run by the nonprofit Free Law Project, not by us. Its [API page](https://wiki.free.law/c/courtlistener/help/api/rest/v4/citation-lookup) says the lookup "does not keep submitted data after processing is complete" (read December 24, 2026); its own privacy policy covers your account.
 
 Two actions put your data somewhere else, and only when you choose them: **Copy citation** (or **Copy** and **Copy list** in the full list) puts citations on your clipboard, and **Export CSV** saves a file to your computer.
 
