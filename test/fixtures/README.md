@@ -7,3 +7,5 @@ These are small pages built by hand to match the structure seen on live pages, n
 - `scholar-brown.html`, `scholar-sinram.html`, `scholar-tarasoff.html`, `scholar-microsoft.html`, `scholar-lotus.html`, `scholar-inman.html`: real Google Scholar case pages, saved by Owen on 2026-12-01 (each checked to be an opinion page, not an error or "unusual traffic" page). `scholar-sinram.html` (*Sinram v. Pennsylvania R. Co.*, 2d Cir. 1932) was first saved as `scholar-palsgraf.html` by mistake; `scholar-inman.html` (*Inman v. Binghamton Hous. Auth.*, N.Y. 1957) is the New York Court of Appeals case in its place.
 - `westlaw-case.html`: built from the CLAUDE.md selector. **Not checked against a live Westlaw page.**
 - `lexis-case.html`, `fastcase-case.html`: built from the CLAUDE.md selectors. **Not checked against live Lexis or Fastcase/vLex pages.**
+- `courtlistener-unreported.html`: the same CourtListener structure with an invented unreported case. **Not checked against a live page.**
+- `courtlistener-courts.json`: federal trial court names from CourtListener's published court list; source, commit and date are in the file.

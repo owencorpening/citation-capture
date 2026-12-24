@@ -89,17 +89,22 @@ function overlay(S, F, doc, win) {
     var regional = F.pickRegional(data.allCitations);
     var court = F.courtAbbrev(data.court, citation);
     var bluebook = F.bluebook({ caseName: data.caseName, citation: citation, regionalCitation: regional,
-      court: court, dateDecided: data.dateDecided });
+      court: court, dateDecided: data.dateDecided, docketNumber: data.docketNumber });
+    var missing = F.missingParts({ caseName: data.caseName, citation: citation, regionalCitation: regional,
+      court: court, dateDecided: data.dateDecided, docketNumber: data.docketNumber });
     var dl = el('dl');
-    [['Case', data.caseName], ['Citation', citation], ['Regional', regional], ['Court', court], ['Date', data.dateDecided]]
+    [['Case', data.caseName], ['Citation', citation], ['Regional', regional],
+      ['Docket', F.isUnreported({ citation: citation, regionalCitation: regional }) && F.normalizeDocket(data.docketNumber)], ['Court', court], ['Date', data.dateDecided]]
       .forEach(function (row) {
-        if (!row[1] && row[0] === 'Regional') return;
+        if (!row[1] && (row[0] === 'Regional' || row[0] === 'Docket')) return;
         dl.appendChild(el('dt', null, row[0]));
         dl.appendChild(el('dd', null, row[1] || '—'));
       });
     box.appendChild(dl);
-    box.appendChild(el('p', 'label', 'Bluebook-style (check before you file)'));
+    if (data.court && !F.courtKnown(data.court)) box.appendChild(el('p', 'msg', 'Check the court: there is no abbreviation for this one.'));
+    box.appendChild(el('p', 'label', missing.length ? 'Incomplete draft' : 'Bluebook-style (check before you file)'));
     box.appendChild(el('p', 'cite', bluebook));
+    if (missing.length) box.appendChild(el('p', 'msg', 'With no reporter citation, this still needs: ' + missing.join(', ') + '.'));
     var copy = el('button', 'copy', 'Copy');
     var status = el('span', 'status');
     copy.addEventListener('click', function () {

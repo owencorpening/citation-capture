@@ -7,7 +7,7 @@
   const SHOWN = 20;
 
   const $ = (id) => document.getElementById(id);
-  const fields = ['caseName', 'citation', 'regionalCitation', 'court', 'dateDecided'];
+  const fields = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided'];
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -22,10 +22,28 @@
   function currentDraft() {
     const d = {};
     fields.forEach((f) => { d[f] = $(f).value.trim(); });
+    d.docketNumber = F.normalizeDocket(d.docketNumber);
     return d;
   }
 
-  function updatePreview() { $('preview').textContent = F.bluebook(currentDraft()); }
+  function updatePreview() {
+    const d = currentDraft();
+    const missing = F.missingParts(d);
+    $('preview').textContent = F.bluebook(d);
+    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : 'Bluebook-style (check before you file)';
+    $('missing').textContent = missing.length ? 'With no reporter citation, this still needs: ' + needs(missing) + '.' : '';
+    $('missing').hidden = !missing.length;
+  }
+
+  function needs(missing) {
+    return missing.join(', ').replace('full date', 'full date (like Oct. 30, 2013)');
+  }
+
+  // Shown when the page's court has no abbreviation rule; gone once you edit it.
+  function courtCheck(show) {
+    $('courtCheck').textContent = show ? 'Check the court: Sectionmark has no abbreviation for this one.' : '';
+    $('courtCheck').hidden = !show;
+  }
 
   function stamp(date) {
     const p = (n) => String(n).padStart(2, '0');
@@ -44,6 +62,13 @@
       meta.className = 'meta';
       meta.textContent = [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ');
       li.appendChild(meta);
+      const missing = F.missingParts(c);
+      if (missing.length) {
+        const m = document.createElement('div');
+        m.className = 'unsent';
+        m.textContent = 'Incomplete: no ' + missing.join(', no ');
+        li.appendChild(m);
+      }
       if (sheetsOn() && !c.synced) {
         const u = document.createElement('div');
         u.className = 'unsent';
@@ -99,6 +124,8 @@
       $('citation').value = citation;
       $('regionalCitation').value = F.pickRegional(data.allCitations);
       $('court').value = F.courtAbbrev(data.court, citation);
+      courtCheck(!!data.court && !F.courtKnown(data.court));
+      $('docketNumber').value = F.normalizeDocket(data.docketNumber);
       $('dateDecided').value = data.dateDecided || '';
       if (data.manual) {
         notice('Type the citation from the page. Case name and link are filled in.');
@@ -125,13 +152,15 @@
     });
     captures.unshift(capture);
     await saveStorage();
-    setStatus(d.citation ? 'Saved.' : 'Saved without a citation. You can add it in the exported CSV.');
+    const missing = F.missingParts(d);
+    const gap = missing.length ? ' Still missing: ' + missing.join(', ') + '.' : '';
+    setStatus('Saved.' + gap);
     if (sheetsOn()) {
       try {
         await S.appendRows([F.toRow(capture)], false);
         capture.synced = true;
         await saveStorage();
-        setStatus('Saved, and added to your sheet.');
+        setStatus('Saved, and added to your sheet.' + gap);
       } catch (e) {
         setStatus("Saved here. Couldn't reach your sheet, so use Send unsent rows later.");
       }
@@ -144,7 +173,8 @@
     if (!text) { setStatus('Nothing to copy yet.'); return; }
     try {
       await navigator.clipboard.writeText(text);
-      setStatus('Copied.');
+      const missing = F.missingParts(currentDraft());
+      setStatus(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied.');
     } catch (e) {
       setStatus("Couldn't copy. Select the citation above and press Ctrl+C.");
     }
@@ -216,11 +246,13 @@
     $('matter').addEventListener('input', () => chrome.storage.local.set({ matter: $('matter').value }));
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     fields.forEach((f) => $(f).addEventListener('input', updatePreview));
+    $('court').addEventListener('input', () => courtCheck(false));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('blur', () => {
       const tidy = F.normalizeCitation($(id).value);
       if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
     }));
+    $('docketNumber').addEventListener('blur', () => { $('docketNumber').value = F.normalizeDocket($('docketNumber').value); });
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
     $('export').addEventListener('click', onExport);

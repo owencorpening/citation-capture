@@ -68,6 +68,20 @@ test('CourtListener: Miranda', async () => {
   assert.equal(o.cite, 'Miranda v. Arizona, 384 U.S. 436 (1966).');
 });
 
+test('CourtListener: an unreported case shows its docket number, or says it is missing', async () => {
+  const url = 'https://www.courtlistener.com/opinion/1/x/';
+  const win = page('courtlistener-unreported.html', url);
+  await click(win);
+  assert.equal(overlay(win).fields.Docket, '1:24-cv-10001');
+  assert.equal(overlay(win).cite, 'Doe v. Acme Corp., No. 1:24-cv-10001 (D. Mass. Sept. 3, 2025).');
+  assert.equal(overlay(win).msg, undefined);
+  const without = page('courtlistener-unreported.html', url);
+  without.document.querySelector('li').remove();
+  await click(without);
+  assert.match(overlay(without).msg, /still needs: docket number\.$/);
+  assert.equal(overlay(without).root.querySelector('.label').textContent, 'Incomplete draft');
+});
+
 test('an unsupported page says where it works', async () => {
   for (const [file, url] of [
     ['westlaw-case.html', 'https://1.next.westlaw.com/Document/x'],
