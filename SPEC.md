@@ -5,6 +5,7 @@ Sectionmark v1 is a free Chrome extension (Manifest V3) that logs the case on th
 ## What v1 does
 
 - **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court, date and docket number from the page and shows them in an editable confirm box.
+- **Quote and page:** a passage selected before the popup opens fills an editable Quote box (`src/selection.js`). On CourtListener the page (pincite) comes from the last page number before the selection in the same opinion, never from the scroll position. `findPincite` in `src/format.js` fills it only when that numbering starts 0 to 10 pages into the cited citation and more than 50 pages from fitting any other listed one, the numbers never go down, and none is missing around the passage. Otherwise it is blank and the popup says why. Blank with the quote kept: footnotes, WL and LEXIS cites, other sites. Both blank: outside an opinion, or across two. A dissent or concurrence with its own heading is filled in and named. Changing the citation works the page out again unless the user typed it.
 - **Matter tagging:** the popup holds the current matter and section. They persist until you change them.
 - **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). At 500, Save drops nothing until the user picks: export, drop the oldest, or don't save. If Google Sheets is switched on and you have signed in, it also appends a row to a "Sectionmark" sheet the extension created in your Drive.
 - **Saved list:** `list.html`, linked from the popup, shows every capture, with Copy, Edit, Delete (with Undo) and a matter filter. Export CSV and Copy list there cover what the filter shows; "this matter" means the same text once spaces are tidied, and captures with no matter are their own group. Copy list puts rich text (case names in italics) and plain text on the clipboard, grouped by brief section in the order captured. An edit keeps the capture's id and date and never changes a sheet row; the page says so.
@@ -39,6 +40,8 @@ A typed citation is tidied when you leave the box (`384 us 436` becomes `384 U.S
 | H | Source URL |
 | I | Full Bluebook-style string |
 | J | Docket number |
+| K | Quote |
+| L | Pincite |
 
 New columns go last, so a sheet already in use keeps its columns.
 
@@ -84,6 +87,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 
 ## Not checked yet
 
+- The quote and page on live CourtListener opinions. `test/selection.test.js` uses a page written by hand from CourtListener's public source. The live check (10 opinions with page numbers, 5 without) is on issue #32.
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
 - The docket number on a live CourtListener page. It has only been read from saved pages in `test/fixtures/`.
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.

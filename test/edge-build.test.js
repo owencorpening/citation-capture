@@ -21,6 +21,14 @@ test('no network code or address ships in the Edge package', () => {
   }
 });
 
+test('every file the popup loads or injects is in the package', () => {
+  const files = edgeFiles();
+  const code = ['popup.html', 'list.html', 'popup.js'].map((f) => files[f].toString('utf8')).join('\n');
+  const used = [...code.matchAll(/(?:src="|')((?:src\/)?[a-z]+\.js)['"]/g)].map((m) => m[1]);
+  assert.ok(used.includes('src/selection.js'));
+  for (const f of used) assert.ok(files[f], f);
+});
+
 // todo: extension/ has changed since the zip was built, and the zip is rebuilt
 // only for a release. Take the todo out when you rebuild it.
 test('the committed zip matches a fresh build (rerun node tools/build-edge.js if not)', { todo: 'rebuild the zip at the next release' }, () => {

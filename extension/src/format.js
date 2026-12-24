@@ -379,13 +379,85 @@
     ].filter(Boolean);
   }
 
+  // --- the page a quote is on (pincite) ---
+
+  // A typed page, tidied: "at 444", "p. 444" and "pp. 444–45" lose the words, and
+  // a dash between pages becomes a hyphen. The "at *" of a WL or LEXIS cite is added by withPincite.
+  function normalizePincite(pincite) {
+    return squish(pincite).replace(/^at\s+/i, '').replace(/^pp?\.?\s*(?=[\d*])/i, '').replace(/(\d)\s*[-–—]\s*(?=[\d*])/g, '$1-');
+  }
+
+  // "384 U.S. 436" and "444" -> "384 U.S. 436, 444"; "2013 WL 5811261" and "7"
+  // -> "2013 WL 5811261, at *7".
+  function withPincite(cite, pincite) {
+    const page = normalizePincite(pincite);
+    if (!cite || !page) return cite;
+    if (!DATABASE.test(cite)) return cite + ', ' + page;
+    return cite + ', at ' + page.replace(/-\*/g, '-').replace(/^(?=\d)/, '*');
+  }
+
+  // 444 to 445 -> "444-45": the last two digits, or more if more changed.
+  function pageRange(start, end) {
+    if (end === start) return String(start);
+    const a = String(start), b = String(end);
+    let keep = b.length;
+    if (a.length === b.length) while (keep > 2 && a.slice(0, b.length - keep + 1) === b.slice(0, b.length - keep + 1)) keep--;
+    return a + '-' + b.slice(b.length - keep);
+  }
+
+  // The page a citation starts on. A database cite starts at *1. null when the
+  // number isn't a page: a public-domain cite (2023-Ohio-2720, 2015 IL 117021).
+  function firstPage(cite) {
+    if (DATABASE.test(cite)) return 1;
+    const m = cite.match(/^(\d+)\s+(.+?)\s+(\d+)$/);
+    return m && !/^(?:1[6-9]|20)\d\d$/.test(m[1]) ? Number(m[3]) : null;
+  }
+
+  const CLOSE = 10; // a numbering starts at most this many pages into its own case
+  const FAR = 50; // and any other citation must be more than this many pages from fitting
+
+  // The page numbers a page shows don't say whose they are. They are taken to
+  // be the cited reporter's only when they start at its first page and could
+  // not have started at any other citation the case has.
+  function belongsTo(group, cite, allCitations) {
+    const into = (c) => { const p = firstPage(c); return p === null ? -1 : group.first - p; };
+    if (into(cite) < 0 || into(cite) > CLOSE) return false;
+    return allCitations.map(normalizeCitation).every((c) => c === cite || into(c) < 0 || into(c) > FAR);
+  }
+
+  // The pincite for a selection read by selection.js, for the reporter the
+  // draft cites: { pincite, note }. When the page can't be known, pincite is ''
+  // and note says why. It is never a guess.
+  function findPincite(selection, { citation, regionalCitation }, allCitations) {
+    if (!selection) return { pincite: '', note: '' };
+    const blank = (note) => ({ pincite: '', note });
+    if (selection.where === 'outside') return blank('Your selection isn\u2019t in an opinion, so the quote and page are blank.');
+    if (selection.where === 'several') return blank('Your selection runs across more than one opinion, so the quote and page are blank.');
+    if (selection.where === 'long') return blank('Your selection is too long to keep as a quote, so the quote and page are blank.');
+    const extra = (selection.heading ? ' This is from \u201c' + selection.heading + '\u201d, not the court\u2019s opinion: say so when you cite it.' : '') +
+      (selection.notes ? ' Footnote numbers were taken out of the quote.' : '');
+    const type = (why) => blank(why + ' Type the page yourself.' + extra);
+    if (selection.where === 'other') return type('Page numbers are read only on CourtListener.');
+    if (selection.where === 'footnote') return type('Your selection is in a footnote, so the page is blank.');
+    const cite = normalizeCitation(squish(regionalCitation) || squish(citation));
+    if (!cite) return type('There is no citation to match a page to.');
+    if (!selection.groups.length) return type('This opinion has no page numbers in it.');
+    if (DATABASE.test(cite)) return type('The page doesn\u2019t say if its page numbers are Westlaw\u2019s or Lexis\u2019s.');
+    const mine = selection.groups.filter((g) => g.first !== null && belongsTo(g, cite, allCitations || []));
+    if (selection.groups.some((g) => g.problem === 'mixed') || mine.length !== 1) return type('It isn\u2019t clear that the page numbers here are for ' + cite + '.');
+    const [g] = mine;
+    if (g.problem === 'none') return type('There is no page number before your selection in this opinion.');
+    if (g.problem) return type('A page number is missing near your selection.');
+    return { pincite: pageRange(g.start, g.end), note: 'Page ' + pageRange(g.start, g.end) + ' comes from the page numbers in the opinion. Check it before you file.' + extra };
+  }
+
   // "Case Name, Citation (Court Year)." A draft for the user to check. The
   // court is left out when the reporter already names it ("384 U.S. 436 (1966)").
   // A state case with a regional cite (P.2d, N.E.2d ...) is cited to the
   // regional reporter, with the court: "551 P.2d 334 (Cal. 1976)".
   // An unreported case has its docket number and full date instead: "Doe v.
   // Roe, No. 12-34, 2013 WL 5811261 (D. Mass. Oct. 30, 2013)."
-  function bluebook({ caseName, citation, regionalCitation, court, dateDecided, docketNumber }) {
+  function bluebook({ caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite }) {
     const name = bluebookCaseName(caseName);
     const cite = squish(regionalCitation) || squish(citation);
     const shownCourt = reporterNamesCourt(court, cite) ? '' : squish(court);
@@ -396,14 +468,14 @@
     const docket = unreported ? normalizeDocket(docketNumber) : '';
     // Two or more numbers are "Nos."
     if (docket) out += (out ? ', ' : '') + (/\d.*(?:[,;&]|\band\b).*\d/.test(docket) ? 'Nos. ' : 'No. ') + docket;
-    if (cite) out += (out ? ', ' : '') + cite;
+    if (cite) out += (out ? ', ' : '') + withPincite(cite, pincite);
     if (paren) out += (out ? ' ' : '') + '(' + paren + ')';
     return out ? out + '.' : '';
   }
 
   // New columns go last, so a sheet someone already uses keeps its columns.
   const HEADERS = ['Timestamp', 'Case name', 'Citation', 'Regional citation', 'Court', 'Date decided',
-    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number'];
+    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number', 'Quote', 'Pincite'];
 
   function matterLabel(matter, section) {
     return [squish(matter), squish(section)].filter(Boolean).join(' — ');
@@ -412,7 +484,7 @@
   function toRow(capture) {
     return [capture.timestamp, capture.caseName, capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
-      bluebook(capture), capture.docketNumber].map((v) => (v == null ? '' : String(v)));
+      bluebook(capture), capture.docketNumber, capture.quote, capture.pincite].map((v) => (v == null ? '' : String(v)));
   }
 
   // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
@@ -429,7 +501,7 @@
   }
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
-    normalizeDocket, isUnreported, missingParts, bluebook,
+    normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

@@ -22,12 +22,13 @@ header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 h1 { font: 600 15px Georgia, "Source Serif 4", serif; margin: 0; color: var(--oxblood); }
 h2 { font-size: 13px; margin: 0; }
 label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-input {
+input, textarea {
   display: block; width: 100%; margin-top: 2px; padding: 5px 7px;
   font: inherit; color: var(--ink); background: #fff;
   border: 1px solid var(--line); border-radius: 4px;
 }
-input:focus { outline: 2px solid var(--brass); outline-offset: 0; border-color: var(--brass); }
+textarea { resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid var(--brass); outline-offset: 0; border-color: var(--brass); }
 .row { display: flex; gap: 8px; }
 .row label { flex: 1; }
 .matter { padding: 8px; margin-bottom: 10px; border-left: 3px solid var(--brass); background: #fff; border-radius: 4px; }
@@ -53,6 +54,7 @@ button.link { border: none; background: none; padding: 5px 4px; color: var(--mut
 #count { color: var(--muted); font-weight: normal; }
 ol { margin: 6px 0 0; padding-left: 18px; max-height: 150px; overflow-y: auto; }
 li { margin-bottom: 4px; font-size: 12px; }
+li .quote { margin: 2px 0; max-height: 5.6em; overflow: auto; }
 li .meta { color: var(--muted); font-size: 11px; }
 li .unsent { color: var(--oxblood); font-size: 11px; }
 footer { margin-top: 10px; font-size: 10px; color: var(--muted); }

@@ -2,6 +2,8 @@
 
 For the **Privacy** page in Partner Center ([Microsoft's description, step 6](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)). Every answer describes `sectionmark-edge-0.2.0.zip`. **OWEN** marks a choice only you can make.
 
+**At the next release:** `extension/` now also reads a passage the user selected and the page numbers in the opinion, and injects src/selection.js as well as src/scrapers.js. The 0.2.0 zip doesn't. Add both to the answers below when you rebuild it; PRIVACY.md already says so.
+
 ## Read first: the Edge package has no Google Sheets
 
 `tools/build-edge.js` leaves out `src/sheets.js`, the `identity` permission and the `oauth2` block with its `drive.file` scope. `extension/` still has them.
