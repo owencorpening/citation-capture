@@ -57,6 +57,20 @@ Typed citations are tidied when you leave the box: `384 us 436` becomes `384 U.S
 
 ---
 
+## Look Up a Citation (optional, off)
+
+A swapped digit, such as `384 U.S. 463` for `384 U.S. 436`, is easy to type and hard to see. **Look up on CourtListener** shows which case is listed at the citation you typed: "CourtListener lists 384 U.S. 436 as Miranda v. Arizona (1966)", with a link. If the name or year differs from yours, both are shown side by side. It never changes what you typed, and the result isn't saved.
+
+To turn it on, open **Turn on Look up** in the popup, paste the token from [your CourtListener profile](https://www.courtlistener.com/profile/api-token/) (you need a CourtListener account) and allow access to courtlistener.com.
+
+- **What is sent:** only the volume, reporter and page, plus your token, and only when you click the button.
+- **What it covers:** reported cases, not statutes or journals. "Not found" doesn't mean the case isn't real, and a match doesn't mean the case says what you cite it for.
+- **Limits:** CourtListener allows a standard account 5 requests a minute, 50 an hour and 125 a day ([its API page](https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview), read December 24, 2026).
+
+So far this has only been run against a stand-in for CourtListener in the tests, not the real one.
+
+---
+
 ## Your Saved List
 
 **All saved captures**, in the popup, opens the full list in a tab:
@@ -133,10 +147,11 @@ The Bluebook-style string cites a state case to its regional reporter with the c
 - **What it reads:** only the tab you're on, and only when you click the button or press the shortcut. It has no permission to read any site in the background.
 - **Where your data goes:** your captures, matter and section are stored in Chrome on your computer. Export CSV writes a file to your computer.
 - **Nothing goes to the developer.** There is no server, no analytics, and no account with us.
+- **Look up, if you turn it on:** each click sends the citation (volume, reporter and page) and your CourtListener token to courtlistener.com. The case name, quote, matter, section and page link are never sent. The token stays in this browser until you remove it.
 - **Google Sheets, once switched on:** only if you choose to sign in. The extension then uses Google's `drive.file` permission, which lets it see only the one sheet it creates, nothing else in your Drive.
 - **Delete** removes one capture, and **Clear list** removes them all. Removing the extension removes everything it stored.
 
-Permissions it asks for: `activeTab` and `scripting` (read the page you clicked on), `storage` (keep your list), and `identity` (Google sign-in, used only if Sheets is switched on and you choose it).
+Permissions it asks for: `activeTab` and `scripting` (read the page you clicked on), `storage` (keep your list), and `identity` (Google sign-in, used only if Sheets is switched on and you choose it). Access to `courtlistener.com` is optional: Chrome asks only when you turn on Look up.
 
 ---
 

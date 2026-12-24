@@ -4,7 +4,7 @@
 
 This policy covers the Sectionmark browser extension published at Microsoft Edge Add-ons. Sectionmark is made by Owen Corpening (Owen's Applied Thinking).
 
-**In short:** Sectionmark keeps what you capture on your own computer. It has no server, no analytics, no ads and no accounts, and it sends nothing to the developer or anyone else.
+**In short:** Sectionmark keeps what you capture on your own computer. It has no server, no analytics and no ads, and it sends nothing to the developer. One optional feature, off until you turn it on, sends a citation to CourtListener when you click **Look up**.
 
 ## What it reads, and when
 
@@ -16,12 +16,20 @@ These are stored on your computer, in Microsoft Edge's extension storage:
 
 - **Each case you save:** the case name, citations, court, date and docket number, the quote and its page if there is one, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 cases.
 - **The matter and section** you typed last, so they are there next time.
+- **Your CourtListener token**, only if you turn on Look up. It isn't synced to other devices and isn't in the CSV.
 
-Nothing about a page is stored unless you press **Save**.
+Nothing about a page is stored unless you press **Save**. A Look up result is shown and never stored.
 
 ## What it shares
 
-Nothing. The extension makes no network requests. The developer can't see your captures. Your data isn't sold, transferred or used for advertising.
+Nothing, unless you turn on Look up. Without it, the extension makes no network requests. The developer can't see your captures, your token or what you look up. Your data isn't sold, transferred or used for advertising.
+
+**Look up on CourtListener** is off when you install Sectionmark. You turn it on by pasting your own CourtListener token and allowing the extension to reach courtlistener.com. Then, each time you click **Look up**, and at no other time, it sends to courtlistener.com:
+
+- the citation: volume, reporter and page, such as "384 U.S. 436"
+- your token, which tells CourtListener whose account is asking
+
+It never sends the case name, the quote or its page, the matter, the section, the page address or your saved cases. As with any web request, CourtListener also sees your internet address and browser type. CourtListener is run by the nonprofit Free Law Project, not by us. Its [API page](https://wiki.free.law/c/courtlistener/help/api/rest/v4/citation-lookup) says the lookup "does not keep submitted data after processing is complete" (read December 24, 2026); its own privacy policy covers your account.
 
 Two actions put your data somewhere else, and only when you choose them: **Copy citation** (or **Copy** and **Copy list** in the full list) puts citations on your clipboard, and **Export CSV** saves a file to your computer.
 
@@ -31,6 +39,7 @@ Two actions put your data somewhere else, and only when you choose them: **Copy 
 - **Correct it:** **Edit** in the full list changes a saved case.
 - **Delete it:** **Delete** in the full list removes one case, and **Clear list** removes every saved case. Removing the extension removes everything it stored. CSV files you exported are yours to delete.
 - **Change the matter or section:** edit or empty the boxes at the top.
+- **Turn off Look up:** **Remove token and turn off** deletes the token and gives up access to courtlistener.com. You can also cancel the token in your CourtListener profile.
 
 ## Google Sheets
 

@@ -294,6 +294,131 @@ test('at 500, Save drops nothing until the user chooses', { skip, timeout: 90000
     assert.deepEqual([all.length, all[0].caseName, all[499].id], [500, 'New v. Case', '2']);
   }));
 
+// --- Look up on CourtListener. The site is a stand-in; the browser's own
+// permission question can't be answered by a test, so chrome.permissions is one too. ---
+const TOKEN = 'a1b2c3d4e5'.repeat(4);
+async function withLookup(ext, run) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sectionmark-test-'));
+  let ctx;
+  try {
+    let page;
+    ({ ctx, page } = await open(path.join(tmp, 'profile'), ext(path.join(tmp, 'ext'))));
+    const real = await page.evaluate(async () => [await chrome.permissions.contains({ origins: ['https://www.courtlistener.com/*'] }), chrome.runtime.getManifest().optional_host_permissions]);
+    assert.deepEqual(real, [false, ['https://www.courtlistener.com/*']], 'asks for nothing at install');
+    await page.addInitScript(() => {
+      window.calls = [];
+      window.asked = [];
+      window.answer = true;
+      window.reply = async () => new Response('[]');
+      window.fetch = (url, o) => { window.calls.push([url, String(o.body), o.headers]); return window.reply(); };
+      const has = () => localStorage.getItem('granted') === '1';
+      chrome.permissions.contains = async () => has();
+      chrome.permissions.request = async (p) => { window.asked.push(p.origins[0]); if (window.answer) localStorage.setItem('granted', '1'); return window.answer; };
+      chrome.permissions.remove = async (p) => { window.asked.push('removed ' + p.origins[0]); localStorage.removeItem('granted'); return true; };
+    });
+    await page.reload();
+    await page.waitForFunction(() => !document.getElementById('notice').hidden);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await run(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    if (ctx) await ctx.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+const setReply = (page, status, body) => page.evaluate(([s, b]) => { window.reply = async () => new Response(JSON.stringify(b), { status: s }); }, [status, body]);
+const result = async (page, re) => { await page.waitForFunction((src) => new RegExp(src).test(document.getElementById('lookupResult').textContent), re.source); return page.textContent('#lookupResult'); };
+
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: look up is off until a token is pasted, and changes nothing`, { skip, timeout: 90000 }, () => withLookup(ext, async (page) => {
+    const type = async (name, cite, date) => { await page.fill('#caseName', name); await page.fill('#citation', cite); await page.fill('#dateDecided', date); };
+    // Off: no button, and nothing sent by typing, saving, copying or exporting.
+    assert.ok(!(await page.isVisible('#lookup')));
+    await page.fill('#matter', 'Secret matter');
+    await page.fill('#section', 'Secret section');
+    await page.fill('#quote', 'Secret quote');
+    await page.fill('#pincite', '444');
+    await saveCase(page, 'Roe v. Wade', '410 U.S. 113', '1973');
+    await page.click('#copy');
+    await csv(page, '#export');
+    assert.deepEqual(await page.evaluate(() => [window.calls, window.asked]), [[], []]);
+
+    // Turning on: a bad paste asks for nothing, a refusal keeps nothing.
+    await page.click('#lookupSetup summary');
+    await page.fill('#lookupToken', 'nope');
+    await page.press('#lookupToken', 'Enter');
+    await page.waitForFunction(() => /doesn't look like/.test(document.getElementById('lookupStatus').textContent));
+    assert.deepEqual(await page.evaluate(() => window.asked), []);
+    await page.evaluate(() => { window.answer = false; });
+    await page.fill('#lookupToken', TOKEN);
+    await page.click('#lookupOn');
+    await page.waitForFunction(() => /stays off/.test(document.getElementById('lookupStatus').textContent));
+    const tokens = () => page.evaluate(async () => [JSON.stringify(await chrome.storage.local.get()), JSON.stringify(await chrome.storage.sync.get())]);
+    assert.ok(!(await tokens()).join().includes(TOKEN));
+    await page.evaluate(() => { window.answer = true; });
+    await page.click('#lookupOn');
+    await page.waitForSelector('#lookup:not([hidden])');
+    assert.ok((await tokens())[0].includes(TOKEN));
+    assert.equal((await tokens())[1], '{}');
+    assert.equal(await page.inputValue('#lookupToken'), '');
+    assert.deepEqual(await page.evaluate(() => window.calls), [], 'turning on sends nothing');
+
+    // A swapped digit: the other case's name and year beside what was typed.
+    await type('Miranda v. Arizona', '384 us 463', 'June 13, 1966');
+    await setReply(page, 200, [{ status: 200, clusters: [{ case_name: '<b>Other</b> v. Case', date_filed: '1967-01-02', absolute_url: '/opinion/1/other/' }] }]);
+    const before = await page.evaluate(() => [...document.querySelectorAll('#capture input')].map((i) => i.value));
+    await page.focus('#lookup');
+    await page.keyboard.press('Enter');
+    assert.equal(await result(page, /You typed/), 'CourtListener lists 384 U.S. 463 as <b>Other</b> v. Case (1967)You typedMiranda v. Arizona (1966)CourtListener lists<b>Other</b> v. Case (1967)');
+    assert.equal(await page.getAttribute('#lookupResult a', 'href'), 'https://www.courtlistener.com/opinion/1/other/');
+    assert.deepEqual(await page.evaluate(() => window.calls), [['https://www.courtlistener.com/api/rest/v4/citation-lookup/', 'text=384+U.S.+463', { Authorization: 'Token ' + TOKEN }]]);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#capture input')].map((i) => i.value)), before);
+    if (process.env.SHOT_LOOKUP) await page.screenshot({ path: process.env.SHOT_LOOKUP, fullPage: true });
+    await page.fill('#citation', '384 U.S. 436');
+    assert.ok(!(await page.isVisible('#lookupResult')), 'an old result goes when the citation changes');
+
+    await setReply(page, 200, [{ status: 200, clusters: [{ case_name: 'Miranda v. Arizona', date_filed: '1966-06-13', absolute_url: '/opinion/107252/miranda-v-arizona/' }] }]);
+    await page.click('#lookup');
+    assert.equal(await result(page, /lists/), 'CourtListener lists 384 U.S. 436 as Miranda v. Arizona (1966)');
+    await page.click('#save');
+    await says(page, /^Saved/);
+    const saved = (await stored(page))[0];
+    assert.deepEqual(Object.keys(saved).sort(), Object.keys((await stored(page))[1]).sort(), 'the capture has no lookup field');
+    const file = (await csv(page, '#export')).rows.join('\n');
+    assert.ok(!/courtlistener/i.test(file) && !file.includes(TOKEN));
+
+    await setReply(page, 200, [{ status: 300, clusters: [{ case_name: 'Fell v. Parke', date_filed: '1842-01-01' }, { case_name: 'Louis v. Steamboat Buckeye', date_filed: '1854-01-01' }] }]);
+    await page.click('#lookup');
+    assert.match(await result(page, /lists 2 cases/), /Fell v\. Parke \(1842\)Louis v\. Steamboat Buckeye \(1854\)You typed/);
+    await setReply(page, 200, [{ status: 404, clusters: [] }]);
+    await page.click('#lookup');
+    assert.equal(await result(page, /Not found/), '384 U.S. 436: Not found on CourtListener. It may still be a real case.');
+
+    // Every problem: a message, and Save still works.
+    for (const [status, re] of [[401, /didn't accept your token/], [429, /limit for now/], [500, /error 500/]]) {
+      await setReply(page, status, {});
+      await page.click('#lookup');
+      await result(page, re);
+      await page.click('#save');
+      await says(page, /^Saved/);
+    }
+    await page.evaluate(() => { window.reply = () => new Promise(() => {}); }); // slow
+    await page.click('#lookup');
+    await result(page, /Looking it up/);
+    const n = (await stored(page)).length;
+    await page.click('#save');
+    await page.waitForFunction(async (k) => (await chrome.storage.local.get('captures')).captures.length === k, n + 1);
+
+    // Off again: the token and the permission both go.
+    await page.click('#lookupOff');
+    await page.waitForFunction(() => /Token removed/.test(document.getElementById('lookupStatus').textContent));
+    assert.ok(!(await page.isVisible('#lookup')));
+    assert.ok(!(await tokens()).join().includes(TOKEN));
+    assert.equal(await page.evaluate(() => window.asked.at(-1)), 'removed https://www.courtlistener.com/*');
+  }));
+}
+
 test('a selected quote and its page: filled in, edited, saved, listed and exported', { skip, timeout: 90000 }, () => withList(
   [old(1)], async ({ ctx, popup, list }) => {
     // The real page readers, run on the fixture; chrome's tab calls are stand-ins.

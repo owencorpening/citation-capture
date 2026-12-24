@@ -44,7 +44,7 @@ This package has been run in Chrome for Testing 151, not in Edge.
 2. [ ] **Create new extension**, then upload the zip. Check it shows Sectionmark 0.2.0, then **Continue**.
 3. [ ] **Availability.** Visibility **Public**, all markets (both are the defaults). Choose **Hidden** if you want a link-only trial first. **Save & Continue**.
 4. [ ] **Properties.** Category, website and support contact from listing.md. Leave **Mature content** unticked. **Save & Continue**.
-5. [ ] **Privacy.** Paste from privacy-answers.md. You should see three permissions: activeTab, scripting, storage. If you see `identity`, the wrong zip was uploaded. **Save & Continue**.
+5. [ ] **Privacy.** Paste from privacy-answers.md. You should see three permissions: activeTab, scripting, storage, and from the version with Look up, an optional one for courtlistener.com. If you see `identity`, the wrong zip was uploaded. **Save & Continue**.
 6. [ ] **Store listings.** On the English row click **Edit details**. Paste the description, upload the logo and the three screenshots, add the seven search terms, then **Save draft**. Name and short description come from the zip.
 7. [ ] Check the language row says **Complete**, then click **Publish**. This opens the notes page; it doesn't submit yet.
 8. [ ] Paste the notes below into **Notes for certification**, then click **Publish** again. That submits it.
@@ -62,7 +62,7 @@ To test:
 4. Click Copy citation to copy it, or Export CSV to download the list.
 5. Click Clear list twice to remove the saved cases.
 
-On a page that is not a supported case page, Sectionmark fills in the page title and link and the user types the citation. The extension makes no network requests and stores its data only in local extension storage.
+On a page that is not a supported case page, Sectionmark fills in the page title and link and the user types the citation. The extension stores its data only in local extension storage. It makes no network requests unless the user turns on Look up with their own CourtListener API token; then a click on Look up sends one citation to courtlistener.com. Everything else works without it.
 ```
 
 ## After it's live

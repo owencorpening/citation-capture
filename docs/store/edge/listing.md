@@ -50,7 +50,7 @@ WHERE IT WORKS
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
 
 PRIVATE BY DESIGN
-Your captures stay on your computer. There is no server, no account, no analytics and no ads, and the extension sends nothing to the developer or anyone else. It can read a page only when you open it there.
+Your captures stay on your computer. There is no server, no analytics and no ads, and the extension sends nothing to the developer. One optional feature is off until you turn it on with your own CourtListener token: Look up sends the citation, and nothing else about your work, to CourtListener when you click it. It can read a page only when you open it there.
 
 GOOD TO KNOW
 The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Google, Westlaw, Lexis, Fastcase or the publishers of any citation manual.

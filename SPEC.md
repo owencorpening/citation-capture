@@ -54,7 +54,9 @@ The Bluebook-style string is `Case Name, Citation (Court Year).` with the court 
 - `identity`: Google sign-in, used only if you choose to save to a sheet.
 - Google scope: `https://www.googleapis.com/auth/drive.file` only, so the extension can see only files it created.
 
-No host permissions. Nothing is sent anywhere except your own Google Sheet, and only after you sign in.
+- Optional: `https://www.courtlistener.com/*`, asked for only when the user turns on Look up, and given back when they turn it off.
+
+No host permissions at install. Two things can send data, both off until the user turns them on: your own Google Sheet, after you sign in, and Look up, which sends one citation and the user's token to CourtListener on each click (`extension/src/lookup.js`; `test/lookup.test.js` checks the whole request).
 
 ## Definition of done
 
@@ -87,6 +89,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 
 ## Not checked yet
 
+- Look up against the real CourtListener, and the browser's own permission question. The tests use stand-ins for both.
 - The quote and page on live CourtListener opinions. `test/selection.test.js` uses a page written by hand from CourtListener's public source. The live check (10 opinions with page numbers, 5 without) is on issue #32.
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
 - The docket number on a live CourtListener page. It has only been read from saved pages in `test/fixtures/`.
