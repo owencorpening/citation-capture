@@ -47,22 +47,21 @@ function edgeFiles() {
 
 function zipPath() { return path.join(OUT, `sectionmark-edge-${edgeManifest().version}.zip`); }
 
-function main() {
-  const files = edgeFiles();
-  fs.rmSync(STAGE, { recursive: true, force: true });
-  const fixed = new Date('2026-01-01T00:00:00Z'); // same files, same zip
+// Writes files unpacked in stage, and zipped as zip. The same files always give the same zip.
+function pack(files, stage, zip) {
+  fs.rmSync(stage, { recursive: true, force: true });
+  const fixed = new Date('2026-01-01T00:00:00Z');
   for (const [name, data] of Object.entries(files)) {
-    const f = path.join(STAGE, name);
+    const f = path.join(stage, name);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, data);
     fs.utimesSync(f, fixed, fixed);
   }
-  fs.mkdirSync(OUT, { recursive: true });
-  const zip = zipPath();
+  fs.mkdirSync(path.dirname(zip), { recursive: true });
   fs.rmSync(zip, { force: true });
-  execFileSync('zip', ['-q', '-X', '-D', zip, ...Object.keys(files)], { cwd: STAGE, env: { ...process.env, TZ: 'UTC' } });
+  execFileSync('zip', ['-q', '-X', '-D', zip, ...Object.keys(files)], { cwd: stage, env: { ...process.env, TZ: 'UTC' } });
   console.log(path.relative(ROOT, zip));
 }
 
-module.exports = { edgeManifest, edgeFiles, zipPath };
-if (require.main === module) main();
+module.exports = { ROOT, edgeManifest, edgeFiles, zipPath, pack };
+if (require.main === module) pack(edgeFiles(), STAGE, zipPath());

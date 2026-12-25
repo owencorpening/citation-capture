@@ -14,6 +14,7 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - Federal statutes: on Cornell LII's U.S. Code pages the title, section and section name are filled in, with a draft such as 42 U.S.C. § 1983. On any other page, choose Statute and type it. State codes aren't covered. The CSV gets a last column, Type.
 - UK cases in OSCOLA style (fifth edition): choose UK case (OSCOLA) on any page and type the name, neutral citation, law report, court, and paragraph or page. The name is in italics when you copy it. The CSV's Type says UK case (OSCOLA); its columns are the same. UK statutes and other countries aren't covered.
 - Recent CourtListener opinions with no citation yet no longer get "None known" as their citation. The draft uses the docket number, and "Civil Action No." or "Misc. No." in front of it no longer gives a second "No." (#36)
+- Firefox: a package for version 140 and later, not published yet. It has everything but Google Sheets. (docs/firefox.md)
 - A judge's name with "concur" in it no longer makes the popup say a passage isn't from the court's opinion. (#32)
 
 ## 0.2.0
