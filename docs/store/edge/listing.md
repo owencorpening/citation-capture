@@ -89,11 +89,11 @@ law student
 
 - Logo: `docs/store/edge-logo-300.png`
 - Screenshots, in this order:
-  1. `screenshot-1-capture.png`: Miranda v. Arizona read into the box
-  2. `screenshot-2-state-case.png`: State v. Grant, a state case with its regional citation
-  3. `screenshot-3-saved-list.png`: three cases saved to one matter
+  1. `screenshot-1-capture.png`: Miranda v. Arizona read into the box, docket number included
+  2. `screenshot-2-state-case.png`: State v. Grant, a state case with its regional citation, and a passage selected on the page with its page number. The popup is scrolled down to Case name
+  3. `screenshot-3-saved-list.png`: three cases saved to one matter, with the link to the full list, and Look up turned off. The popup is scrolled to the end
 
-How they were made: the Edge package, loaded in Chrome for Testing 151 (Edge isn't installed on this machine) with its own empty profile, on live CourtListener pages on 2026-12-23. The browser window was cropped to 1280 x 800 and nothing was retouched. "Smith v. Jones" is a made-up matter.
+How they were made: `node tools/edge-screenshots.js`, which makes all three again in under a minute. It loads the current Edge package in Playwright's Chromium (Edge isn't installed on this machine) with an empty profile, opens the live CourtListener pages, clicks the real toolbar button and grabs the window. Last run 2026-12-24. The tab strip is cropped off to leave 1280 x 800, CourtListener's donation banner was closed with its own button, scroll bars are the kind that hide when idle, and nothing was retouched. A browser gives a popup at most 600 pixels of height and this one is taller, so 2 and 3 are scrolled. "Smith v. Jones" is a made-up matter.
 
 **Google Sheets shot:** none, on purpose. The Edge package has no Sheets feature (see [privacy-answers.md](privacy-answers.md)). For a store whose browser supports it, once the client ID is set up: load `extension/` in a separate profile signed in to a Google account with nothing private in it, save a case, click **Save to Google Sheets**, finish the sign-in, then shoot the popup saying *Saving to the "Sectionmark" sheet in your Google Drive* at 1280 x 800, with no account name or picture in view.
 

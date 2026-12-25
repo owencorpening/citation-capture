@@ -16,7 +16,7 @@ Steps are from Microsoft's [Publish a Microsoft Edge extension](https://learn.mi
 
 ## Decide first
 
-- [ ] **Retake the screenshots?** They are from 2026-12-23. None shows the Docket number, Quote or Look up boxes, or the link to the full list.
+- [ ] **Retake the screenshots?** Not needed as of 2026-12-24: they show the Docket number and Quote boxes, the Look up section (turned off) and the link to the full list. If the popup changes before you submit, run `node tools/edge-screenshots.js` and look at the three files.
 - [ ] **No Google Sheets in the Edge version.** OK? Edge doesn't support the sign-in it uses ([why](privacy-answers.md)).
 - [ ] **Submit now or wait?** Microsoft's policies don't allow experimental or test-only builds. The README and listing now describe a finished version that supports CourtListener only. SPEC.md's definition of done still has open boxes; they cover other sites, Google Sheets, the Chrome Web Store and a week with real users, and none is part of this package's listing. The one gap that matters here is the next section: it hasn't been run in Edge.
 - [ ] **Data usage boxes**, **support contact** and **website link:** marked OWEN in the two files above.
