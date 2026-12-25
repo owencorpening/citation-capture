@@ -6,7 +6,9 @@
   const Saved = window.SavedCaptures;
   const Short = window.CitationShortForm;
   const $ = (id) => document.getElementById(id);
-  const FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
+  const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
+  const STATUTE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
+  const fieldsOf = (c) => (F.isStatute(c) ? STATUTE_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite };
 
   let captures = [];
@@ -43,7 +45,7 @@
     b.type = 'button';
     b.textContent = action;
     b.dataset.action = action.toLowerCase();
-    b.setAttribute('aria-label', action + ' ' + (c.caseName || 'this capture'));
+    b.setAttribute('aria-label', action + ' ' + (F.captureName(c) || 'this capture'));
     b.addEventListener('click', () => run(c));
     return b;
   }
@@ -56,16 +58,19 @@
     const name = document.createElement('i');
     name.textContent = parts.name;
     cite.append(name, parts.rest);
-    li.append(cite, line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
+    li.append(cite);
+    if (F.isStatute(c) && c.sectionName) li.append(line('section-name', c.sectionName));
+    li.append(line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
     if (c.quote) li.append(line('quote', '\u201c' + c.quote + '\u201d'));
     const missing = F.missingParts(c);
     if (missing.length) li.append(line('unsent', 'Incomplete: no ' + missing.join(', no ')));
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
-    buttons.append(button('Copy', c, onCopy), button('Short form', c, onShort), button('Edit', c, openEditor), button('Delete', c, onDelete));
+    const shortButton = button('Short form', c, onShort);
+    buttons.append(button('Copy', c, onCopy), ...(F.isStatute(c) ? [] : [shortButton]), button('Edit', c, openEditor), button('Delete', c, onDelete));
     li.append(buttons);
     const open = !!short && short.id === c.id;
-    buttons.children[1].setAttribute('aria-expanded', open);
+    shortButton.setAttribute('aria-expanded', open);
     if (open) { short.panel.update(c); li.append(short.panel.box); }
     return li;
   }
@@ -138,7 +143,7 @@
     deleted = gone;
     $('undo').hidden = false;
     $('undo').focus();
-    say('Deleted ' + (gone.capture.caseName || 'the capture') + '.' + (gone.capture.synced ? ' The row in your Google Sheet was not changed.' : ''));
+    say('Deleted ' + (F.captureName(gone.capture) || 'the capture') + '.' + (gone.capture.synced ? ' The row in your Google Sheet was not changed.' : ''));
   }
 
   async function onUndo() {
@@ -154,21 +159,31 @@
     $('undo').hidden = true;
     render();
     focusOn(back.capture.id, 'delete');
-    say('Restored ' + (back.capture.caseName || 'the capture') + '.');
+    say('Restored ' + (F.captureName(back.capture) || 'the capture') + '.');
   }
 
   // --- edit ---
   function openEditor(c) {
-    if (editing) { editing.form.elements.caseName.focus(); return say('Save or cancel this edit first.'); }
+    if (editing) { editing.form.elements[editing.fields[0]].focus(); return say('Save or cancel this edit first.'); }
     const form = $('editor').content.firstElementChild.cloneNode(true);
     const original = {};
-    FIELDS.forEach((f) => { original[f] = c[f] || ''; form.elements[f].value = original[f]; });
-    editing = { id: c.id, original, form };
+    const fields = fieldsOf(c);
+    const type = F.isStatute(c) ? 'statute' : 'case';
+    form.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type; });
+    fields.forEach((f) => { original[f] = c[f] || ''; form.elements[f].value = original[f]; });
+    editing = { id: c.id, type, fields, original, form };
     form.querySelector('.in-sheet').hidden = !c.synced;
     form.addEventListener('input', () => preview(form));
     form.addEventListener('focusout', (ev) => {
       const tidy = TIDY[ev.target.name];
-      if (tidy && editing) { ev.target.value = tidy(ev.target.value); preview(form); }
+      if (!editing) return;
+      if (tidy) ev.target.value = tidy(ev.target.value);
+      else if (ev.target.name === 'uscTitle' || ev.target.name === 'codeSection') {
+        const v = values(form); // a pasted "42 U.S.C. § 1983" fills both boxes
+        form.elements.uscTitle.value = v.uscTitle;
+        form.elements.codeSection.value = v.codeSection;
+      } else return;
+      preview(form);
     });
     form.addEventListener('submit', onSaveEdit);
     form.querySelector('.cancel').addEventListener('click', () => { closeEditor(); say('Nothing was changed.'); });
@@ -176,13 +191,13 @@
     row(c.id).replaceChildren(form);
     preview(form);
     say('');
-    form.elements.caseName.focus();
+    form.elements[fields[0]].focus();
   }
 
   function values(form) {
-    const v = {};
-    FIELDS.forEach((f) => { const s = form.elements[f].value.trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
-    return v;
+    const v = { type: editing.type };
+    editing.fields.forEach((f) => { const s = form.elements[f].value.trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
+    return F.isStatute(v) ? Object.assign(v, F.tidyStatute(v)) : v;
   }
 
   function preview(form) {
@@ -204,13 +219,14 @@
 
   async function onSaveEdit(ev) {
     ev.preventDefault();
-    const { id, original, form } = editing;
+    const { id, type, fields, original, form } = editing;
     const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
     const v = values(form);
-    if (!v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
+    if (type === 'statute' && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
+    if (type === 'case' && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
     // Only what was changed here is written, so another window's change to
     // another field stays. The same field changed in both: ask.
-    const mine = FIELDS.filter((f) => v[f] !== original[f]);
+    const mine = fields.filter((f) => v[f] !== original[f]);
     let found = null;
     let clash = [];
     captures = await Saved.change((list) => {

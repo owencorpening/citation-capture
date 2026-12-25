@@ -25,6 +25,7 @@
 
   <template id="editor">
     <form class="editor">
+      <div data-for="case">
       <label>Case name <input name="caseName" type="text" autocomplete="off"></label>
       <label>Citation <input name="citation" type="text" autocomplete="off"></label>
       <div class="row">
@@ -35,12 +36,21 @@
         <label>Court <input name="court" type="text" autocomplete="off"></label>
         <label>Date decided <input name="dateDecided" type="text" autocomplete="off"></label>
       </div>
+      </div>
+      <div data-for="statute">
+      <div class="row">
+        <label>Title <input name="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
+        <label>Section (§) <input name="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
+      </div>
+      <label>Section name <input name="sectionName" type="text" autocomplete="off"></label>
+      <label>Year of the code, if it needs one <input name="codeYear" type="text" autocomplete="off"></label>
+      </div>
       <div class="row">
         <label>Matter <input name="matter" type="text" autocomplete="off"></label>
         <label>Section <input name="section" type="text" autocomplete="off"></label>
       </div>
       <label>Quote <textarea name="quote" rows="3"></textarea></label>
-      <label>Page of the quote <input name="pincite" type="text" autocomplete="off"></label>
+      <label data-for="case">Page of the quote <input name="pincite" type="text" autocomplete="off"></label>
       <p class="notice pincite-check" hidden>You changed the citation. Check that the page is still right for it.</p>
       <p class="preview-label"></p>
       <p class="preview"></p>

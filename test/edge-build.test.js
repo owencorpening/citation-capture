@@ -20,7 +20,9 @@ test('the Edge manifest asks only for what the package uses', () => {
 test('the Edge package has no network code or address but the CourtListener lookup', () => {
   for (const [name, data] of Object.entries(edgeFiles())) {
     if (name.endsWith('.png')) continue;
-    const code = data.toString('utf8').replace(/https:\/\/www\.courtlistener\.com\b/g, '');
+    let code = data.toString('utf8').replace(/https:\/\/www\.courtlistener\.com\b/g, '');
+    // A link the user can click to the rule for a statute's year.
+    if (name === 'popup.html') code = code.replace('<a href="https://www.law.cornell.edu/citation/2-300"', '<a');
     const comments = name === 'src/lookup.js' ? /^\s*\/\/.*$/gm : /(?!)/g;
     assert.doesNotMatch(code.replace(comments, ''), /\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|https?:\/\/|getAuthToken/, name);
     if (!['src/lookup.js', 'popup.js'].includes(name)) assert.doesNotMatch(code, /\bfetch\b|fetchFn/, name);

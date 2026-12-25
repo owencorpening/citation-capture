@@ -17,7 +17,13 @@
   </section>
 
   <form id="capture">
+    <fieldset class="type">
+      <legend>Type</legend>
+      <label><input type="radio" name="type" value="case" checked> Case</label>
+      <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
+    </fieldset>
     <p id="notice" class="notice" hidden></p>
+    <div data-for="case">
     <label>Case name <input id="caseName" type="text" autocomplete="off"></label>
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
     <div id="lookupRow" class="lookup" hidden>
@@ -33,8 +39,19 @@
       <label>Date decided <input id="dateDecided" type="text" autocomplete="off"></label>
     </div>
     <p id="courtCheck" class="notice" hidden></p>
+    </div>
+    <div data-for="statute" hidden>
+    <div class="row">
+      <label>Title <input id="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
+      <label>Section (§) <input id="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
+    </div>
+    <label>Section name <input id="sectionName" type="text" autocomplete="off"></label>
+    <label>Year of the code, if it needs one <input id="codeYear" type="text" autocomplete="off"></label>
+    <p class="hint">Leave the year blank if the section is in force and hasn't changed recently. If it was recently added or changed, or is repealed, type the year of a code with the words you cite (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, § 2-320</a>).</p>
+    <p id="yearCheck" class="notice" role="status" hidden></p>
+    </div>
     <label>Quote <textarea id="quote" rows="3" placeholder="Select a passage on the page before you open Sectionmark"></textarea></label>
-    <label>Page of the quote <input id="pincite" type="text" autocomplete="off" placeholder="444 or 444-45"></label>
+    <label data-for="case">Page of the quote <input id="pincite" type="text" autocomplete="off" placeholder="444 or 444-45"></label>
     <p id="pinciteNote" class="notice" role="status" hidden></p>
     <p id="previewLabel" class="preview-label">Bluebook-style (check before you file)</p>
     <p id="preview" class="preview"></p>
@@ -43,7 +60,7 @@
       <button type="submit" id="save" class="primary">Save</button>
       <button type="button" id="copy">Copy citation</button>
     </div>
-    <details id="short">
+    <details id="short" data-for="case">
       <summary>Short form, for later cites</summary>
     </details>
     <div id="full" class="notice" role="alert" hidden>
@@ -67,7 +84,7 @@
     </div>
   </section>
 
-  <section class="sheet" id="lookupBox">
+  <section class="sheet" id="lookupBox" data-for="case">
     <p id="lookupText"></p>
     <details id="lookupSetup" hidden>
       <summary>Turn on Look up</summary>

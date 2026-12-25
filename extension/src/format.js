@@ -371,6 +371,10 @@
   // What an unreported case's draft still needs (Indigo Book R12.4), in words
   // for the popup. Empty for a reported case, or before there is a case name.
   function missingParts(capture) {
+    if (isStatute(capture)) {
+      const { uscTitle, codeSection } = tidyStatute(capture);
+      return [!/^\d+$/.test(uscTitle) && 'title number', (!/^(§§ )?\d/.test(codeSection) || /U\.?S\.?C|C\.?F\.?R/i.test(codeSection)) && 'section number'].filter(Boolean);
+    }
     if (!squish(capture.caseName) || !isUnreported(capture)) return [];
     return [
       !normalizeDocket(capture.docketNumber) && 'docket number',
@@ -457,7 +461,54 @@
   // regional reporter, with the court: "551 P.2d 334 (Cal. 1976)".
   // An unreported case has its docket number and full date instead: "Doe v.
   // Roe, No. 12-34, 2013 WL 5811261 (D. Mass. Oct. 30, 2013)."
-  function bluebook({ caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite }) {
+  // --- federal statutes ---
+  // A capture with type 'statute' has uscTitle, codeSection, sectionName and
+  // codeYear in place of the case fields. No type means a case: captures saved
+  // before statutes were added have none.
+  function isStatute(capture) { return !!capture && capture.type === 'statute'; }
+
+  // Tidies a typed title and section: "Title 42" is 42, and "§ 1983 (a) (1)" is
+  // 1983(a)(1). A whole citation pasted in the section box fills both. "§§" is
+  // kept, since it says there is more than one section.
+  function tidyStatute({ uscTitle, codeSection }) {
+    let title = squish(uscTitle).replace(/^title\s+/i, '').replace(/^(\d+)\s*U\.?\s?S\.?\s?C\.?$/i, '$1');
+    let section = squish(codeSection).replace(/\u2013/g, '-');
+    const whole = section.match(/^(\d+)\s*U\.?\s?S\.?\s?C\.?\s*(?=§|sec|\d)(.+)$/i);
+    if (whole) { title = whole[1]; section = whole[2]; }
+    section = section.replace(/^(?:§(?!\s*§)|sections?\b|secs?\b\.?)\s*/i, '').replace(/^§\s*§\s*/, '§§ ')
+      .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '');
+    return { uscTitle: title, codeSection: section };
+  }
+
+  // Two or more sections: "§§" typed, a list ("1983, 1985"), "1981 to 1983", or
+  // a range of plain numbers ("1981-1983"). "2000e-2" is one section, and so is
+  // "1983(a), (c)".
+  function severalSections(section) {
+    if (section.startsWith('§§')) return true;
+    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^\d/.test(s)).length > 1) return true;
+    const range = section.match(/^(\d+)-(\d+)$/);
+    return !!range && Number(range[2]) > Number(range[1]);
+  }
+
+  // "42 U.S.C. § 1983". The form and the date rule are Cornell LII's Basic Legal
+  // Citation, § 2-320 (law.cornell.edu/citation/2-300, read Dec 25, 2026): no
+  // date for a provision in force that hasn't changed recently, otherwise the
+  // date of a compilation with the language cited. So the year is only ever
+  // what the user typed.
+  function statuteCitation(capture) {
+    const { uscTitle, codeSection } = tidyStatute(capture);
+    if (!uscTitle && !codeSection) return '';
+    const number = codeSection.replace(/^§§\s*/, '');
+    const year = squish(capture.codeYear).replace(/^\((.*)\)$/, '$1');
+    return [uscTitle, 'U.S.C.', number && (severalSections(codeSection) ? '§§ ' : '§ ') + number, year && '(' + year + ')'].filter(Boolean).join(' ');
+  }
+
+  // What to call a capture in a message.
+  function captureName(capture) { return isStatute(capture) ? statuteCitation(capture) : squish(capture.caseName); }
+
+  function bluebook(capture) {
+    if (isStatute(capture)) { const cite = statuteCitation(capture); return cite && cite.replace(/\.$/, '') + '.'; }
+    const { caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite } = capture;
     const name = bluebookCaseName(caseName);
     const cite = squish(regionalCitation) || squish(citation);
     const shownCourt = reporterNamesCourt(court, cite) ? '' : squish(court);
@@ -475,16 +526,19 @@
 
   // New columns go last, so a sheet someone already uses keeps its columns.
   const HEADERS = ['Timestamp', 'Case name', 'Citation', 'Regional citation', 'Court', 'Date decided',
-    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number', 'Quote', 'Pincite'];
+    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number', 'Quote', 'Pincite', 'Type'];
 
   function matterLabel(matter, section) {
     return [squish(matter), squish(section)].filter(Boolean).join(' — ');
   }
 
+  // A statute's section name and citation go in the case name and citation columns.
   function toRow(capture) {
-    return [capture.timestamp, capture.caseName, capture.citation, capture.regionalCitation, capture.court,
+    const statute = isStatute(capture);
+    return [capture.timestamp, statute ? capture.sectionName : capture.caseName, statute ? statuteCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
-      bluebook(capture), capture.docketNumber, capture.quote, capture.pincite].map((v) => (v == null ? '' : String(v)));
+      bluebook(capture), capture.docketNumber, capture.quote, capture.pincite,
+      statute ? 'Statute' : 'Case'].map((v) => (v == null ? '' : String(v)));
   }
 
   // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
@@ -502,6 +556,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
+    isStatute, tidyStatute, statuteCitation, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

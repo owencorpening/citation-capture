@@ -12,7 +12,8 @@
   // The small numbers that point to a footnote, and the arrow back from one.
   const NOTE_MARK = 'footnotemark, a.footnote, sup > a[href^="#"], a.jumpback';
   const NOTE = 'footnote, footnote_body, div.footnote, .footnotes';
-  const BLOCK = 'p, div, blockquote, li, td, h1, h2, h3, h4, h5, h6, pre, footnote, author';
+  const BLOCK = 'p, div, blockquote, li, td, h1, h2, h3, h4, h5, h6, pre, footnote, author, ' +
+    'span.heading, span.chapeau'; // the last two are Cornell LII's, each on its own line there
   const MAX_QUOTE = 10000;
 
   const FOLLOWING = 4, PRECEDING = 2; // Node.compareDocumentPosition

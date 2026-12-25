@@ -10,7 +10,12 @@
   const SHOWN = 20;
 
   const $ = (id) => document.getElementById(id);
-  const fields = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'];
+  const FIELDS = {
+    case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
+    statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
+  };
+  let type = 'case';
+  const typeNotice = { case: '', statute: 'Type the title and section.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -24,9 +29,22 @@
     $('notice').hidden = !msg;
   }
 
+  // Shows the boxes for a case or for a statute. What was typed in the others
+  // stays there, but isn't saved.
+  function setType(next) {
+    type = next;
+    document.querySelectorAll('[name=type]').forEach((r) => { r.checked = r.value === type; });
+    document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type; });
+    notice(typeNotice[type]);
+    if (type === 'case' && pinciteTyped) pinciteNote('');
+    else fillPincite();
+    updatePreview();
+  }
+
   function currentDraft() {
-    const d = {};
-    fields.forEach((f) => { d[f] = $(f).value.trim(); });
+    const d = { type };
+    FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
+    if (type === 'statute') return Object.assign(d, F.tidyStatute(d), { quote: F.squish(d.quote) });
     d.docketNumber = F.normalizeDocket(d.docketNumber);
     d.quote = F.squish(d.quote);
     d.pincite = F.normalizePincite(d.pincite);
@@ -38,9 +56,17 @@
     const missing = F.missingParts(d);
     $('preview').textContent = F.bluebook(d);
     $('previewLabel').textContent = missing.length ? 'Incomplete draft' : 'Bluebook-style (check before you file)';
-    $('missing').textContent = missing.length ? 'With no reporter citation, this still needs: ' + needs(missing) + '.' : '';
+    $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
-    short.update(d);
+    if (type === 'case') short.update(d);
+    else yearCheck(d);
+  }
+
+  // LII gives a section that is gone a name like "Omitted" or "Transferred".
+  function yearCheck({ sectionName, codeYear }) {
+    const gone = !codeYear && /^(Repealed|Omitted|Transferred|Renumbered)\b/i.test(sectionName);
+    $('yearCheck').textContent = gone ? 'This section is listed as \u201c' + sectionName + '\u201d. Check whether it is still in force. If it isn\u2019t, add the year.' : '';
+    $('yearCheck').hidden = !gone;
   }
 
   function needs(missing) {
@@ -61,6 +87,11 @@
   // The page number belongs to one reporter, so it is worked out again when the
   // citation changes. A page you typed is yours: it stays, with a reminder.
   function fillPincite() {
+    if (type === 'statute') { // no page, but say why a quote is missing
+      const long = selected && selected.selection.where === 'long' && !$('quote').value;
+      pinciteNote(long ? 'Your selection is too long to keep as a quote, so the quote is blank.' : '');
+      return;
+    }
     if (pinciteTyped) {
       if ($('pincite').value.trim()) pinciteNote('You changed the citation. Check that the page is still right for it.');
       return;
@@ -78,7 +109,7 @@
     list.textContent = '';
     captures.slice(0, SHOWN).forEach((c) => {
       const li = document.createElement('li');
-      li.textContent = F.bluebook(c);
+      li.textContent = F.bluebook(c) + (F.isStatute(c) && c.sectionName ? ' ' + c.sectionName : '');
       const meta = document.createElement('div');
       meta.className = 'meta';
       meta.textContent = [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ');
@@ -125,7 +156,7 @@
     } catch (e) { tab = null; }
     pageUrl = (tab && tab.url) || '';
     if (!tab || !/^https?:/.test(pageUrl)) {
-      notice("This page can't be read. Type the case details below.");
+      notice(typeNotice.case = "This page can't be read. Type the details below.");
       return;
     }
     try {
@@ -140,6 +171,17 @@
       });
       const data = res && res.result;
       if (!data) throw new Error('no result');
+      if (data.type === 'statute') {
+        ['uscTitle', 'codeSection', 'sectionName'].forEach((f) => { $(f).value = data[f] || ''; });
+        if (data.selection) {
+          selected = { selection: data.selection, allCitations: [] };
+          $('quote').value = data.selection.quote;
+        }
+        typeNotice.statute = data.manual ? 'No section was found on this page. Type the title and section.' : '';
+        setType('statute');
+        $(data.uscTitle ? 'codeSection' : 'uscTitle').focus();
+        return;
+      }
       const citation = F.pickCitation(data.allCitations);
       $('caseName').value = data.caseName || '';
       $('citation').value = citation;
@@ -154,20 +196,21 @@
         fillPincite();
       }
       if (data.manual) {
-        notice('Type the citation from the page. Case name and link are filled in.');
+        notice(typeNotice.case = 'Type the citation from the page. Case name and link are filled in.');
         $('citation').focus();
       } else {
         $('caseName').focus();
       }
     } catch (e) {
-      notice("This page can't be read. Type the case details below.");
+      notice(typeNotice.case = "This page can't be read. Type the details below.");
     }
   }
 
   async function onSave(ev) {
     ev.preventDefault();
     const d = currentDraft();
-    if (!d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
+    if (type === 'statute' && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
+    if (type === 'case' && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       timestamp: stamp(new Date()),
@@ -211,7 +254,7 @@
     const oldest = over[over.length - 1];
     pending = { capture, drop: oldest.id };
     $('fullText').textContent = 'Not saved yet: your list is full (' + captures.length + ' captures). Saving this one drops ' +
-      (over.length === 1 ? 'the oldest, ' : 'the ' + over.length + ' oldest, back to ') + (oldest.caseName || 'an unnamed case') + ' (' + oldest.timestamp +
+      (over.length === 1 ? 'the oldest, ' : 'the ' + over.length + ' oldest, back to ') + (F.captureName(oldest) || 'an unnamed case') + ' (' + oldest.timestamp +
       '). Export CSV first to keep a copy of everything, or delete captures you don\u2019t need in the full list.';
     $('full').hidden = false;
     setStatus('');
@@ -375,7 +418,14 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    fields.forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
+    // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both boxes.
+    ['uscTitle', 'codeSection'].forEach((id) => $(id).addEventListener('blur', () => {
+      const tidy = F.tidyStatute({ uscTitle: $('uscTitle').value, codeSection: $('codeSection').value });
+      Object.keys(tidy).forEach((f) => { if ($(f).value !== tidy[f]) $(f).value = tidy[f]; });
+      updatePreview();
+    }));
     $('court').addEventListener('input', () => courtCheck(false));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('blur', () => {

@@ -86,6 +86,6 @@ test('no short form, and why', () => {
 });
 
 test('the CSV is unchanged: no short form in it', () => {
-  assert.equal(F.HEADERS.length, 12);
+  assert.equal(F.HEADERS.length, 13);
   assert.ok(!F.HEADERS.some((h) => /short/i.test(h)));
 });

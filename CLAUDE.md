@@ -16,7 +16,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 - `extension/` — the extension (no build step; load unpacked from this folder)
   - `manifest.json`
   - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
-  - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string, CSV
+  - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string (cases and federal statutes), CSV
   - `src/shortform.js` — the short form of a citation, and the box that shows it in the popup and list
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
   - `src/lookup.js` — optional CourtListener lookup (off by default; the only code that contacts it)
@@ -44,6 +44,7 @@ npm install && npm test   # from the repo root; popup-browser.test.js needs `npx
 | Source | How it is read | Verified on a live page |
 | --- | --- | --- |
 | CourtListener | first `h1` = case name; first `h4` beside it = court; `li` starting "Citations:"; first date in the header | Yes, 2026-11-29 and 2026-12-23 (Miranda v. Arizona; State v. Grant; Brown v. Board, December only) |
+| Cornell LII, U.S. Code | `h1#page_title` = "42 U.S. Code § 1983 - Civil action ..."; no year is read | Yes, 2026-12-25 (page reader only: 42 §§ 1983, 1984, 2000e-2; 28 § 1346; a chapter page) |
 | Google Scholar | `#gsl_case_name`, `#gsl_reference`, then `document.title` ("Case, cite - Court Year - Google Scholar") | No: Scholar sent the cloud browser to a Google sign-in |
 | Westlaw / Lexis / Fastcase | case name from `.co_headtext` / `.titletext` / `.case-name`, else `document.title`; citation typed by the user | No |
 

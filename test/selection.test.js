@@ -154,5 +154,5 @@ test('page ranges keep the last two digits, or more if more changed', () => {
 test('a quote from the page is only text in the CSV', () => {
   const r = pick(['p3', '=1+1'], ['p3', 'starts.']);
   const csv = F.toCsv([{ caseName: 'Alder v. Birch', quote: r.quote, pincite: '-1' }]);
-  assert.match(csv, /,"'=1\+1 is how this paragraph starts\.","'-1"\r\n$/);
+  assert.match(csv, /,"'=1\+1 is how this paragraph starts\.","'-1","Case"\r\n$/);
 });
