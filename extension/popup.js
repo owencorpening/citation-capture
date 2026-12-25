@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const F = window.CitationFormat;
+  const O = window.CitationOscola;
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
   const Lookup = window.CitationLookup;
@@ -13,11 +14,14 @@
   const FIELDS = {
     case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
     statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
+    ukcase: ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote'],
   };
   FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
+  const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date };
   let type = 'case';
-  const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.' }; // shown while that type is chosen
+  const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.',
+    ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -31,12 +35,11 @@
     $('notice').hidden = !msg;
   }
 
-  // Shows the boxes for a case, or for a statute or regulation. What was typed in the others
-  // stays there, but isn't saved.
+  // Shows the boxes for this type. What was typed in the others stays there, but isn't saved.
   function setType(next) {
     type = next;
     document.querySelectorAll('[name=type]').forEach((r) => { r.checked = r.value === type; });
-    document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type && !(e.dataset.for === 'code' && type !== 'case'); });
+    document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = !e.dataset.for.split(' ').includes(type); });
     if (EXAMPLES[type]) [$('uscTitle').placeholder, $('codeSection').placeholder] = EXAMPLES[type];
     notice(typeNotice[type]);
     if (type === 'case' && pinciteTyped) pinciteNote('');
@@ -52,6 +55,10 @@
   function currentDraft() {
     const d = { type };
     FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
+    if (type === 'ukcase') {
+      Object.entries(UK_TIDY).forEach(([f, tidy]) => { d[f] = tidy(d[f]); });
+      return Object.assign(d, { quote: F.squish(d.quote) });
+    }
     if (type !== 'case') return Object.assign(d, F.tidyCode(d), { quote: F.squish(d.quote) });
     d.docketNumber = F.normalizeDocket(d.docketNumber);
     d.quote = F.squish(d.quote);
@@ -62,12 +69,16 @@
   function updatePreview() {
     const d = currentDraft();
     const missing = F.missingParts(d);
-    $('preview').textContent = F.bluebook(d);
-    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : 'Bluebook-style (check before you file)';
+    if (type === 'ukcase') $('preview').replaceChildren(...Saved.citationNodes(d));
+    else $('preview').textContent = F.bluebook(d);
+    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : type === 'ukcase' ? O.LABEL : 'Bluebook-style (check before you file)';
     $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
     if (type === 'case') short.update(d);
-    else {
+    else if (type === 'ukcase') {
+      $('ukCheck').textContent = O.check(d);
+      $('ukCheck').hidden = !$('ukCheck').textContent;
+    } else {
       yearCheck(d);
       $('codeCheck').textContent = F.codeCheck(d);
       $('codeCheck').hidden = !$('codeCheck').textContent;
@@ -82,7 +93,7 @@
   }
 
   function needs(missing) {
-    return missing.join(', ').replace('full date', 'full date (like Oct. 30, 2013)');
+    return missing.join(', ').replace('full date', 'full date (like Oct. 30, 2013)').replace(/^court$/, type === 'ukcase' ? 'court (like HL or CA)' : 'court');
   }
 
   // Shown when the page's court has no abbreviation rule; gone once you edit it.
@@ -122,7 +133,8 @@
     list.textContent = '';
     captures.slice(0, SHOWN).forEach((c) => {
       const li = document.createElement('li');
-      li.textContent = F.bluebook(c) + (F.isCode(c) && c.sectionName ? ' ' + c.sectionName : '');
+      if (F.isUkCase(c)) li.append(...Saved.citationNodes(c));
+      else li.textContent = F.bluebook(c) + (F.isCode(c) && c.sectionName ? ' ' + c.sectionName : '');
       const meta = document.createElement('div');
       meta.className = 'meta';
       meta.textContent = [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ');
@@ -222,8 +234,8 @@
   async function onSave(ev) {
     ev.preventDefault();
     const d = currentDraft();
-    if (type !== 'case' && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
-    if (type === 'case' && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
+    if (F.isCode(d) && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
+    if (!F.isCode(d) && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       timestamp: stamp(new Date()),
@@ -364,7 +376,8 @@
     const text = $('preview').textContent;
     if (!text) { setStatus('Nothing to copy yet.'); return; }
     try {
-      await navigator.clipboard.writeText(text);
+      if (type === 'ukcase') await Saved.put(Saved.copyOne(currentDraft())); // the name in italics
+      else await navigator.clipboard.writeText(text);
       const missing = F.missingParts(currentDraft());
       setStatus(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied.');
     } catch (e) {
@@ -431,14 +444,14 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.ukcase]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.
     ['uscTitle', 'codeSection'].forEach((id) => $(id).addEventListener('blur', () => {
       const tidy = F.tidyCode({ type, uscTitle: $('uscTitle').value, codeSection: $('codeSection').value });
       ['uscTitle', 'codeSection'].forEach((f) => { if ($(f).value !== tidy[f]) $(f).value = tidy[f]; });
-      if (type !== 'case' && tidy.type !== type) moveTo(tidy.type);
+      if (F.isCode({ type }) && tidy.type !== type) moveTo(tidy.type);
       else updatePreview();
     }));
     $('court').addEventListener('input', () => courtCheck(false));
@@ -455,6 +468,7 @@
       const tidy = F.normalizeCitation($(id).value);
       if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
     }));
+    Object.entries(UK_TIDY).forEach(([id, tidy]) => $(id).addEventListener('blur', () => { $(id).value = tidy($(id).value); updatePreview(); }));
     $('docketNumber').addEventListener('blur', () => { $('docketNumber').value = F.normalizeDocket($('docketNumber').value); });
     $('pincite').addEventListener('blur', () => { $('pincite').value = F.normalizePincite($('pincite').value); });
     $('capture').addEventListener('submit', onSave);
