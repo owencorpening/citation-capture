@@ -7,8 +7,8 @@
   const Short = window.CitationShortForm;
   const $ = (id) => document.getElementById(id);
   const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
-  const STATUTE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
-  const fieldsOf = (c) => (F.isStatute(c) ? STATUTE_FIELDS : CASE_FIELDS);
+  const CODE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
+  const fieldsOf = (c) => (F.isCode(c) ? CODE_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite };
 
   let captures = [];
@@ -59,7 +59,7 @@
     name.textContent = parts.name;
     cite.append(name, parts.rest);
     li.append(cite);
-    if (F.isStatute(c) && c.sectionName) li.append(line('section-name', c.sectionName));
+    if (F.isCode(c) && c.sectionName) li.append(line('section-name', c.sectionName));
     li.append(line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
     if (c.quote) li.append(line('quote', '\u201c' + c.quote + '\u201d'));
     const missing = F.missingParts(c);
@@ -67,7 +67,7 @@
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
     const shortButton = button('Short form', c, onShort);
-    buttons.append(button('Copy', c, onCopy), ...(F.isStatute(c) ? [] : [shortButton]), button('Edit', c, openEditor), button('Delete', c, onDelete));
+    buttons.append(button('Copy', c, onCopy), ...(F.isCode(c) ? [] : [shortButton]), button('Edit', c, openEditor), button('Delete', c, onDelete));
     li.append(buttons);
     const open = !!short && short.id === c.id;
     shortButton.setAttribute('aria-expanded', open);
@@ -168,9 +168,10 @@
     const form = $('editor').content.firstElementChild.cloneNode(true);
     const original = {};
     const fields = fieldsOf(c);
-    const type = F.isStatute(c) ? 'statute' : 'case';
-    form.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type; });
+    const type = F.isCode(c) ? c.type : 'case';
+    form.querySelectorAll('[data-for]').forEach((e) => { e.hidden = (e.dataset.for === 'case') !== (type === 'case'); });
     fields.forEach((f) => { original[f] = c[f] || ''; form.elements[f].value = original[f]; });
+    if (type !== 'case') original.type = type;
     editing = { id: c.id, type, fields, original, form };
     form.querySelector('.in-sheet').hidden = !c.synced;
     form.addEventListener('input', () => preview(form));
@@ -179,7 +180,8 @@
       if (!editing) return;
       if (tidy) ev.target.value = tidy(ev.target.value);
       else if (ev.target.name === 'uscTitle' || ev.target.name === 'codeSection') {
-        const v = values(form); // a pasted "42 U.S.C. § 1983" fills both boxes
+        const v = values(form); // a pasted "42 U.S.C. § 1983" fills both boxes, and may change the type
+        editing.type = v.type;
         form.elements.uscTitle.value = v.uscTitle;
         form.elements.codeSection.value = v.codeSection;
       } else return;
@@ -197,7 +199,7 @@
   function values(form) {
     const v = { type: editing.type };
     editing.fields.forEach((f) => { const s = form.elements[f].value.trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
-    return F.isStatute(v) ? Object.assign(v, F.tidyStatute(v)) : v;
+    return F.isCode(v) ? Object.assign(v, F.tidyCode(v)) : v;
   }
 
   function preview(form) {
@@ -206,6 +208,9 @@
     const was = editing.original;
     form.querySelector('.pincite-check').hidden = !v.pincite || v.pincite !== was.pincite ||
       (v.citation === was.citation && v.regionalCitation === was.regionalCitation);
+    const check = form.querySelector('.code-check');
+    check.textContent = F.isCode(v) ? F.codeCheck(v) : '';
+    check.hidden = !check.textContent;
     form.querySelector('.preview').textContent = F.bluebook(v);
     form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : 'Bluebook-style (check before you file)';
   }
@@ -222,11 +227,12 @@
     const { id, type, fields, original, form } = editing;
     const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
     const v = values(form);
-    if (type === 'statute' && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
+    if (type !== 'case' && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
     if (type === 'case' && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
     // Only what was changed here is written, so another window's change to
     // another field stays. The same field changed in both: ask.
     const mine = fields.filter((f) => v[f] !== original[f]);
+    if (type !== 'case' && v.type !== original.type) mine.push('type');
     let found = null;
     let clash = [];
     captures = await Saved.change((list) => {

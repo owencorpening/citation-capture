@@ -10,7 +10,8 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - Select a passage before you open Sectionmark and it is saved with the case. On CourtListener opinions with page numbers, the page is filled in too. (#38)
 - Look up a typed citation on CourtListener, with your own token. Off until you turn it on. (#39)
 - Copy the short form of a citation for later cites (*Miranda*, 384 U.S. at 444.), from the popup or the full list. You can change the name first, and a missing page is left as a blank.
-- Federal statutes: on Cornell LII's U.S. Code pages the title, section and section name are filled in, with a draft such as 42 U.S.C. § 1983. On any other page, choose Statute and type it. State codes and the C.F.R. aren't covered. The CSV gets a last column, Type.
+- Federal regulations: on Cornell LII's C.F.R. pages the title, section (or whole part) and name are filled in, with a draft such as 29 C.F.R. § 1604.11 or 29 C.F.R. pt. 1604. On any other page, choose Regulation and type it. A U.S. Code or C.F.R. citation pasted in the wrong box moves to the right one. The CSV's Type says Regulation; its columns are the same. State regulations and the Federal Register aren't covered.
+- Federal statutes: on Cornell LII's U.S. Code pages the title, section and section name are filled in, with a draft such as 42 U.S.C. § 1983. On any other page, choose Statute and type it. State codes aren't covered. The CSV gets a last column, Type.
 
 ## 0.2.0
 

@@ -6,7 +6,8 @@ Sectionmark v1 is a free Chrome extension (Manifest V3) that logs the case on th
 
 - **Capture:** the toolbar button or Alt+Shift+C reads case name, citation, court, date and docket number from the page and shows them in an editable confirm box.
 - **Quote and page:** a passage selected before the popup opens fills an editable Quote box (`src/selection.js`). On CourtListener the page (pincite) comes from the last page number before the selection in the same opinion, never from the scroll position. `findPincite` in `src/format.js` fills it only when that numbering starts 0 to 10 pages into the cited citation and more than 50 pages from fitting any other listed one, the numbers never go down, and none is missing around the passage. Otherwise it is blank and the popup says why. Blank with the quote kept: footnotes, WL and LEXIS cites, other sites. Both blank: outside an opinion, or across two. A dissent or concurrence with its own heading is filled in and named. Changing the citation works the page out again unless the user typed it.
-- **Federal statutes:** on Cornell LII's U.S. Code section pages the popup switches to Statute and reads the title, section and section name from the page's h1; on any page the user can choose Statute and type them. The draft is `42 U.S.C. § 1983.`, with "§§" for more than one section. The form and the year rule are Cornell LII's Basic Legal Citation, § 2-320 (law.cornell.edu/citation/2-300, read Dec 25, 2026): no date for a provision in force and not recently changed, so the year is only ever typed. Stored with `type: 'statute'`; a capture with no type is a case. Case-only boxes, Look up and the short form are hidden. Out of scope: state codes, the C.F.R., U.S. Code appendices, U.S.C.A. and U.S.C.S.
+- **Federal statutes:** on Cornell LII's U.S. Code section pages the popup switches to Statute and reads the title, section and section name from the page's h1; on any page the user can choose Statute and type them. The draft is `42 U.S.C. § 1983.`, with "§§" for more than one section. The form and the year rule are Cornell LII's Basic Legal Citation, § 2-320 (law.cornell.edu/citation/2-300, read Dec 25, 2026): no date for a provision in force and not recently changed, so the year is only ever typed. Stored with `type: 'statute'`; a capture with no type is a case. Case-only boxes, Look up and the short form are hidden. Out of scope: state codes, U.S. Code appendices, U.S.C.A. and U.S.C.S.
+- **Federal regulations:** the same boxes, list and exports for the C.F.R., stored with `type: 'regulation'` and the statute's field names. LII's section pages (`29 CFR § 1604.11 - ...`) and part pages (`29 CFR Part 1604 - ...`) are read; a subpart or chapter page gives the title only. Drafts: `29 C.F.R. § 1604.11.`, `29 C.F.R. pt. 1604.` and `50 C.F.R. pts. 223, 226.` The form and the year rule are Basic Legal Citation, § 2-410 (law.cornell.edu/citation/2-400); "pt." and "pts." are from Cornell University Library's guide (guides.library.cornell.edu/citing_us_gov_docs/rulesRegulations), both read Dec 25, 2026. The year is only ever typed. A pasted citation's own code decides the type, in the case boxes too; a number that only looks like the other code is flagged, not changed. Title 26 gets a note that Treasury regulations are often cited as Treas. Reg. (Indigo Book, R20.2); that form isn't drafted. Out of scope: state regulations, the Federal Register, C.F.R. appendices.
 - **Matter tagging:** the popup holds the current matter and section. They persist until you change them.
 - **Log:** Save keeps the capture in the browser (up to 500; the popup shows the latest 20). At 500, Save drops nothing until the user picks: export, drop the oldest, or don't save. If Google Sheets is switched on and you have signed in, it also appends a row to a "Sectionmark" sheet the extension created in your Drive.
 - **Saved list:** `list.html`, linked from the popup, shows every capture, with Copy, Edit, Delete (with Undo) and a matter filter. Export CSV and Copy list there cover what the filter shows; "this matter" means the same text once spaces are tidied, and captures with no matter are their own group. Copy list puts rich text (case names in italics) and plain text on the clipboard, grouped by brief section in the order captured. An edit keeps the capture's id and date and never changes a sheet row; the page says so.
@@ -22,6 +23,7 @@ The old Apps Script and bookmarklet design is a possible later do-it-yourself op
 | Source | What is read automatically | What you type | Checked on a live page |
 | --- | --- | --- | --- |
 | CourtListener | Case name, citation, court, date, docket number | Nothing, unless a field is wrong | Yes, two cases on Nov 29 and three on Dec 23, 2026; the docket number no |
+| Cornell LII, C.F.R. | Title, section or part, name | Subsections; a year if it needs one | Page and quote readers only, five pages on Dec 25, 2026 |
 | Cornell LII, U.S. Code | Title, section, section name | Subsections; a year if it needs one | Page reader only, five pages on Dec 25, 2026 |
 | Google Scholar | Case name, citation, court, year | Nothing, unless a field is wrong | No |
 | Westlaw, Lexis, Fastcase | Case name (page title fallback), URL | Citation, court, date | No |
@@ -45,9 +47,9 @@ A typed citation is tidied when you leave the box (`384 us 436` becomes `384 U.S
 | J | Docket number |
 | K | Quote |
 | L | Pincite |
-| M | Type (Case or Statute) |
+| M | Type (Case, Statute or Regulation) |
 
-A statute puts its section name in B and its citation in C, and leaves the case-only columns empty.
+A statute or regulation puts its section name in B and its citation in C, and leaves the case-only columns empty.
 
 New columns go last, so a sheet already in use keeps its columns.
 
@@ -95,7 +97,7 @@ The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.google
 
 ## Not checked yet
 
-- The full extension on a live Cornell LII page. The page and quote readers were run on five live pages; the popup has run only on pages written by hand (`test/fixtures/lii-*.html`).
+- The full extension on a live Cornell LII page. The page and quote readers were run on five live U.S. Code pages and five live C.F.R. pages; the popup has run only on pages written by hand (`test/fixtures/lii-*.html`).
 - Look up against the real CourtListener, and the browser's own permission question. The tests use stand-ins for both.
 - The quote and page on live CourtListener opinions. `test/selection.test.js` uses a page written by hand from CourtListener's public source. The live check (10 opinions with page numbers, 5 without) is on issue #32.
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.

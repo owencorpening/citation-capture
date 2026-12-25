@@ -661,3 +661,102 @@ test('an LII page with no section leaves the boxes blank, and an omitted section
     await second.fill('#codeYear', '1946');
     assert.equal(await second.isVisible('#yearCheck'), false);
   }));
+
+// --- federal regulations ---
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a regulation on Cornell LII, saved, edited, filtered, copied, exported and deleted`, { skip, timeout: 90000 }, () => withList(
+    [{ id: '2', type: 'statute', uscTitle: '42', codeSection: '1983', sectionName: 'Civil action', codeYear: '', timestamp: '2026-12-01 09:00', matter: 'Roe' }, old(1, { matter: 'Roe' })],
+    async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await popupOn(popup, 'lii-cfr-section.html', 'https://www.law.cornell.edu/cfr/text/29/1604.11', '#words');
+      await popup.waitForFunction(() => document.getElementById('preview').textContent === '29 C.F.R. § 1604.11.');
+      for (const id of CASE_ONLY) assert.equal(await popup.isVisible(id), false, id);
+      assert.deepEqual([await popup.isChecked('[value=regulation]'), await popup.inputValue('#sectionName'), await popup.inputValue('#codeYear'), await popup.inputValue('#quote')],
+        [true, 'Sexual harassment', '', 'with words to select']);
+      assert.equal(await popup.isVisible('a[href$="/2-400"]'), true);
+      assert.equal(await popup.isVisible('a[href$="/2-300"]'), false);
+      if (process.env.SHOT_REGULATION) await popup.screenshot({ path: process.env.SHOT_REGULATION, fullPage: true });
+      await popup.fill('#codeSection', '1604.11 (a)');
+      await popup.fill('#matter', 'Smith');
+      await popup.click('#save');
+      await says(popup, /^Saved/);
+      const [c] = await stored(popup);
+      assert.deepEqual([c.type, c.uscTitle, c.codeSection, c.quote, c.caseName, c.url],
+        ['regulation', '29', '1604.11(a)', 'with words to select', undefined, 'https://www.law.cornell.edu/cfr/text/29/1604.11']);
+
+      const li = `li[data-id="${c.id}"]`;
+      await list.waitForSelector(li);
+      assert.match(await list.textContent(li), /^29 C\.F\.R\. § 1604\.11\(a\)\.Sexual harassment/);
+      assert.match(await list.textContent('li[data-id="2"]'), /^42 U\.S\.C\. § 1983\.Civil action/);
+      assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
+      await list.click(li + ' [data-action=copy]');
+      await says(list, /^Copied/);
+      assert.equal((await clipboard(list)).text, '29 C.F.R. § 1604.11(a).');
+
+      await list.click(li + ' [data-action=edit]');
+      await list.fill('.editor [name=codeSection]', '1983');
+      assert.match(await list.textContent('.editor .code-check'), /choose Statute/);
+      await list.fill('.editor [name=codeSection]', 'part 1604');
+      assert.equal(await list.isVisible('.editor .code-check'), false);
+      await list.fill('.editor [name=codeYear]', '2025');
+      await list.keyboard.press('Enter');
+      await says(list, /^Changes saved/);
+      assert.deepEqual((await stored(list)).map((x) => [x.type, x.codeSection]), [['regulation', 'pt. 1604'], ['statute', '1983'], [undefined, undefined]]);
+
+      await list.selectOption('#matterFilter', 'm:Smith');
+      const { rows } = await csv(list, '#export');
+      assert.equal(rows.length, 2);
+      assert.match(rows[1], /,"Sexual harassment","29 C\.F\.R\. pt\. 1604 \(2025\)","","","","Smith",.*"with words to select","","Regulation"$/);
+
+      // A saved regulation that should have been a statute.
+      await list.click(li + ' [data-action=edit]');
+      await list.fill('.editor [name=codeSection]', '42 U.S.C. § 1985');
+      await list.press('.editor [name=codeSection]', 'Tab');
+      await list.click('.editor [type=submit]');
+      await says(list, /^Changes saved/);
+      assert.deepEqual((await stored(list)).slice(0, 1).map((x) => [x.type, x.uscTitle, x.codeSection]), [['statute', '42', '1985']]);
+
+      await list.click(li + ' [data-action=delete]');
+      await says(list, /^Deleted 42 U\.S\.C\. § 1985/);
+      assert.deepEqual((await stored(list)).map((x) => x.id), ['2', '1']);
+    }, ext));
+}
+
+test('U.S. Code and C.F.R. citations in the wrong box move or are flagged', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ popup }) => {
+    const boxes = async () => [await popup.isChecked('[value=regulation]'), await popup.inputValue('#uscTitle'), await popup.inputValue('#codeSection'), await popup.textContent('#preview')];
+    await popup.fill('#citation', '29 CFR 1604.11');
+    await popup.press('#citation', 'Tab');
+    assert.deepEqual(await boxes(), [true, '29', '1604.11', '29 C.F.R. § 1604.11.']);
+    assert.match(await popup.textContent('#notice'), /^Moved to Regulation/);
+    await popup.fill('#codeSection', '42 U.S.C. § 1983');
+    await popup.press('#codeSection', 'Tab');
+    assert.deepEqual(await boxes(), [false, '42', '1983', '42 U.S.C. § 1983.']);
+    assert.match(await popup.textContent('#notice'), /^Moved to Statute/);
+    await popup.fill('#codeSection', '1604.11');
+    assert.match(await popup.textContent('#codeCheck'), /choose Regulation/);
+    await popup.check('[value=regulation]');
+    assert.equal(await popup.isVisible('#codeCheck'), false);
+    await popup.fill('#codeSection', '');
+    await popup.click('#save');
+    await says(popup, /^Add a section number first/);
+    await popup.check('[value=case]');
+    assert.equal(await popup.inputValue('#citation'), '');
+    await popup.fill('#citation', '384 us 436');
+    await popup.press('#citation', 'Tab');
+    assert.equal(await popup.inputValue('#citation'), '384 U.S. 436');
+    // Saved with Enter, before the box is left: the type still follows the citation.
+    await popup.check('[value=statute]');
+    await popup.fill('#codeSection', '29 C.F.R. pt. 1604');
+    await popup.press('#codeSection', 'Enter');
+    await says(popup, /^Saved/);
+    const [c] = await stored(popup);
+    assert.deepEqual([c.type, c.uscTitle, c.codeSection], ['regulation', '29', 'pt. 1604']);
+  }));
+
+test('an LII subpart page gives the title only', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ popup }) => {
+    await popupOn(popup, 'lii-cfr-subpart.html', 'https://www.law.cornell.edu/cfr/text/40/part-60/subpart-A');
+    await popup.waitForFunction(() => /No section was found/.test(document.getElementById('notice').textContent));
+    assert.deepEqual([await popup.isChecked('[value=regulation]'), await popup.inputValue('#uscTitle'), await popup.inputValue('#codeSection'), await popup.inputValue('#sectionName')], [true, '40', '', '']);
+  }));

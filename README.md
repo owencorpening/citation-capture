@@ -49,6 +49,8 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 **Supported: the U.S. Code on Cornell LII** (law.cornell.edu/uscode). The extension fills in the title, section and section name. See [Federal Statutes](#federal-statutes).
 
+**Supported: the C.F.R. on Cornell LII** (law.cornell.edu/cfr). It fills in the title, section or part, and name. See [Federal Regulations](#federal-regulations).
+
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
 **Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
@@ -67,9 +69,25 @@ On a U.S. Code section page at [Cornell LII](https://www.law.cornell.edu/uscode/
 - **The year** is left blank, and you add one only if it's needed. Cornell LII's Basic Legal Citation says no date is needed for a provision in force that hasn't changed recently. One that has been repealed or amended, or was only recently enacted or revised, takes the date of a code that contains the words you cite ([§ 2-320](https://www.law.cornell.edu/citation/2-300), read December 25, 2026). Sectionmark never takes a year from the page. It can't tell whether a section has changed, but it does warn you when LII lists one as "Omitted", "Transferred" or "Repealed".
 - **What can't be read is left blank.** A chapter page gives the title only, and an appendix page gives nothing.
 - **Saved with your cases:** a statute goes in the same list, keeps its selected quote, and can be edited, copied, filtered and deleted the same way. It has no court, docket number, page, Look up or short form.
-- **Not covered:** state codes, the C.F.R., U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
+- **Not covered:** state codes, U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
 
 The page reader was run on five live LII pages on December 25, 2026. The whole extension, from the toolbar button, hasn't been run there yet. As with cases, the citation is a draft: check it before you file.
+
+---
+
+## Federal Regulations
+
+On a C.F.R. section page at [Cornell LII](https://www.law.cornell.edu/cfr/text), the popup opens as a **Regulation**, with a draft such as *29 C.F.R. § 1604.11.* On any other page, choose **Regulation** and type the title and section. It is saved, edited, copied, filtered and exported the same way as a statute.
+
+- **Subsections and several sections** work as they do for a statute: `1604.11(a)`, or `1604.10, 1604.11` for "§§".
+- **A whole part:** type `pt. 1604` for *29 C.F.R. pt. 1604*, or `pts. 223, 226` for more than one. LII's part pages fill this in. ([Cornell University Library's guide](https://guides.library.cornell.edu/citing_us_gov_docs/rulesRegulations).)
+- **The year** is left blank for you to add if it's needed, never read from the page. Cornell LII's rule is the same as for statutes: none for a regulation in force that hasn't changed recently ([§ 2-410](https://www.law.cornell.edu/citation/2-400)). Other guides always give one, including the [Indigo Book](https://law.resource.org/pub/us/code/blue/IndigoBook.html) (R19.1), so check what your court wants.
+- **The wrong box:** paste a C.F.R. citation as a statute or a case, or a U.S. Code one as a regulation, and it moves to the right type. If only the number looks wrong, such as `1604.11` as a statute, you get a warning.
+- **Treasury regulations** (Title 26) are often cited as *Treas. Reg.* instead. The popup reminds you, but doesn't draft that form.
+- **What can't be read is left blank.** A subpart, chapter or appendix page gives the title only.
+- **Not covered:** state regulations, the Federal Register and C.F.R. appendices.
+
+The page and quote readers were run on five live LII pages on December 25, 2026. The whole extension hasn't been run there yet.
 
 ---
 
@@ -145,9 +163,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case or Statute) |
+| M | Type (Case, Statute or Regulation) |
 
-For a statute, column B is the section name, column C is the citation, and the columns that apply only to cases are empty.
+For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 
@@ -299,7 +317,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes on Cornell LII. You can type in a case or a federal statute from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
+Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or a federal regulation from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 

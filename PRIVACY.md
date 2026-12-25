@@ -8,13 +8,13 @@ This policy covers the Sectionmark browser extension published at Microsoft Edge
 
 ## What it reads, and when
 
-Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. On a U.S. Code page at Cornell LII it reads the title, section and section name instead. If you selected a passage first, it also reads that passage and the page numbers in the opinion. It can't read pages in the background.
+Only the tab you are looking at, and only when you open Sectionmark by clicking its button or using its keyboard shortcut. From that page it reads the case name, citations, court, decision date, docket number, page title and page address. On a U.S. Code or C.F.R. page at Cornell LII it reads the title, section and section name instead. If you selected a passage first, it also reads that passage and the page numbers in the opinion. It can't read pages in the background.
 
 ## What it stores, and where
 
 These are stored on your computer, in Microsoft Edge's extension storage:
 
-- **Each case or statute you save:** the case name, citations, court, date and docket number (or the statute's title, section, section name and year), the quote and its page if there is one, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 captures.
+- **Each case, statute or regulation you save:** the case name, citations, court, date and docket number (or the statute's or regulation's title, section, section name and year), the quote and its page if there is one, the page address, the time you saved it, and the matter and section you typed. It keeps up to 500 captures.
 - **The matter and section** you typed last, so they are there next time.
 - **Your CourtListener token**, only if you turn on Look up. It isn't synced to other devices and isn't in the CSV.
 
