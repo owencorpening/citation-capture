@@ -100,7 +100,8 @@
       for (let sib = el.previousElementSibling; sib; sib = sib.previousElementSibling) {
         if (!sib.matches('.opinion-section-title')) continue;
         const heading = sib.textContent.replace(/\s+/g, ' ').trim();
-        return /dissent|concur|in part/i.test(heading) ? heading : '';
+        // Only the kind counts, not the judge's name after "by".
+        return /dissent|concur|in part/i.test(heading.replace(/ by .*$/, '')) ? heading : '';
       }
     }
     return '';

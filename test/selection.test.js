@@ -156,3 +156,12 @@ test('a quote from the page is only text in the CSV', () => {
   const csv = F.toCsv([{ caseName: 'Alder v. Birch', quote: r.quote, pincite: '-1' }]);
   assert.match(csv, /,"'=1\+1 is how this paragraph starts\.","'-1","Case"\r\n$/);
 });
+
+// Seen live on 2026-12-25: CourtListener ran "Kirsch" and "concurs" together into one judge's name.
+test('a judge\u2019s name with "concur" in it doesn\u2019t make the court\u2019s opinion a separate one', () => {
+  const doc = load('courtlistener-recent.html', URL);
+  select(doc, ['lead', 'The motion'], ['lead', 'below.']);
+  assert.equal(readSelection(doc, 'courtlistener').heading, '');
+  doc.querySelector('.opinion-section-title').textContent = 'Concurrence Opinion by Roe';
+  assert.equal(readSelection(doc, 'courtlistener').heading, 'Concurrence Opinion by Roe');
+});

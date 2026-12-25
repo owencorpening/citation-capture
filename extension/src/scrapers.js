@@ -52,16 +52,17 @@
   }
 
   // CourtListener opinion page, as seen on Nov 29, 2026: the case name is the
-  // page's h1, the court is the h4 beside it, one li reads "Citations: ..." and
+  // page's h1, the court is the h4 beside it, one li reads "Citations: ..."
+  // ("None known" on recent opinions, seen Dec 25, 2026) and
   // another "Docket Number: ..." ("Unknown" when CourtListener has none), and the date filed sits at the top of the same header box.
   function scrapeCourtListener(doc) {
     const h1 = doc.querySelector('h1#case-name') || doc.querySelector('h1');
     const box = h1 ? h1.parentElement : null;
     const court = box ? text(box.querySelector('h4')) : '';
     const items = Array.from(doc.querySelectorAll('li')).map(text);
-    const citeLine = items.find((t) => /^Citations:/.test(t));
+    const cites = (items.find((t) => /^Citations:/.test(t)) || '').replace(/^Citations:\s*/, '');
     const docket = (items.find((t) => /^Docket Numbers?:/.test(t)) || '').replace(/^Docket Numbers?:\s*/, '');
-    const allCitations = citeLine ? splitCitations(citeLine.replace(/^Citations:\s*/, '')) : [];
+    const allCitations = /^none known$/i.test(cites) ? [] : splitCitations(cites);
     const dateMatch = box ? text(box).match(MONTH_DATE) : null;
     return {
       caseName: text(h1) || cleanTitle(doc.title),
