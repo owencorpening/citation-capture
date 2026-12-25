@@ -1,0 +1,431 @@
+{
+  "about": "The 20 cases for the live check of Google Scholar and Justia (issue #30). Names, citations, courts and dates were read from CourtListener's REST API (v4 search, by citation) on 2026-12-25; 'courts' is the Bluebook abbreviation of the court it gives. 'names' and 'citations' list every accepted form, the first being the one shown. Nothing here was read from Scholar or Justia.",
+  "cases": [
+    {
+      "id": "lc01",
+      "kind": "federal",
+      "names": [
+        "Marbury v. Madison"
+      ],
+      "citations": [
+        "5 U.S. 137"
+      ],
+      "courts": [
+        "U.S."
+      ],
+      "year": 1803,
+      "source": "https://www.courtlistener.com/opinion/84759/marbury-v-madison/",
+      "courtlistener": {
+        "court": "Supreme Court of the United States",
+        "dateFiled": "1803-02-24"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Marbury+v.+Madison%2C+5+U.S.+137",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%225+U.S.+137%22+Marbury+v.+Madison"
+    },
+    {
+      "id": "lc02",
+      "kind": "federal",
+      "names": [
+        "Erie Railroad v. Tompkins"
+      ],
+      "citations": [
+        "304 U.S. 64"
+      ],
+      "courts": [
+        "U.S."
+      ],
+      "year": 1938,
+      "source": "https://www.courtlistener.com/opinion/103012/erie-railroad-v-tompkins/",
+      "courtlistener": {
+        "court": "Supreme Court of the United States",
+        "dateFiled": "1938-04-25"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Erie+Railroad+v.+Tompkins%2C+304+U.S.+64",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22304+U.S.+64%22+Erie+Railroad+v.+Tompkins"
+    },
+    {
+      "id": "lc03",
+      "kind": "federal",
+      "names": [
+        "International Shoe Co. v. Washington"
+      ],
+      "citations": [
+        "326 U.S. 310"
+      ],
+      "courts": [
+        "U.S."
+      ],
+      "year": 1945,
+      "source": "https://www.courtlistener.com/opinion/104200/international-shoe-co-v-washington/",
+      "courtlistener": {
+        "court": "Supreme Court of the United States",
+        "dateFiled": "1945-12-03"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=International+Shoe+Co.+v.+Washington%2C+326+U.S.+310",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22326+U.S.+310%22+International+Shoe+Co.+v.+Washington"
+    },
+    {
+      "id": "lc04",
+      "kind": "federal",
+      "names": [
+        "Obergefell v. Hodges"
+      ],
+      "citations": [
+        "576 U.S. 644"
+      ],
+      "courts": [
+        "U.S."
+      ],
+      "year": 2015,
+      "source": "https://www.courtlistener.com/opinion/2812209/obergefell-v-hodges/",
+      "courtlistener": {
+        "court": "Supreme Court of the United States",
+        "dateFiled": "2015-06-26"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Obergefell+v.+Hodges%2C+576+U.S.+644",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22576+U.S.+644%22+Obergefell+v.+Hodges"
+    },
+    {
+      "id": "lc05",
+      "kind": "federal",
+      "names": [
+        "United States v. Carroll Towing Co."
+      ],
+      "citations": [
+        "159 F.2d 169"
+      ],
+      "courts": [
+        "2d Cir."
+      ],
+      "year": 1947,
+      "source": "https://www.courtlistener.com/opinion/1565896/united-states-v-carroll-towing-co/",
+      "courtlistener": {
+        "court": "Court of Appeals for the Second Circuit",
+        "dateFiled": "1947-01-09"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=United+States+v.+Carroll+Towing+Co.%2C+159+F.2d+169",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22159+F.2d+169%22+United+States+v.+Carroll+Towing+Co."
+    },
+    {
+      "id": "lc06",
+      "kind": "federal",
+      "names": [
+        "ProCD, Inc. v. Zeidenberg"
+      ],
+      "citations": [
+        "86 F.3d 1447"
+      ],
+      "courts": [
+        "7th Cir."
+      ],
+      "year": 1996,
+      "source": "https://www.courtlistener.com/opinion/720542/procd-inc-v-zeidenberg/",
+      "courtlistener": {
+        "court": "Court of Appeals for the Seventh Circuit",
+        "dateFiled": "1996-06-20"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=ProCD%2C+Inc.+v.+Zeidenberg%2C+86+F.3d+1447",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%2286+F.3d+1447%22+ProCD%2C+Inc.+v.+Zeidenberg"
+    },
+    {
+      "id": "lc07",
+      "kind": "federal",
+      "names": [
+        "Authors Guild v. Google, Inc."
+      ],
+      "citations": [
+        "804 F.3d 202"
+      ],
+      "courts": [
+        "2d Cir."
+      ],
+      "year": 2015,
+      "source": "https://www.courtlistener.com/opinion/3124896/authors-guild-v-google-inc/",
+      "courtlistener": {
+        "court": "Court of Appeals for the Second Circuit",
+        "dateFiled": "2015-10-16"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Authors+Guild+v.+Google%2C+Inc.%2C+804+F.3d+202",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22804+F.3d+202%22+Authors+Guild+v.+Google%2C+Inc."
+    },
+    {
+      "id": "lc08",
+      "kind": "federal",
+      "names": [
+        "Oracle America, Inc. v. Google Inc."
+      ],
+      "citations": [
+        "750 F.3d 1339"
+      ],
+      "courts": [
+        "Fed. Cir."
+      ],
+      "year": 2014,
+      "source": "https://www.courtlistener.com/opinion/2673149/oracle-america-inc-v-google-inc/",
+      "courtlistener": {
+        "court": "Court of Appeals for the Federal Circuit",
+        "dateFiled": "2014-05-09"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Oracle+America%2C+Inc.+v.+Google+Inc.%2C+750+F.3d+1339",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22750+F.3d+1339%22+Oracle+America%2C+Inc.+v.+Google+Inc."
+    },
+    {
+      "id": "lc09",
+      "kind": "federal",
+      "names": [
+        "Zubulake v. UBS Warburg LLC"
+      ],
+      "citations": [
+        "220 F.R.D. 212"
+      ],
+      "courts": [
+        "S.D.N.Y."
+      ],
+      "year": 2003,
+      "source": "https://www.courtlistener.com/opinion/8754508/zubulake-v-ubs-warburg-llc/",
+      "courtlistener": {
+        "court": "District Court, S.D. New York",
+        "dateFiled": "2003-10-22"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Zubulake+v.+UBS+Warburg+LLC%2C+220+F.R.D.+212",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22220+F.R.D.+212%22+Zubulake+v.+UBS+Warburg+LLC"
+    },
+    {
+      "id": "lc10",
+      "kind": "federal",
+      "names": [
+        "Kitzmiller v. Dover Area School District"
+      ],
+      "citations": [
+        "400 F. Supp. 2d 707"
+      ],
+      "courts": [
+        "M.D. Pa."
+      ],
+      "year": 2005,
+      "source": "https://www.courtlistener.com/opinion/2414073/kitzmiller-v-dover-area-school-district/",
+      "courtlistener": {
+        "court": "District Court, M.D. Pennsylvania",
+        "dateFiled": "2005-12-20"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Kitzmiller+v.+Dover+Area+School+District%2C+400+F.+Supp.+2d+707",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22400+F.+Supp.+2d+707%22+Kitzmiller+v.+Dover+Area+School+District"
+    },
+    {
+      "id": "lc11",
+      "kind": "state",
+      "names": [
+        "Palsgraf v. Long Island R.R. Co."
+      ],
+      "citations": [
+        "248 N.Y. 339",
+        "162 N.E. 99"
+      ],
+      "courts": [
+        "N.Y."
+      ],
+      "year": 1928,
+      "source": "https://www.courtlistener.com/opinion/3602780/palsgraf-v-long-island-rr-co/",
+      "courtlistener": {
+        "court": "New York Court of Appeals",
+        "dateFiled": "1928-05-29"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Palsgraf+v.+Long+Island+R.R.+Co.%2C+248+N.Y.+339",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22248+N.Y.+339%22+Palsgraf+v.+Long+Island+R.R.+Co."
+    },
+    {
+      "id": "lc12",
+      "kind": "state",
+      "names": [
+        "Escola v. Coca Cola Bottling Co."
+      ],
+      "citations": [
+        "24 Cal. 2d 453",
+        "150 P.2d 436"
+      ],
+      "courts": [
+        "Cal."
+      ],
+      "year": 1944,
+      "source": "https://www.courtlistener.com/opinion/1210011/escola-v-coca-cola-bottling-co/",
+      "courtlistener": {
+        "court": "California Supreme Court",
+        "dateFiled": "1944-07-05"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Escola+v.+Coca+Cola+Bottling+Co.%2C+24+Cal.+2d+453",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%2224+Cal.+2d+453%22+Escola+v.+Coca+Cola+Bottling+Co."
+    },
+    {
+      "id": "lc13",
+      "kind": "state",
+      "names": [
+        "Lucy v. Zehmer"
+      ],
+      "citations": [
+        "196 Va. 493",
+        "84 S.E.2d 516"
+      ],
+      "courts": [
+        "Va."
+      ],
+      "year": 1954,
+      "source": "https://www.courtlistener.com/opinion/1305339/lucy-v-zehmer/",
+      "courtlistener": {
+        "court": "Supreme Court of Virginia",
+        "dateFiled": "1954-11-22"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Lucy+v.+Zehmer%2C+196+Va.+493",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22196+Va.+493%22+Lucy+v.+Zehmer"
+    },
+    {
+      "id": "lc14",
+      "kind": "state",
+      "names": [
+        "Kerrigan v. Commissioner of Public Health"
+      ],
+      "citations": [
+        "289 Conn. 135",
+        "957 A.2d 407"
+      ],
+      "courts": [
+        "Conn."
+      ],
+      "year": 2008,
+      "source": "https://www.courtlistener.com/opinion/2066513/kerrigan-v-commissioner-of-public-health/",
+      "courtlistener": {
+        "court": "Supreme Court of Connecticut",
+        "dateFiled": "2008-10-28"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Kerrigan+v.+Commissioner+of+Public+Health%2C+289+Conn.+135",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22289+Conn.+135%22+Kerrigan+v.+Commissioner+of+Public+Health"
+    },
+    {
+      "id": "lc15",
+      "kind": "state",
+      "names": [
+        "Varnum v. Brien"
+      ],
+      "citations": [
+        "763 N.W.2d 862"
+      ],
+      "courts": [
+        "Iowa"
+      ],
+      "year": 2009,
+      "source": "https://www.courtlistener.com/opinion/1870141/varnum-v-brien/",
+      "courtlistener": {
+        "court": "Supreme Court of Iowa",
+        "dateFiled": "2009-04-03"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Varnum+v.+Brien%2C+763+N.W.2d+862",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22763+N.W.2d+862%22+Varnum+v.+Brien"
+    },
+    {
+      "id": "lc16",
+      "kind": "state",
+      "names": [
+        "In Re Quinlan"
+      ],
+      "citations": [
+        "70 N.J. 10",
+        "355 A.2d 647"
+      ],
+      "courts": [
+        "N.J."
+      ],
+      "year": 1976,
+      "source": "https://www.courtlistener.com/opinion/1537678/in-re-quinlan/",
+      "courtlistener": {
+        "court": "Supreme Court of New Jersey",
+        "dateFiled": "1976-03-31"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=In+Re+Quinlan%2C+70+N.J.+10",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%2270+N.J.+10%22+In+Re+Quinlan"
+    },
+    {
+      "id": "lc17",
+      "kind": "state",
+      "names": [
+        "Boyles v. Kerr"
+      ],
+      "citations": [
+        "855 S.W.2d 593"
+      ],
+      "courts": [
+        "Tex."
+      ],
+      "year": 1993,
+      "source": "https://www.courtlistener.com/opinion/1669089/boyles-v-kerr/",
+      "courtlistener": {
+        "court": "Texas Supreme Court",
+        "dateFiled": "1993-05-05"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Boyles+v.+Kerr%2C+855+S.W.2d+593",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22855+S.W.2d+593%22+Boyles+v.+Kerr"
+    },
+    {
+      "id": "lc18",
+      "kind": "state",
+      "names": [
+        "Baker v. State"
+      ],
+      "citations": [
+        "170 Vt. 194",
+        "744 A.2d 864"
+      ],
+      "courts": [
+        "Vt."
+      ],
+      "year": 1999,
+      "source": "https://www.courtlistener.com/opinion/2264443/baker-v-state/",
+      "courtlistener": {
+        "court": "Supreme Court of Vermont",
+        "dateFiled": "1999-12-20"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Baker+v.+State%2C+170+Vt.+194",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22170+Vt.+194%22+Baker+v.+State"
+    },
+    {
+      "id": "lc19",
+      "kind": "state",
+      "names": [
+        "Grimshaw v. Ford Motor Co."
+      ],
+      "citations": [
+        "119 Cal. App. 3d 757"
+      ],
+      "courts": [
+        "Cal. Ct. App."
+      ],
+      "year": 1981,
+      "source": "https://www.courtlistener.com/opinion/2164921/grimshaw-v-ford-motor-co/",
+      "courtlistener": {
+        "court": "California Court of Appeal",
+        "dateFiled": "1981-05-29"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Grimshaw+v.+Ford+Motor+Co.%2C+119+Cal.+App.+3d+757",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22119+Cal.+App.+3d+757%22+Grimshaw+v.+Ford+Motor+Co."
+    },
+    {
+      "id": "lc20",
+      "kind": "state",
+      "names": [
+        "Hoffman v. Jones"
+      ],
+      "citations": [
+        "280 So. 2d 431"
+      ],
+      "courts": [
+        "Fla."
+      ],
+      "year": 1973,
+      "source": "https://www.courtlistener.com/opinion/1704250/hoffman-v-jones/",
+      "courtlistener": {
+        "court": "Supreme Court of Florida",
+        "dateFiled": "1973-07-10"
+      },
+      "scholar": "https://scholar.google.com/scholar?hl=en&as_sdt=2006&q=Hoffman+v.+Jones%2C+280+So.+2d+431",
+      "justia": "https://www.google.com/search?q=site%3Ajustia.com+%22280+So.+2d+431%22+Hoffman+v.+Jones"
+    }
+  ]
+}

@@ -31,6 +31,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 - `CHANGELOG.md` — every change a user sees gets a line under "Unreleased"; `bin/release` (README, "Releasing") moves them to a version
 - `PRIVACY.md` — the store privacy policy; keep it true to the code
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page
+- `pilot/live-check.md`, `pilot/live-cases.json`, `tools/live-check.js` — the live check of Google Scholar and Justia (#30): 20 cases Owen opens and saves by hand, and the script that scores his CSV export. Nothing here may visit either site
 - `docs/pitch.html` — swipeable pitch deck; keep its claims in step with the README
 - `brand/` — README banners from the brand kit (see `brand/license.txt`)
 
