@@ -29,6 +29,23 @@ test('CourtListener page of an unreported case, start to finish', () => {
   assert.deepEqual(F.missingParts(draft), []);
 });
 
+// As seen on five live opinions from December 2026.
+test('CourtListener: "Citations: None known" is no citation', () => {
+  const d = S.scrapePage(load('courtlistener-recent.html', CL), CL);
+  assert.deepEqual(d.allCitations, []);
+  assert.equal(d.docketNumber, 'Civil Action No. 2026-0001');
+  const draft = { ...d, citation: F.pickCitation(d.allCitations), court: F.courtAbbrev(d.court, '') };
+  assert.deepEqual(F.missingParts(draft), []);
+  assert.equal(F.bluebook(draft), 'Roe v. Example Agency, No. 2026-0001 (D.D.C. Dec. 23, 2026).');
+});
+
+test('a docket number that says what kind it is keeps that, without a second "No."', () => {
+  const draft = (docketNumber) => F.bluebook({ ...green, docketNumber }).match(/Green, (.*) \(/)[1];
+  for (const [raw, want] of [['Misc. No. 2026-0188', 'Misc. No. 2026-0188'], ['Criminal Nos. 24-1, 24-2', 'Criminal Nos. 24-1, 24-2'],
+    ['Civil Action Nos. 24-1, 24-2', 'Nos. 24-1, 24-2'], ['Case No. 12-CV-6666 (KMK)', 'No. 12-CV-6666 (KMK)'], ['104,562-0', 'No. 104,562-0'],
+    ['No. 13 Civ. 1599 CM', 'No. 13 Civ. 1599 CM'], ['SJC 13861', 'No. SJC 13861'], ['S291235', 'No. S291235']]) assert.equal(draft(raw), want, raw);
+});
+
 test('draft forms: no citation, WL and LEXIS', () => {
   assert.equal(F.bluebook(green), 'State v. Green, No. 2012AP1475-CR (Wis. Ct. App. Oct. 30, 2013).');
   assert.equal(F.bluebook({ ...green, citation: '2013 WL 5811261' }),

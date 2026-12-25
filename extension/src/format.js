@@ -355,10 +355,11 @@
     return real.getUTCMonth() === month && real.getUTCDate() === day ? MONTHS[month] + ' ' + day + ', ' + year : '';
   }
 
-  // The number alone, without "No." or "Docket" in front; '' for "Unknown",
+  // The number alone, without "No.", "Docket", "Case No." or "Civil Action No."
+  // in front; '' for "Unknown",
   // which is what CourtListener shows when it has none.
   function normalizeDocket(docket) {
-    const d = squish(docket).replace(/^(?:dockets?\b\.?:?\s*)?(?:(?:nos?\.|numbers?:?|nos?(?=\s+\d))\s*)?/i, '');
+    const d = squish(docket).replace(/^(?:dockets?\b\.?:?\s*|(?:civil action|case)\s+(?=nos?\b))?(?:(?:nos?\.|numbers?:?|nos?(?=\s+\d))\s*)?/i, '');
     return /^(?:unknown|none|n\/a)?\.?$/i.test(d) ? '' : d;
   }
 
@@ -559,8 +560,9 @@
     const paren = [shownCourt, date].filter(Boolean).join(' ');
     let out = name;
     const docket = unreported ? normalizeDocket(docketNumber) : '';
-    // Two or more numbers are "Nos."
-    if (docket) out += (out ? ', ' : '') + (/\d.*(?:[,;&]|\band\b).*\d/.test(docket) ? 'Nos. ' : 'No. ') + docket;
+    // Two or more numbers are "Nos." ("104,562-0" is one). "Misc. No. 2026-0188" has its own "No."
+    const label = /^\D*\bNos?\. ?\S*\d/i.test(docket) ? '' : /\d.*(?:[;&]|\band\b|,(?!\d{3}(?!\d))).*\d/.test(docket) ? 'Nos. ' : 'No. ';
+    if (docket) out += (out ? ', ' : '') + label + docket;
     if (cite) out += (out ? ', ' : '') + withPincite(cite, pincite);
     if (paren) out += (out ? ' ' : '') + '(' + paren + ')';
     return out ? out + '.' : '';

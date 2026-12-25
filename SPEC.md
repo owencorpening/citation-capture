@@ -95,13 +95,18 @@ v1 is done when every line is ticked. A box is ticked only with proof (a test, a
 
 The Sheets code ships with the placeholder client ID `YOUR_CLIENT_ID.apps.googleusercontent.com`, so the sign-in button stays hidden and captures stay in the browser and CSV. The setup steps are in the README under "Google Sheets". After setup, check the Sheets box under Definition of done by hand.
 
+## Checked on live pages
+
+On Dec 25, 2026, the Edge package ran in Chromium on 17 live CourtListener opinions, 12 with page numbers and 5 without. The tables are on issues #32 and #36.
+
+- **Quote and page:** no wrong page in 32 selections, which included passages across a page number, dissents, concurrences and footnotes. The page stayed blank in *Tarasoff* and *Lucy v. Zehmer* (the numbers are another reporter's) and in *New York Times v. Sullivan*, where CourtListener numbers one page "0", so the numbers go down.
+- **Docket number:** read on all 17, five of them with no citation yet. That turned up drafts saying "None known" for the citation, now fixed.
+
 ## Not checked yet
 
 - The full extension on a live Cornell LII page. The page and quote readers were run on five live U.S. Code pages and five live C.F.R. pages; the popup has run only on pages written by hand (`test/fixtures/lii-*.html`).
 - Look up against the real CourtListener, and the browser's own permission question. The tests use stand-ins for both.
-- The quote and page on live CourtListener opinions. `test/selection.test.js` uses a page written by hand from CourtListener's public source. The live check (10 opinions with page numbers, 5 without) is on issue #32.
 - Google Scholar, Westlaw, Lexis and Fastcase page readers, on real pages. Scholar sent the cloud test browser to a Google sign-in; the plan is to run `tools/selector-check.js` by hand on 5 Scholar case pages.
-- The docket number on a live CourtListener page. It has only been read from saved pages in `test/fixtures/`.
 - Sign-in, sheet creation and appending against the real Google APIs. They have only run against a stand-in in `test/sheets.test.js`.
 - That the Sheets API answers the popup's requests with no host permission in the manifest (it is expected to, since Google's APIs allow cross-origin calls with a sign-in token).
 - The full extension, with the Sheets code, on a live case page. Its popup runs in Chromium in `test/popup-browser.test.js`, with the case typed in. The Edge package (`tools/build-edge.js`: the same code without Sheets) was run in Chrome for Testing 151 on Dec 23, 2026: reading, saving, copying, CSV export and restart all worked on three CourtListener cases.
