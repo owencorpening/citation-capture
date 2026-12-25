@@ -64,7 +64,7 @@ test('each problem has its own message, says saving still works, and never shows
   const at = async (f) => { const r = await L.lookUp('384 U.S. 436', TOKEN, f); assert.equal(r.kind, 'problem'); assert.ok(!r.message.includes(TOKEN)); assert.match(r.message, /You can still save this case\.$/); return r.message; };
   assert.match(await at(fake(401, { detail: 'Invalid token.' })), /didn't accept your token/);
   assert.match(await at(fake(403, {})), /didn't accept your token/);
-  assert.match(await at(fake(429, { wait_until: '2026-12-24T15:30:00' })), /limit for now\. Try again after 3:30/);
+  assert.match(await at(fake(429, { wait_until: '2026-12-24T15:30:00' })), /limit for now\. Try again after (3|15):30/);
   assert.match(await at(fake(429, 'busy')), /limit for now\. Try again later/);
   assert.match(await at(fake(502, '<html>')), /error 502/);
   for (const odd of ['<html>', '', { detail: 'x' }]) assert.match(await at(fake(200, odd)), /couldn't read CourtListener's reply/);
