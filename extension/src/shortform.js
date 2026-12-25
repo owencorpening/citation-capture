@@ -88,6 +88,7 @@
   // user's own; an empty one leaves the citation alone, as in "291 U.S. at
   // 203." (LII). With no page saved there is a blank to fill in, never a guess.
   function shortForm(capture, name) {
+    if (capture.type === 'statute') return { none: 'No short form: Sectionmark drafts them for cases only.' };
     const { cite, database, none } = shortCite(capture);
     if (none) return { none };
     if (name === undefined && !squish(capture.caseName)) return { none: 'No short form: there is no case name yet.' };

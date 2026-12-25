@@ -47,6 +47,8 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 **Supported: CourtListener.** The extension fills in the case name, citation, court, date and docket number. Tested on three live cases (November and December 2026); the docket number has been tested only on saved pages, not live.
 
+**Supported: the U.S. Code on Cornell LII** (law.cornell.edu/uscode). The extension fills in the title, section and section name. See [Federal Statutes](#federal-statutes).
+
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
 **Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
@@ -54,6 +56,20 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
 
 Typed citations are tidied when you leave the box: `384 us 436` becomes `384 U.S. 436`.
+
+---
+
+## Federal Statutes
+
+On a U.S. Code section page at [Cornell LII](https://www.law.cornell.edu/uscode/text), the popup opens as a **Statute**, with a draft such as *42 U.S.C. § 1983.* On any other page, choose **Statute** at the top of the popup and type the title and section.
+
+- **Subsections and several sections:** add them in the Section box, as in `1983(a)(1)`. `1981, 1983` and `1981-1983` get "§§". If a list or range isn't recognized, type `§§` yourself. You can also paste `42 U.S.C. § 1983` there.
+- **The year** is left blank, and you add one only if it's needed. Cornell LII's Basic Legal Citation says no date is needed for a provision in force that hasn't changed recently. One that has been repealed or amended, or was only recently enacted or revised, takes the date of a code that contains the words you cite ([§ 2-320](https://www.law.cornell.edu/citation/2-300), read December 25, 2026). Sectionmark never takes a year from the page. It can't tell whether a section has changed, but it does warn you when LII lists one as "Omitted", "Transferred" or "Repealed".
+- **What can't be read is left blank.** A chapter page gives the title only, and an appendix page gives nothing.
+- **Saved with your cases:** a statute goes in the same list, keeps its selected quote, and can be edited, copied, filtered and deleted the same way. It has no court, docket number, page, Look up or short form.
+- **Not covered:** state codes, the C.F.R., U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
+
+The page reader was run on five live LII pages on December 25, 2026. The whole extension, from the toolbar button, hasn't been run there yet. As with cases, the citation is a draft: check it before you file.
 
 ---
 
@@ -129,6 +145,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
+| M | Type (Case or Statute) |
+
+For a statute, column B is the section name, column C is the citation, and the columns that apply only to cases are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 
@@ -280,7 +299,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2.0. It supports CourtListener, and you can type in a case from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
+Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes on Cornell LII. You can type in a case or a federal statute from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 

@@ -45,7 +45,8 @@ WHAT IT DOES
 
 WHERE IT WORKS
 • Supported: CourtListener case pages. Fills in the case name, citation, court and date. Tested on live case pages.
-• Any other web page: fills in the page title and link; you type the rest.
+• Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes and the C.F.R. are not covered.
+• Any other web page: fills in the page title and link; you type the rest, for a case or a federal statute.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
@@ -54,7 +55,7 @@ PRIVATE BY DESIGN
 Your captures stay on your computer. There is no server, no analytics and no ads, and the extension sends nothing to the developer. One optional feature is off until you turn it on with your own CourtListener token: Look up sends the citation, and nothing else about your work, to CourtListener when you click it. It can read a page only when you open it there.
 
 GOOD TO KNOW
-The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Google, Westlaw, Lexis, Fastcase or the publishers of any citation manual.
+The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Cornell's Legal Information Institute, Google, Westlaw, Lexis, Fastcase or the publishers of any citation manual.
 
 An OAT tool from Owen's Applied Thinking.
 ```

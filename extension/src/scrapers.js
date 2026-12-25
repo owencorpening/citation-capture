@@ -32,6 +32,7 @@
     try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return 'other'; }
     if (hostMatches(host, 'courtlistener.com')) return 'courtlistener';
     if (/^scholar\.google\.[a-z.]+$/.test(host)) return 'scholar';
+    if (hostMatches(host, 'law.cornell.edu') && /^\/uscode\/text(\/|$)/.test(new URL(url).pathname)) return 'lii';
     for (const [source, domains] of Object.entries(MANUAL_HOSTS)) {
       if (domains.some((d) => hostMatches(host, d))) return source;
     }
@@ -122,6 +123,25 @@
     };
   }
 
+  // Cornell LII's U.S. Code, as seen on Dec 25, 2026: a section page's h1 is
+  // "42 U.S. Code § 1983 - Civil action for deprivation of rights". A chapter
+  // page's is "42 U.S. Code Chapter 21 - CIVIL RIGHTS", which gives the title
+  // only. An appendix ("28a U.S. Code ...") is cited another way, so nothing is
+  // read from it. The page's year isn't read: see statuteCitation in format.js.
+  function scrapeLii(doc) {
+    const h1 = text(doc.querySelector('h1#page_title'));
+    const title = h1.match(/^(\d+) U\.S\. Code\b/);
+    const section = h1.match(/^\d+ U\.S\. Code § (\d[\w\u2013-]*)(?: - (.+))?$/);
+    return {
+      type: 'statute',
+      uscTitle: title ? title[1] : '',
+      codeSection: section ? section[1].replace(/\u2013/g, '-') : '',
+      sectionName: (section && section[2]) || '',
+      manual: !section,
+      caseName: '', allCitations: [], court: '', dateDecided: '',
+    };
+  }
+
   // Westlaw, Lexis, Fastcase: case name only; the user types the citation.
   function scrapeManual(doc, source) {
     const selectors = MANUAL_NAME_SELECTORS[source] || [];
@@ -139,6 +159,7 @@
     try {
       if (source === 'courtlistener') data = scrapeCourtListener(doc);
       else if (source === 'scholar') data = scrapeScholar(doc);
+      else if (source === 'lii') data = scrapeLii(doc);
       else data = scrapeManual(doc, source);
     } catch (e) {
       data = { caseName: cleanTitle(doc.title), allCitations: [], court: '', dateDecided: '' };
@@ -146,7 +167,7 @@
     return Object.assign({ docketNumber: '', source, url, manual: !(source === 'courtlistener' || source === 'scholar') }, data);
   }
 
-  const api = { detectSource, scrapePage, scrapeCourtListener, scrapeScholar, scrapeManual,
+  const api = { detectSource, scrapePage, scrapeCourtListener, scrapeScholar, scrapeLii, scrapeManual,
     splitCitations, cleanTitle, MANUAL_HOSTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationCaptureScrapers = api;

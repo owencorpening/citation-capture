@@ -3,7 +3,7 @@
 // lock, so two open windows can't overwrite each other.
 (function (root) {
   'use strict';
-  const { squish, bluebook, bluebookCaseName, toCsv } = root.CitationFormat;
+  const { squish, bluebook, bluebookCaseName, isStatute, toCsv } = root.CitationFormat;
   const MAX_KEPT = 500;
 
   async function load() {
@@ -51,9 +51,10 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // The draft in two parts, so the case name can be put in italics.
+  // The draft in two parts, so the case name can be put in italics. A statute
+  // has nothing in italics.
   function citationParts(capture) {
-    const name = bluebookCaseName(capture.caseName);
+    const name = isStatute(capture) ? '' : bluebookCaseName(capture.caseName);
     return { name, rest: bluebook(capture).slice(name.length) };
   }
 

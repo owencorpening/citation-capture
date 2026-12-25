@@ -73,11 +73,11 @@ test('a capture saved by 0.2.0 still exports, with its columns where they were',
   const old = { id: '1', timestamp: '2026-12-01 10:00', caseName: 'Miranda v. Arizona', citation: '384 U.S. 436', regionalCitation: '',
     court: 'U.S.', dateDecided: 'June 13, 1966', matter: 'M', section: 'S', url: 'https://example.com', synced: true };
   assert.deepEqual(F.toRow(old), ['2026-12-01 10:00', 'Miranda v. Arizona', '384 U.S. 436', '', 'U.S.', 'June 13, 1966', 'M — S',
-    'https://example.com', 'Miranda v. Arizona, 384 U.S. 436 (1966).', '', '', '']);
+    'https://example.com', 'Miranda v. Arizona, 384 U.S. 436 (1966).', '', '', '', 'Case']);
   assert.deepEqual(F.HEADERS, ['Timestamp', 'Case name', 'Citation', 'Regional citation', 'Court', 'Date decided',
-    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number', 'Quote', 'Pincite']);
+    'Matter / section', 'Source URL', 'Full Bluebook-style string', 'Docket number', 'Quote', 'Pincite', 'Type']);
   assert.equal(F.toRow({ ...old, docketNumber: '759' })[9], '759');
-  assert.match(F.toCsv([{ ...old, docketNumber: '759' }]), /"759","",""\r\n$/);
+  assert.match(F.toCsv([{ ...old, docketNumber: '759' }]), /"759","","","Case"\r\n$/);
 });
 
 test('every bankruptcy court on CourtListener\'s list', () => {

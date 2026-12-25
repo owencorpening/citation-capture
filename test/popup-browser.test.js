@@ -129,9 +129,9 @@ test('unreported cases: old captures load, and the popup says what is missing', 
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Saved.');
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export')]);
     const rows = fs.readFileSync(await download.path(), 'utf8').trim().split(/\r?\n/);
-    assert.match(rows[0], /"Docket number","Quote","Pincite"$/);
-    assert.match(rows[1], /Old v\. Case.*,"","",""$/);
-    assert.match(rows[2], /Doe v\. Roe.*,"12","",""$/);
+    assert.match(rows[0], /"Docket number","Quote","Pincite","Type"$/);
+    assert.match(rows[1], /Old v\. Case.*,"","","","Case"$/);
+    assert.match(rows[2], /Doe v\. Roe.*,"12","","","Case"$/);
   } finally {
     if (ctx) await ctx.close();
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -469,8 +469,8 @@ test('a selected quote and its page: filled in, edited, saved, listed and export
     const [saved, older] = await stored(popup);
     assert.deepEqual([saved.quote, saved.pincite, older.quote], ['=cmd <b>bold</b>', '440', undefined]);
     const rows = (await csv(popup, '#export')).rows;
-    assert.match(rows[1], /Case 1 v\. State.*,"",""$/);
-    assert.match(rows[2], /384 U\.S\. 436, 440 \(1966\)\.".*,"'=cmd <b>bold<\/b>","440"$/);
+    assert.match(rows[1], /Case 1 v\. State.*,"","","Case"$/);
+    assert.match(rows[2], /384 U\.S\. 436, 440 \(1966\)\.".*,"'=cmd <b>bold<\/b>","440","Case"$/);
 
     const li = `li[data-id="${saved.id}"]`;
     await list.waitForSelector(li);
@@ -538,6 +538,126 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
       assert.equal(await list.locator('.short').count(), 0);
       await list.click('li[data-id="1"] [data-action="short form"]');
       assert.equal(await at(list, '.short-preview'), '<b>Doe</b>, 1 F.3d at ___.');
-      assert.match((await csv(list, '#export')).rows[0], /"Quote","Pincite"$/);
+      assert.match((await csv(list, '#export')).rows[0], /"Quote","Pincite","Type"$/);
     }, ext));
 }
+
+// --- federal statutes ---
+// Opens the popup on a page written by hand; chrome's tab calls are stand-ins.
+async function popupOn(popup, fixture, url, select) {
+  const html = fs.readFileSync(path.join(__dirname, 'fixtures', fixture), 'utf8');
+  await popup.addInitScript(({ html, url, select }) => {
+    if (window.top !== window) return;
+    const frame = () => window.fixture || (window.fixture = (async () => {
+      const f = document.createElement('iframe');
+      document.body.append(f);
+      f.contentDocument.write(html);
+      f.contentDocument.close();
+      if (select) f.contentDocument.getSelection().selectAllChildren(f.contentDocument.querySelector(select));
+      for (const src of ['src/scrapers.js', 'src/selection.js']) await new Promise((done) => { const s = document.createElement('script'); s.src = src; s.onload = done; document.head.append(s); });
+      return f.contentDocument;
+    })());
+    chrome.tabs.query = async () => [{ id: 1, url }];
+    chrome.scripting.executeScript = async (o) => {
+      const doc = await frame();
+      if (o.files) return [];
+      const result = window.CitationCaptureScrapers.scrapePage(doc, url);
+      result.selection = window.CitationCaptureSelection.readSelection(doc, result.source);
+      return [{ result: JSON.parse(JSON.stringify(result)) }];
+    };
+  }, { html, url, select });
+  await popup.reload();
+}
+const CASE_ONLY = ['#caseName', '#citation', '#regionalCitation', '#docketNumber', '#court', '#dateDecided', '#pincite', '#short', '#lookupBox'];
+
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a statute on Cornell LII, saved, edited, filtered, copied, exported and deleted`, { skip, timeout: 90000 }, () => withList(
+    [old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await popupOn(popup, 'lii-section.html', 'https://www.law.cornell.edu/uscode/text/42/1983', '#words');
+      await popup.waitForFunction(() => document.getElementById('preview').textContent === '42 U.S.C. § 1983.');
+      for (const id of CASE_ONLY) assert.equal(await popup.isVisible(id), false, id);
+      assert.equal(await popup.inputValue('#sectionName'), 'Civil action for deprivation of rights');
+      assert.equal(await popup.inputValue('#codeYear'), '');
+      assert.equal(await popup.inputValue('#quote'), 'shall be liable to the party injured');
+      assert.match(await popup.textContent('#previewLabel'), /check before you file/);
+      if (process.env.SHOT_STATUTE) await popup.screenshot({ path: process.env.SHOT_STATUTE, fullPage: true });
+      await popup.fill('#codeSection', '1983 (a)(1)');
+      await popup.fill('#matter', 'Smith');
+      await popup.click('#save');
+      await says(popup, /^Saved/);
+      const [c] = await stored(popup);
+      assert.deepEqual([c.type, c.uscTitle, c.codeSection, c.codeYear, c.quote, c.caseName, c.court, c.url],
+        ['statute', '42', '1983(a)(1)', '', 'shall be liable to the party injured', undefined, undefined, 'https://www.law.cornell.edu/uscode/text/42/1983']);
+
+      const li = `li[data-id="${c.id}"]`;
+      await list.waitForSelector(li);
+      assert.match(await list.textContent(li), /^42 U\.S\.C\. § 1983\(a\)\(1\)\.Civil action/);
+      assert.equal(await list.locator(li + ' i').count() && await list.textContent(li + ' i'), '');
+      assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
+      assert.equal(await list.locator('li[data-id="1"] [data-action="short form"]').count(), 1);
+      await list.click(li + ' [data-action=copy]');
+      await says(list, /^Copied/);
+      assert.deepEqual(await clipboard(list).then((x) => [x.text, /<i>/.test(x.html)]), ['42 U.S.C. § 1983(a)(1).', false]);
+
+      await list.click(li + ' [data-action=edit]');
+      assert.equal(await list.evaluate(() => document.activeElement.name), 'uscTitle');
+      for (const name of ['caseName', 'court', 'docketNumber', 'pincite']) assert.equal(await list.isVisible(`.editor [name=${name}]`), false, name);
+      if (process.env.SHOT_STATUTE) await list.screenshot({ path: process.env.SHOT_STATUTE.replace('.png', '-edit.png') });
+      await list.fill('.editor [name=codeSection]', '');
+      await list.click('.editor [type=submit]');
+      assert.match(await list.textContent('.editor [role=alert]'), /section number/);
+      await list.fill('.editor [name=codeSection]', '42 USC §§ 1981, 1983');
+      await list.fill('.editor [name=codeYear]', '2018');
+      await list.keyboard.press('Enter');
+      await says(list, /^Changes saved/);
+      const edited = (await stored(list))[0];
+      assert.deepEqual([edited.id, edited.type, edited.codeSection, edited.quote], [c.id, 'statute', '§§ 1981, 1983', c.quote]);
+
+      await list.selectOption('#matterFilter', 'm:Smith');
+      const { rows } = await csv(list, '#export');
+      assert.equal(rows.length, 2);
+      assert.match(rows[1], /,"Civil action for deprivation of rights","42 U\.S\.C\. §§ 1981, 1983 \(2018\)","","","","Smith",.*"shall be liable to the party injured","","Statute"$/);
+      await list.click(li + ' [data-action=delete]');
+      await says(list, /^Deleted 42 U\.S\.C\. §§ 1981, 1983 \(2018\)/);
+      assert.deepEqual((await stored(list)).map((x) => x.id), ['1']);
+      await list.click('#undo');
+      await says(list, /^Restored 42 U\.S\.C\./);
+      await list.selectOption('#matterFilter', 'm:Roe');
+      assert.match((await csv(list, '#export')).rows[1], /"Case 1 v\. State".*"","","Case"$/);
+    }, ext));
+}
+
+test('a statute typed on another page, and switching back to a case', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ popup }) => {
+    await popup.fill('#caseName', 'Miranda v. Arizona');
+    await popup.focus('[name=type][value=case]');
+    await popup.keyboard.press('ArrowRight');
+    assert.equal(await popup.isVisible('#caseName'), false);
+    assert.equal(await popup.isVisible('#lookupBox'), false);
+    await popup.click('#save');
+    await says(popup, /^Add a section number first/);
+    await popup.fill('#codeSection', '42 U.S.C. § 2000e-2 (a)');
+    await popup.press('#codeSection', 'Tab');
+    assert.deepEqual([await popup.inputValue('#uscTitle'), await popup.inputValue('#codeSection')], ['42', '2000e-2(a)']);
+    assert.equal(await popup.textContent('#preview'), '42 U.S.C. § 2000e-2(a).');
+    await popup.fill('#uscTitle', '');
+    assert.match(await popup.textContent('#missing'), /^This still needs: title number\.$/);
+    await popup.check('[name=type][value=case]');
+    assert.equal(await popup.textContent('#preview'), 'Miranda v. Arizona.');
+    assert.equal(await popup.isVisible('#lookupBox'), true);
+    assert.equal(await popup.isVisible('#codeSection'), false);
+  }));
+
+test('an LII page with no section leaves the boxes blank, and an omitted section says so', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ ctx, popup }) => {
+    const second = await ctx.newPage();
+    await second.goto(popup.url());
+    await popupOn(popup, 'lii-chapter.html', 'https://www.law.cornell.edu/uscode/text/42/chapter-21');
+    await popup.waitForFunction(() => /No section was found/.test(document.getElementById('notice').textContent));
+    assert.deepEqual([await popup.inputValue('#uscTitle'), await popup.inputValue('#codeSection'), await popup.inputValue('#sectionName')], ['42', '', '']);
+    await popupOn(second, 'lii-omitted.html', 'https://www.law.cornell.edu/uscode/text/42/1984');
+    await second.waitForFunction(() => /listed as .Omitted/.test(document.getElementById('yearCheck').textContent));
+    await second.fill('#codeYear', '1946');
+    assert.equal(await second.isVisible('#yearCheck'), false);
+  }));
