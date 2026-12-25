@@ -489,3 +489,55 @@ test('a selected quote and its page: filled in, edited, saved, listed and export
     assert.match(await list.textContent(li), /384 U\.S\. 436, 444-45 \(1966\)/);
     if (process.env.SHOT_QUOTE_LIST) await list.screenshot({ path: process.env.SHOT_QUOTE_LIST, fullPage: true });
   }));
+
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: the short form, in the popup and the full list`, { skip, timeout: 90000 }, () => withList(
+    [old(2, { caseName: 'United States v. Texas', pincite: '7' }), old(1, { caseName: '<b>Doe</b> v. State' })], async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read']);
+      await popup.bringToFront();
+      const at = (page, sel) => page.textContent(sel);
+      await popup.fill('#caseName', 'Miranda v. Arizona');
+      await popup.fill('#citation', '384 U.S. 436');
+      await popup.focus('#short summary');
+      await popup.keyboard.press('Enter');
+      assert.equal(await at(popup, '#short .short-preview'), 'Miranda, 384 U.S. at ___.');
+      assert.equal(await at(popup, '#short .short-preview i'), 'Miranda');
+      assert.match(await at(popup, '#short .short-note'), /fill in the blank/);
+      assert.match(await at(popup, '#short .preview-label'), /a draft, check it before you file/);
+      await popup.click('#short .short-copy');
+      await says(popup, /^Copied with a blank for the page/);
+      await popup.fill('#pincite', '444');
+      await popup.fill('#short .short-name', 'Ernesto & Co.');
+      if (process.env.SHOT_SHORT) await popup.screenshot({ path: process.env.SHOT_SHORT, fullPage: true });
+      await popup.press('#short .short-name', 'Enter');
+      await says(popup, /^Copied the short form/);
+      assert.deepEqual((({ html, text }) => [/<i>Ernesto &amp; Co\.<\/i>, 384 U\.S\. at 444\./.test(html), text])(await clipboard(popup)), [true, 'Ernesto & Co., 384 U.S. at 444.']);
+      assert.equal((await stored(popup)).length, 2, 'Enter in the name box saves nothing');
+      await popup.fill('#caseName', 'In re Winship');
+      assert.equal(await popup.inputValue('#short .short-name'), 'In re Winship', 'a new case drops the typed name');
+      await popup.fill('#citation', '');
+      assert.match(await at(popup, '#short .short-note'), /No short form: there is no citation yet/);
+      assert.ok(!(await popup.isVisible('#short .short-copy')));
+
+      await list.bringToFront();
+      await list.focus('li[data-id="2"] [data-action="short form"]');
+      await list.keyboard.press('Enter');
+      assert.equal(await list.evaluate(() => document.activeElement.className), 'short-name');
+      assert.equal(await at(list, '.short-preview'), 'Texas, 2 F.3d at 7.');
+      assert.match(await at(list, '.short-note'), /Both parties may be in many cases/);
+      await list.fill('.short-name', 'Texas II');
+      if (process.env.SHOT_SHORT_LIST) await list.screenshot({ path: process.env.SHOT_SHORT_LIST, fullPage: true });
+      // Another window saves a case: the open box, its name and the focus stay.
+      await popup.evaluate((c) => window.SavedCaptures.change((l) => [c, ...l]), old(3));
+      await list.waitForSelector('li[data-id="3"]');
+      assert.deepEqual(await list.evaluate(() => [document.activeElement.className, document.activeElement.value]), ['short-name', 'Texas II']);
+      await list.click('.short-copy');
+      await says(list, /^Copied the short form/);
+      assert.equal((await clipboard(list)).text, 'Texas II, 2 F.3d at 7.');
+      await list.click('li[data-id="2"] [data-action="short form"]');
+      assert.equal(await list.locator('.short').count(), 0);
+      await list.click('li[data-id="1"] [data-action="short form"]');
+      assert.equal(await at(list, '.short-preview'), '<b>Doe</b>, 1 F.3d at ___.');
+      assert.match((await csv(list, '#export')).rows[0], /"Quote","Pincite"$/);
+    }, ext));
+}

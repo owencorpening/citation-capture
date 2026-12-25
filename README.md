@@ -138,6 +138,15 @@ The Bluebook-style string cites a state case to its regional reporter with the c
 
 **Unreported cases.** With no citation, or only a Westlaw or Lexis one, the draft uses the docket number and full date: *State v. Green*, No. 2012AP1475-CR, 2013 WL 5811261 (Wis. Ct. App. Oct. 30, 2013). If the docket number, court or full date is missing, the popup calls the draft incomplete and says what it needs. The form follows the [Indigo Book](https://law.resource.org/pub/us/code/blue/indigobook-2.0.html), R12.4. Type the page in the page box and the draft adds it as *at \*7*.
 
+**Short form.** After a case is cited in full, later cites can be short: *Miranda*, 384 U.S. at 444. Open **Short form** in the popup, or beside a capture in the full list. You can change the name before you copy it. It is a draft for you to check, like the full citation, and it isn't in the CSV.
+
+- **The name** is the first party, unless that is a government or a party in many cases (United States, a state, Commissioner); then it is the other one. When the choice is unsure, the box says so. *In re* and *Ex parte* names stay whole. ([Cornell LII, § 6-520](https://www.law.cornell.edu/citation/6-500); [Indigo Book 2.1](https://law.resource.org/pub/us/code/blue/indigobook-2.1.html), R15.2.)
+- **The page** is the one saved with the capture. With none, there is a blank to fill in: *Miranda*, 384 U.S. at \_\_\_.
+- **State cases** use the regional reporter, as the full citation does.
+- **Westlaw and Lexis cases** keep the database number and drop the docket number: *Martin*, 1998 WL 98765, at \*1. ([Georgetown Law, Basic Bluebook](https://www.law.georgetown.edu/academics/wp-content/uploads/sites/58/2026/07/Basic-Bluebook-Combined.pdf), section 10.)
+- **No short form** is offered for a case with only a docket number, or for a citation with numbered paragraphs (2023-Ohio-2720). We found no rule for them in those sources, and the box says to repeat the full citation.
+- ***Id.*** is left out, because it depends on the citation before it, which Sectionmark can't see.
+
 **Court names.** Federal district and bankruptcy courts are abbreviated (S.D.N.Y., Bankr. S.D.N.Y., D.D.C.). When Sectionmark has no abbreviation for a court, the popup asks you to check it.
 
 ---

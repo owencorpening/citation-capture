@@ -9,6 +9,7 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - A full list of your saved captures: edit, delete with undo, copy, and filter by matter. At 500 captures, Save asks before it drops any. (#37)
 - Select a passage before you open Sectionmark and it is saved with the case. On CourtListener opinions with page numbers, the page is filled in too. (#38)
 - Look up a typed citation on CourtListener, with your own token. Off until you turn it on. (#39)
+- Copy the short form of a citation for later cites (*Miranda*, 384 U.S. at 444.), from the popup or the full list. You can change the name first, and a missing page is left as a blank.
 
 ## 0.2.0
 

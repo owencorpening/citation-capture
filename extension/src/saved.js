@@ -70,14 +70,35 @@
   }
 
   const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  function citationHtml(capture) {
-    const { name, rest } = citationParts(capture);
+  const citationHtml = (capture) => partsHtml(citationParts(capture));
+  function partsHtml({ name, rest }) {
     return (name ? '<i>' + escapeHtml(name) + '</i>' : '') + escapeHtml(rest);
   }
 
   // One citation for the clipboard, as { html, text }.
   function copyOne(capture) {
     return { html: '<span>' + citationHtml(capture) + '</span>', text: bluebook(capture) };
+  }
+
+  // A short form (shortform.js) for the clipboard, its name in italics too.
+  function copyShort({ name, rest }) {
+    return { html: '<span>' + partsHtml({ name, rest }) + '</span>', text: name + rest };
+  }
+
+  // Puts { html, text } on the clipboard.
+  function put({ html, text }) {
+    return navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([text], { type: 'text/plain' }),
+    })]);
+  }
+
+  // Copies a short form; resolves to what to tell the user.
+  async function putShort(short) {
+    try {
+      await put(copyShort(short));
+      return short.blank ? 'Copied with a blank for the page. Fill it in, and check it before you file.' : 'Copied the short form. Check it before you file.';
+    } catch (e) { return "Couldn't copy. Select the short form and press Ctrl+C."; }
   }
 
   // Citations grouped by brief section, as { html, text }. Sections and the
@@ -103,5 +124,5 @@
     return { html: html.join(''), text: text.join('\n') };
   }
 
-  root.SavedCaptures = { MAX_KEPT, load, change, markSynced, onChange, stamp, download, citationParts, inMatter, matters, copyOne, copyList };
+  root.SavedCaptures = { MAX_KEPT, load, change, markSynced, onChange, stamp, download, citationParts, inMatter, matters, copyOne, copyShort, copyList, put, putShort };
 })(globalThis);
