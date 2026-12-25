@@ -262,7 +262,7 @@
   // "s 5(1)"; "schedule 1 paragraph 2" is "sch 1, para 2". A bare number gets
   // the unit that fits the title.
   function lawPart(typed, { unit, court: rules } = {}) {
-    let s = dropStops(typed).replace(/^(?:[,;]|at\b)\s*/i, '').replace(/[,;]$/, '');
+    let s = dropStops(typed).replace(/^(?:[,;]|at\b)\s*/i, '').replace(/[,;]$/, '').replace(/\s*&\s*/g, ' and ');
     if (rules) return s.replace(/^(?:rules?|r)\s*(?=\d)/i, '').replace(/^Order\b/i, 'Ord').replace(/^(Ord \w+),? (?:rule|r) /i, '$1 r ');
     s = s.replace(/(\b\d\w*|\))\s+(?=\()/g, '$1') // 4 (3)
       .replace(/(\d[A-Z]*|\))\s*(?:[-\u2013\u2014]|\bto\b)\s*(?=[\d(])/g, '$1\u2013');

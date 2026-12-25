@@ -128,7 +128,7 @@ test('sections, schedules and other parts get the guide’s abbreviations (2.4.2
   const part = (title, typed) => O.pinpointColumn(law(title, '2000', '', typed));
   for (const [typed, want] of [
     ['1', 's 1'], ['section 1(1)(c)', 's 1(1)(c)'], ['Section 5 (1) (a)', 's 5(1)(a)'], ['s.11(1A)', 's 11(1A)'], ['§ 2', 's 2'], ['§§ 2, 3', 'ss 2, 3'],
-    ['1(1) and 4(3)', 'ss 1(1) and 4(3)'], ['sections 1, 2 and 5', 'ss 1, 2 and 5'], ['s 1(1) and (2)', 's 1(1) and (2)'], ['ss 5', 's 5'], ['s 1-3', 'ss 1–3'], ['sections 1 to 3', 'ss 1–3'], ['s 1(1)-(3)', 's 1(1)–(3)'],
+    ['1(1) and 4(3)', 'ss 1(1) and 4(3)'], ['sections 1, 2 and 5', 'ss 1, 2 and 5'], ['s 1(1) and (2)', 's 1(1) and (2)'], ['ss 5', 's 5'], ['ss.1 & 2', 'ss 1 and 2'], ['s 1-3', 'ss 1–3'], ['sections 1 to 3', 'ss 1–3'], ['s 1(1)-(3)', 's 1(1)–(3)'],
     ['section 5, subsection (1), paragraph (a)', 's 5(1)(a)'], ['subsection (1)', 'sub-s (1)'], ['subsections (1) and (2)', 'sub-ss (1) and (2)'],
     ['schedule 1', 'sch 1'], ['Schedules 1 and 2', 'schs 1 and 2'], ['schedule 1 paragraph 2', 'sch 1, para 2'], ['Sch. 1, paras 2, 3', 'sch 1, paras 2, 3'], ['sch 1, para 2, subparagraph (1)', 'sch 1, para 2, subpara (1)'],
     ['Schedule A1', 'sch A1'], ['Part IV', 'pt IV'], ['parts 1 and 2', 'pts 1 and 2'], ['section 1 and schedule 2', 's 1 and sch 2'], ['ss 1, 2 and sch 3', 'ss 1, 2 and sch 3'], ['s 1, sch 2', 's 1, sch 2'],
