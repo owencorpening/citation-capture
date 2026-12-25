@@ -5,6 +5,7 @@
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
   const Lookup = window.CitationLookup;
+  const short = window.CitationShortForm.panel(async (s) => setStatus(await Saved.putShort(s)));
   const { MAX_KEPT, stamp } = Saved;
   const SHOWN = 20;
 
@@ -39,6 +40,7 @@
     $('previewLabel').textContent = missing.length ? 'Incomplete draft' : 'Bluebook-style (check before you file)';
     $('missing').textContent = missing.length ? 'With no reporter citation, this still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
+    short.update(d);
   }
 
   function needs(missing) {
@@ -384,6 +386,7 @@
     $('pincite').addEventListener('blur', () => { $('pincite').value = F.normalizePincite($('pincite').value); });
     $('capture').addEventListener('submit', onSave);
     $('copy').addEventListener('click', onCopy);
+    $('short').append(short.box);
     ['caseName', 'citation', 'regionalCitation', 'dateDecided'].forEach((id) => $(id).addEventListener('input', clearLookup));
     $('lookup').addEventListener('click', onLookup);
     $('lookupOn').addEventListener('click', onLookupOn);

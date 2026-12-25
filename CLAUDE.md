@@ -17,6 +17,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `manifest.json`
   - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string, CSV
+  - `src/shortform.js` — the short form of a citation, and the box that shows it in the popup and list
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
   - `src/lookup.js` — optional CourtListener lookup (off by default; the only code that contacts it)
   - `src/saved.js` — the saved list in `chrome.storage.local` (all changes go through `change()`, which locks), matter grouping, CSV download, clipboard text

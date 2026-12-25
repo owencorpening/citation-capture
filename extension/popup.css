@@ -83,6 +83,14 @@ body.page { width: auto; max-width: 760px; margin: 0 auto; padding: 24px 20px; f
 .page li > .buttons button { padding: 3px 9px; font-size: 12px; }
 .editor { padding: 12px; background: #fff; border-left: 3px solid var(--brass); border-radius: 4px; }
 
+/* The short form, in the popup and the full list */
+#short { margin-top: 8px; }
+#short summary { cursor: pointer; font-size: 12px; color: var(--oxblood); }
+#short summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.short { margin-top: 6px; padding: 8px; background: #fff; border-left: 3px solid var(--brass); border-radius: 4px; }
+.short .preview { overflow-wrap: anywhere; }
+.short button { padding: 3px 9px; font-size: 12px; }
+
 /* Look up on CourtListener */
 .lookup { margin-bottom: 8px; }
 .lookup button { padding: 3px 9px; font-size: 12px; }

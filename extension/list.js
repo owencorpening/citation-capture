@@ -4,6 +4,7 @@
   'use strict';
   const F = window.CitationFormat;
   const Saved = window.SavedCaptures;
+  const Short = window.CitationShortForm;
   const $ = (id) => document.getElementById(id);
   const FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite };
@@ -11,6 +12,7 @@
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
   let deleted = null; // { capture, after } for Undo
+  let short = null; // { id, panel } while a capture's short form is open
   const say = (msg) => { $('status').textContent = msg || ''; };
 
   // --- which captures are shown ---
@@ -60,8 +62,11 @@
     if (missing.length) li.append(line('unsent', 'Incomplete: no ' + missing.join(', no ')));
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
-    buttons.append(button('Copy', c, onCopy), button('Edit', c, openEditor), button('Delete', c, onDelete));
+    buttons.append(button('Copy', c, onCopy), button('Short form', c, onShort), button('Edit', c, openEditor), button('Delete', c, onDelete));
     li.append(buttons);
+    const open = !!short && short.id === c.id;
+    buttons.children[1].setAttribute('aria-expanded', open);
+    if (open) { short.panel.update(c); li.append(short.panel.box); }
     return li;
   }
 
@@ -80,26 +85,30 @@
   }
 
   // --- copy ---
-  async function put({ html, text }) {
-    await navigator.clipboard.write([new ClipboardItem({
-      'text/html': new Blob([html], { type: 'text/html' }),
-      'text/plain': new Blob([text], { type: 'text/plain' }),
-    })]);
-  }
-
   async function onCopy(c) {
     try {
-      await put(Saved.copyOne(c));
+      await Saved.put(Saved.copyOne(c));
       const missing = F.missingParts(c);
       say(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied. Check it before you file.');
     } catch (e) { say("Couldn't copy. Select the citation and press Ctrl+C."); }
+  }
+
+  // Opens the short form under a capture, or closes it.
+  function onShort(c) {
+    if (editing) return say('Save or cancel your edit first.');
+    const closing = short && short.id === c.id;
+    short = closing ? null : { id: c.id, panel: Short.panel(async (s) => say(await Saved.putShort(s))) };
+    say('');
+    render();
+    if (closing || short.panel.input.closest('[hidden]')) focusOn(c.id, 'short form');
+    else short.panel.input.focus();
   }
 
   async function onCopyList() {
     const list = shown();
     if (!list.length) return say('Nothing to copy yet.');
     try {
-      await put(Saved.copyList(list));
+      await Saved.put(Saved.copyList(list));
       const gaps = list.filter((c) => F.missingParts(c).length).length;
       say('Copied ' + count(list) + '.' + (gaps ? ' ' + gaps + ' incomplete.' : '') + ' Check each one before you file.');
     } catch (e) { say("Couldn't copy. Use Export CSV instead."); }
@@ -239,6 +248,7 @@
       const at = document.activeElement;
       const li = at && at.closest && at.closest('#list > li');
       render();
+      if (at && at.isConnected && at.closest('.short')) return at.focus(); // the open short form is kept as it was
       if (!editing && li) focusOn(li.dataset.id, at.dataset.action || 'edit');
     });
   }
