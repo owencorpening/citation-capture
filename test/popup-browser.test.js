@@ -1,7 +1,7 @@
 // The popup in a real Chromium: proof for two boxes in SPEC.md's definition of
 // done (matter and section survive a restart; copy, list and CSV need no sign-in).
 // Runs on extension/ and on the Edge package. Skipped when Playwright's Chromium
-// isn't installed (npx playwright install chromium). Loads no website: the case
+// isn't installed (npx playwright install chromium), except in CI, where they fail. Loads no website: the case
 // is typed, so page reading isn't covered here.
 'use strict';
 const test = require('node:test');
@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const { edgeFiles } = require('../tools/build-edge.js');
 
 const EXTENSION = path.resolve(__dirname, '..', 'extension');
-const skip = fs.existsSync(chromium.executablePath()) ? false : "Playwright's Chromium isn't installed";
+const skip = process.env.CI || fs.existsSync(chromium.executablePath()) ? false : "Playwright's Chromium isn't installed";
 
 function unpackEdge(dir) {
   for (const [name, data] of Object.entries(edgeFiles())) {

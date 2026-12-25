@@ -30,6 +30,8 @@ fresh() {
   n=$((n + 1)); R=$W/$n; export GH_LOG=$W/$n.gh GH_ORIGIN=$W/$n.git; : > "$GH_LOG"
   mkdir "$R"; (cd "$SRC" && git ls-files -co --exclude-standard -z | xargs -0 tar cf - ) | tar xf - -C "$R"
   cd "$R" || exit 1; git init -q -b master
+  # An entry of its own: just after a release, "Unreleased" is empty.
+  awk '/^## /{on = ($0 == "## Unreleased"); print; if (on) print "\n- Something to release.\n"; next} !on' CHANGELOG.md > "$W/changelog"; cat "$W/changelog" > CHANGELOG.md
   [ "${1:-}" = real ] || sed -i 's/"test": "node[^"]*"/"test": "true"/' package.json
   git add -A; git commit -qm start; git clone -q --bare . "$GH_ORIGIN"; git remote add origin "$GH_ORIGIN"; git fetch -q; git branch -qu origin/master
   START=$(git rev-parse HEAD)
@@ -51,11 +53,11 @@ ok "the store text is printed as it is in the files" "grep -qF \"\$(grep -m1 '^S
 ok "Owen's decisions are questions, not text to paste" "sed -n '/^1\. Decide/,/^2\. /p' \"$W/log\" | grep -q 'Submit now or wait' && sed -n '/^4\. /,\$p' \"$W/log\" | grep -vq 'OWEN:'"
 [ -z "${FULL:-}" ] || { sed -i 's/"test": "node[^"]*"/"test": "true"/' package.json; commit stub; } # the real tests once is enough
 
-rel "$NEXT"
+DAY=$(date +%F); rel "$NEXT"; DAYS="$DAY|$(date +%F)" # both, in case midnight passes
 M=$(git rev-parse HEAD)
 ok "release: bumped everywhere, merged, tidied up" "[ $code = 0 ] && [ -z \"\$(git status --porcelain)\" ] && [ \"\$(git branch | wc -l)\" = 1 ] && grep -q '\"version\": \"$NEXT\"' extension/manifest.json && grep -q 'version-$NEXT-blue' README.md && grep -q '^Version $NEXT\.' README.md && grep -q 'sectionmark-edge-$NEXT.zip' docs/store/edge/checklist.md && [ \$(git ls-remote --heads origin | wc -l) = 1 ]"
 ok "release: only the new zip is in git" "[ \"\$(git ls-files docs/store/edge | grep zip)\" = $Z-$NEXT.zip ]"
-ok "release: the changelog has a dated section and an empty Unreleased" "[ \"\$(sed -n '/^## /p' CHANGELOG.md | head -2 | paste -sd'|')\" = \"## Unreleased|## $NEXT (\$(date +%F))\" ]"
+ok "release: the changelog has a dated section and an empty Unreleased" "sed -n '/^## /p' CHANGELOG.md | head -2 | paste -sd' ' | grep -qE '^## Unreleased ## $NEXT \(($DAYS)\)\$' && grep -A2 '^## Unreleased' CHANGELOG.md | grep -q '^## $NEXT'"
 ok "release: the tag command has the merge commit, and no tag was made" "grep -q 'git tag v$NEXT $M && git push origin v$NEXT' \"$W/log\" && [ -z \"\$(git tag)\$(git ls-remote --tags origin)\" ]"
 rel "$NEXT"
 ok "run again: prints the steps without a second pull request" "[ $code = 0 ] && [ -z \"\$(git status --porcelain)\" ] && grep -q 'git tag v$NEXT' \"$W/log\" && [ \$(grep -c 'pr create' \"$GH_LOG\") = 1 ]"

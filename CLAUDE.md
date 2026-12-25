@@ -36,7 +36,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 ## Commands
 
 ```bash
-npm install && npm test   # from the repo root; popup-browser.test.js needs `npx playwright install chromium`, else it is skipped
+npm install && npm test   # from the repo root; popup-browser.test.js needs `npx playwright install chromium`, else it is skipped (in CI it fails)
 ```
 
 ## Source notes

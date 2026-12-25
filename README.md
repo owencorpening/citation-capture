@@ -291,6 +291,8 @@ What stays with the owner: trying the package in Edge, pushing the tag, and ever
 
 `npm run test:release` tests the script in temporary clones with a stand-in for GitHub.
 
+GitHub runs both sets of tests on every pull request and every push to `master` (`.github/workflows/tests.yml`), so a release's own pull request waits for them.
+
 ---
 
 ## The ROI Case
