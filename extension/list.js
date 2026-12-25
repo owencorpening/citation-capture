@@ -10,10 +10,12 @@
   const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
   const CODE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
   const UK_FIELDS = ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote', 'matter', 'section'];
-  const typeOf = (c) => (F.isCode(c) || F.isUkCase(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isCode(c) ? CODE_FIELDS : F.isUkCase(c) ? UK_FIELDS : CASE_FIELDS);
+  const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
+  const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
+  const fieldsOf = (c) => (F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
-    neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date };
+    neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
+    lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
@@ -210,11 +212,11 @@
     form.querySelector('.pincite-check').hidden = !v.pincite || v.pincite !== was.pincite ||
       (v.citation === was.citation && v.regionalCitation === was.regionalCitation);
     const check = form.querySelector('.code-check');
-    check.textContent = F.isCode(v) ? F.codeCheck(v) : F.isUkCase(v) ? O.check(v) : '';
+    check.textContent = F.isCode(v) ? F.codeCheck(v) : F.isOscola(v) ? O.check(v) : '';
     check.hidden = !check.textContent;
-    if (F.isUkCase(v)) form.querySelector('.preview').replaceChildren(...Saved.citationNodes(v));
+    if (F.isOscola(v)) form.querySelector('.preview').replaceChildren(...Saved.citationNodes(v));
     else form.querySelector('.preview').textContent = F.bluebook(v);
-    form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : F.isUkCase(v) ? O.LABEL : 'Bluebook-style (check before you file)';
+    form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : F.isOscola(v) ? O.LABEL : 'Bluebook-style (check before you file)';
   }
 
   function closeEditor() {
@@ -230,7 +232,8 @@
     const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
     const v = values(form);
     if (F.isCode(v) && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
-    if (!F.isCode(v) && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
+    if (F.isUkLaw(v) && !v.lawTitle) { complain('Add a title first.'); form.elements.lawTitle.focus(); return; }
+    if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
     // Only what was changed here is written, so another window's change to
     // another field stays. The same field changed in both: ask.
     const mine = fields.filter((f) => v[f] !== original[f]);

@@ -114,7 +114,29 @@ It is saved, edited, copied, filtered and exported with everything else, and it 
 
 **Covered:** cases from England and Wales, Scotland and Northern Ireland, the UK Supreme Court, the House of Lords and the Privy Council. Every such case cited in the guide is a test (`test/oscola.test.js`), but later history (*affd*, *sub nom*), a second report and yearbooks have to be typed in the Law report box.
 
-**Not covered:** UK statutes, EU and European Court of Human Rights cases, other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+**Not covered:** EU and European Court of Human Rights cases, other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+
+### UK Acts and statutory instruments
+
+Choose **UK Act or SI (OSCOLA)** and type it. Nothing is read from the page except a passage you selected, and legislation.gov.uk is never opened. The draft follows sections 2.4 and 2.5 of the same guide, with nothing in italics:
+
+- Human Rights Act 1998, s 15(1)(b)
+- Criminal Attempts Act 1981, ss 1(1) and 4(3)
+- Crofting Reform etc Act 2007 (asp 7)
+- Eggs and Chicks (England) Regulations 2009, SI 2009/2163, reg 7(2)
+
+How each box works:
+
+- **Title and year:** the short title, with the year in either box.
+- **Number:** a statutory instrument needs its SI number; `S.I. 2009 No. 2163` becomes SI 2009/2163. Type SSI for Scotland and SR for Northern Ireland, and add the Welsh number after an SI, as in `SI 2009/2819 (W 245)`. An Act needs one only if it was passed in Scotland (`asp 7`) or Wales (`asc 2`, `anaw 3`, `nawm 2`), or is an old one you cite by reign (`41 Geo 3 c 90`).
+- **Section or other part:** `sections 1(1) and 4(3)` becomes ss 1(1) and 4(3), and `schedule 1 paragraph 2` becomes sch 1, para 2. A bare number is taken as a section of an Act or Measure, a regulation of Regulations, an article of an Order and a rule of Rules, so type the word if it's something else.
+- **The popup says when something looks odd**, such as an SI number from another year. It changes nothing by itself.
+
+**Covered:** Acts of the UK Parliament, the Scottish Parliament, the Senedd and the Northern Ireland Assembly, Welsh Measures, explanatory notes, statutory instruments, and rules of court (type `CPR` as the title and `5.2(1)(b)` as the part). Every example of these in the guide is a test (`test/oscola-legislation.test.js`).
+
+**Type it whole:** bills and assimilated EU law. Put the full wording in the Title box; Sectionmark doesn't work out its form.
+
+**Not covered:** EU legislation, other countries' legislation, short names such as (‘SARAH’), and tables of legislation. The title and number aren't checked against any source.
 
 ---
 
@@ -190,9 +212,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation or UK case (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, UK case (OSCOLA) or UK legislation (OSCOLA)) |
 
-For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty.
+For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 

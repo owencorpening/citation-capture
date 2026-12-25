@@ -855,3 +855,101 @@ test('an LII subpart page gives the title only', { skip, timeout: 90000 }, () =>
     await popup.waitForFunction(() => /No section was found/.test(document.getElementById('notice').textContent));
     assert.deepEqual([await popup.isChecked('[value=regulation]'), await popup.inputValue('#uscTitle'), await popup.inputValue('#codeSection'), await popup.inputValue('#sectionName')], [true, '40', '', '']);
   }));
+
+// --- UK legislation in OSCOLA style, typed ---
+const LAW_BOXES = ['#lawTitle', '#lawYear', '#lawNumber', '#lawPart'];
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: an Act and a statutory instrument typed, saved, edited, filtered, copied, exported and deleted`, { skip, timeout: 90000 }, () => withList(
+    [{ id: '3', type: 'ukcase', caseName: 'Page v Smith', neutralCitation: '', lawReport: '[1996] AC 155', ukCourt: 'HL', ukDate: '', pinpoint: '', timestamp: '2026-12-02 09:00', matter: 'Roe' },
+      { id: '2', type: 'statute', uscTitle: '42', codeSection: '1983', sectionName: 'Civil action', codeYear: '', timestamp: '2026-12-01 09:00', matter: 'Roe' }, old(1, { matter: 'Roe' })],
+    async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      const before = await popup.locator('#list > li').allTextContents();
+      const listBefore = await list.locator('#list > li').allTextContents();
+      for (const id of LAW_BOXES) assert.equal(await popup.isVisible(id), false, id);
+      await popup.fill('#caseName', 'Example page');
+      await popup.check('[value=uklaw]');
+      for (const id of LAW_BOXES) assert.equal(await popup.isVisible(id), true, id);
+      for (const id of [...CASE_ONLY, '#neutralCitation', '#lawReport', '#ukCourt', '#ukDate', '#pinpoint', '#uscTitle', '#codeSection', '#codeYear', '#lookup']) assert.equal(await popup.isVisible(id), false, id);
+      assert.equal(await popup.inputValue('#lawTitle'), ''); // the page's title isn't used
+      await popup.click('#save');
+      await says(popup, /^Add a title first/);
+
+      await popup.fill('#lawTitle', 'the Human Rights Act');
+      assert.match(await popup.textContent('#missing'), /^This still needs: year\.$/);
+      await popup.fill('#lawYear', '1998');
+      await popup.fill('#lawPart', 'section 15(1)(b)');
+      assert.equal(await popup.textContent('#preview'), 'Human Rights Act 1998, s 15(1)(b)');
+      assert.equal(await popup.locator('#preview i').count(), 0);
+      assert.equal(await popup.isVisible('#missing'), false);
+      assert.match(await popup.textContent('#previewLabel'), /^OSCOLA style \(check before you file\)/);
+      await popup.bringToFront();
+      await popup.click('#copy');
+      await says(popup, /^Copied\.$/);
+      let copied = await clipboard(popup);
+      assert.equal(copied.text, 'Human Rights Act 1998, s 15(1)(b)');
+      assert.match(copied.html, /Human Rights Act 1998, s 15\(1\)\(b\)/);
+      assert.doesNotMatch(copied.html, /<(?:i|em)\b/);
+      await popup.fill('#matter', 'Smith');
+      await popup.click('#save');
+      await says(popup, /^Saved/);
+
+      await popup.fill('#lawTitle', 'Eggs and Chicks (England) Regulations');
+      await popup.fill('#lawYear', '2009');
+      await popup.fill('#lawPart', '7(2)');
+      assert.match(await popup.textContent('#missing'), /^This still needs: SI number\.$/);
+      await popup.fill('#lawNumber', 'S.I. 2010 No. 2163');
+      await popup.press('#lawNumber', 'Tab');
+      assert.equal(await popup.inputValue('#lawNumber'), 'SI 2010/2163');
+      assert.match(await popup.textContent('#ukCheck'), /Check both/);
+      if (process.env.SHOT_LAW) await popup.screenshot({ path: process.env.SHOT_LAW, fullPage: true });
+      await popup.click('#save');
+      await popup.waitForFunction(() => document.querySelectorAll('#list > li').length === 5); // "Saved" was already there
+      const [si, act] = await stored(popup);
+      assert.deepEqual([act.type, act.lawTitle, act.lawYear, act.lawNumber, act.lawPart, act.caseName, act.citation], ['uklaw', 'Human Rights Act', '1998', '', 'section 15(1)(b)', undefined, undefined]);
+      const recent = await popup.locator('#list > li').allTextContents();
+      assert.ok(recent[1].startsWith('Human Rights Act 1998, s 15(1)(b)'));
+      assert.deepEqual(recent.slice(2), before); // older captures look as they did
+
+      const li = `li[data-id="${si.id}"]`;
+      await list.waitForSelector(li);
+      assert.deepEqual((await list.locator('#list > li').allTextContents()).slice(2), listBefore);
+      assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
+      await list.bringToFront();
+      await list.click(li + ' [data-action=edit]');
+      for (const f of ['caseName', 'citation', 'neutralCitation', 'lawReport', 'pinpoint', 'pincite', 'codeSection']) assert.equal(await list.isVisible(`.editor [name=${f}]`), false, f);
+      assert.match(await list.textContent('.editor .code-check'), /Check both/);
+      if (process.env.SHOT_LAW_EDIT) await list.screenshot({ path: process.env.SHOT_LAW_EDIT });
+      await list.fill('.editor [name=lawTitle]', '');
+      await list.keyboard.press('Enter');
+      assert.match(await list.textContent('.editor [role=alert]'), /^Add a title first/);
+      await list.fill('.editor [name=lawTitle]', 'Eggs and Chicks (England) Regulations');
+      await list.fill('.editor [name=lawNumber]', '2009/2163');
+      assert.equal(await list.textContent('.editor .preview'), 'Eggs and Chicks (England) Regulations 2009, SI 2009/2163, reg 7(2)');
+      await list.keyboard.press('Enter');
+      await says(list, /^Changes saved/);
+      assert.deepEqual((await stored(list)).map((x) => x.type), ['uklaw', 'uklaw', 'ukcase', 'statute', undefined]);
+
+      await list.selectOption('#matterFilter', 'm:Smith');
+      const { rows } = await csv(list, '#export');
+      assert.equal(rows.length, 3);
+      assert.match(rows[1], /"Human Rights Act 1998","","","","","Smith",.*"Human Rights Act 1998, s 15\(1\)\(b\)","","","s 15\(1\)\(b\)","UK legislation \(OSCOLA\)"$/);
+      assert.match(rows[2], /"Eggs and Chicks \(England\) Regulations 2009","SI 2009\/2163","","","","Smith",.*"reg 7\(2\)","UK legislation \(OSCOLA\)"$/);
+      await list.click('#copyList');
+      await says(list, /^Copied 2 citations/);
+      copied = await clipboard(list);
+      assert.match(copied.text, /Human Rights Act 1998, s 15\(1\)\(b\)\n+Eggs and Chicks/);
+      assert.doesNotMatch(copied.html, /<(?:i|em)\b/);
+      await list.click(li + ' [data-action=delete]');
+      await says(list, /^Deleted Eggs and Chicks \(England\) Regulations 2009\./);
+      await list.click('#undo');
+      await says(list, /^Restored/);
+
+      // Back to the other types: their boxes are as they were.
+      await popup.check('[name=type][value=ukcase]');
+      assert.equal(await popup.isVisible('#lawTitle'), false);
+      assert.equal(await popup.inputValue('#caseName'), 'Example page');
+      await popup.check('[name=type][value=case]');
+      assert.equal(await popup.isVisible('#ukCheck'), false);
+    }, ext));
+}

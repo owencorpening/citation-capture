@@ -23,6 +23,7 @@
       <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
       <label><input type="radio" name="type" value="regulation"> Regulation (C.F.R.)</label>
       <label><input type="radio" name="type" value="ukcase"> UK case (OSCOLA)</label>
+      <label><input type="radio" name="type" value="uklaw"> UK Act or SI (OSCOLA)</label>
     </fieldset>
     <p id="notice" class="notice" hidden></p>
     <label data-for="case ukcase">Case name <input id="caseName" type="text" autocomplete="off"></label>
@@ -51,8 +52,17 @@
       <label>Date, if no report either <input id="ukDate" type="text" autocomplete="off" placeholder="8 November 1990"></label>
     </div>
     <label>Paragraph or page <input id="pinpoint" type="text" autocomplete="off" placeholder="[42], or 530-31"></label>
-    <p id="ukCheck" class="notice" role="status" hidden></p>
     </div>
+    <div data-for="uklaw" hidden>
+    <label>Title <input id="lawTitle" type="text" autocomplete="off" placeholder="Human Rights Act"></label>
+    <div class="row">
+      <label>Year <input id="lawYear" type="text" autocomplete="off" placeholder="1998"></label>
+      <label>Number, if it needs one <input id="lawNumber" type="text" autocomplete="off" placeholder="SI 2019/855, or asp 7"></label>
+    </div>
+    <p class="hint">A statutory instrument needs its SI number. An Act needs a number only if it was passed in Scotland (asp 7) or Wales (asc 2), or is an old one you cite by reign (41 Geo 3 c 90).</p>
+    <label>Section or other part <input id="lawPart" type="text" autocomplete="off" placeholder="s 15(1)(b), sch 1, or reg 7(2)"></label>
+    </div>
+    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw" hidden></p>
     <div data-for="statute regulation" hidden>
     <div class="row">
       <label>Title <input id="uscTitle" type="text" autocomplete="off" placeholder="42"></label>

@@ -3,7 +3,7 @@
 // lock, so two open windows can't overwrite each other.
 (function (root) {
   'use strict';
-  const { squish, bluebook, bluebookCaseName, isCode, isUkCase, toCsv } = root.CitationFormat;
+  const { squish, bluebook, bluebookCaseName, isCode, isOscola, toCsv } = root.CitationFormat;
   const MAX_KEPT = 500;
 
   async function load() {
@@ -54,7 +54,7 @@
   // The draft as [{ text, italic }], so the case name can be put in italics. A
   // statute or regulation has nothing in italics.
   function citationParts(capture) {
-    if (isUkCase(capture)) return root.CitationOscola.parts(capture);
+    if (isOscola(capture)) return root.CitationOscola.parts(capture);
     const name = isCode(capture) ? '' : bluebookCaseName(capture.caseName);
     return [{ text: name, italic: true }, { text: bluebook(capture).slice(name.length) }].filter((p) => p.text);
   }

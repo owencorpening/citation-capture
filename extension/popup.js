@@ -15,13 +15,16 @@
     case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
     statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
     ukcase: ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote'],
+    uklaw: ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote'],
   };
   FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
-  const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date };
+  const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
+    lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber };
   let type = 'case';
   const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.',
-    ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
+    ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.',
+    uklaw: 'Type the title and year of the Act or statutory instrument.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -55,8 +58,8 @@
   function currentDraft() {
     const d = { type };
     FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
-    if (type === 'ukcase') {
-      Object.entries(UK_TIDY).forEach(([f, tidy]) => { d[f] = tidy(d[f]); });
+    if (F.isOscola(d)) {
+      FIELDS[type].forEach((f) => { if (UK_TIDY[f]) d[f] = UK_TIDY[f](d[f]); });
       return Object.assign(d, { quote: F.squish(d.quote) });
     }
     if (type !== 'case') return Object.assign(d, F.tidyCode(d), { quote: F.squish(d.quote) });
@@ -69,13 +72,13 @@
   function updatePreview() {
     const d = currentDraft();
     const missing = F.missingParts(d);
-    if (type === 'ukcase') $('preview').replaceChildren(...Saved.citationNodes(d));
+    if (F.isOscola(d)) $('preview').replaceChildren(...Saved.citationNodes(d));
     else $('preview').textContent = F.bluebook(d);
-    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : type === 'ukcase' ? O.LABEL : 'Bluebook-style (check before you file)';
+    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : F.isOscola(d) ? O.LABEL : 'Bluebook-style (check before you file)';
     $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
     if (type === 'case') short.update(d);
-    else if (type === 'ukcase') {
+    else if (F.isOscola(d)) {
       $('ukCheck').textContent = O.check(d);
       $('ukCheck').hidden = !$('ukCheck').textContent;
     } else {
@@ -133,7 +136,7 @@
     list.textContent = '';
     captures.slice(0, SHOWN).forEach((c) => {
       const li = document.createElement('li');
-      if (F.isUkCase(c)) li.append(...Saved.citationNodes(c));
+      if (F.isOscola(c)) li.append(...Saved.citationNodes(c));
       else li.textContent = F.bluebook(c) + (F.isCode(c) && c.sectionName ? ' ' + c.sectionName : '');
       const meta = document.createElement('div');
       meta.className = 'meta';
@@ -235,7 +238,8 @@
     ev.preventDefault();
     const d = currentDraft();
     if (F.isCode(d) && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
-    if (!F.isCode(d) && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
+    if (F.isUkLaw(d) && !d.lawTitle) { setStatus('Add a title first.'); $('lawTitle').focus(); return; }
+    if (!F.isCode(d) && !F.isUkLaw(d) && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       timestamp: stamp(new Date()),
@@ -376,7 +380,7 @@
     const text = $('preview').textContent;
     if (!text) { setStatus('Nothing to copy yet.'); return; }
     try {
-      if (type === 'ukcase') await Saved.put(Saved.copyOne(currentDraft())); // the name in italics
+      if (F.isOscola({ type })) await Saved.put(Saved.copyOne(currentDraft())); // a case's name in italics
       else await navigator.clipboard.writeText(text);
       const missing = F.missingParts(currentDraft());
       setStatus(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied.');
@@ -444,7 +448,7 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.ukcase]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.ukcase, ...FIELDS.uklaw]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.
