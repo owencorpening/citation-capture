@@ -593,7 +593,7 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
       const li = `li[data-id="${c.id}"]`;
       await list.waitForSelector(li);
       assert.match(await list.textContent(li), /^42 U\.S\.C\. § 1983\(a\)\(1\)\.Civil action/);
-      assert.equal(await list.locator(li + ' i').count() && await list.textContent(li + ' i'), '');
+      assert.equal(await list.locator(li + ' i').count(), 0);
       assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
       assert.equal(await list.locator('li[data-id="1"] [data-action="short form"]').count(), 1);
       await list.click(li + ' [data-action=copy]');
@@ -753,6 +753,101 @@ test('U.S. Code and C.F.R. citations in the wrong box move or are flagged', { sk
     const [c] = await stored(popup);
     assert.deepEqual([c.type, c.uscTitle, c.codeSection], ['regulation', '29', 'pt. 1604']);
   }));
+
+// --- UK cases in OSCOLA style, typed ---
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a UK case typed, saved, edited, filtered, copied, exported and deleted`, { skip, timeout: 90000 }, () => withList(
+    [{ id: '2', type: 'statute', uscTitle: '42', codeSection: '1983', sectionName: 'Civil action', codeYear: '', timestamp: '2026-12-01 09:00', matter: 'Roe' }, old(1, { matter: 'Roe' })],
+    async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      const before = await popup.locator('#list > li').allTextContents();
+      await popup.fill('#caseName', 'Example page');
+      await popup.fill('#citation', '384 U.S. 436');
+      await popup.check('[value=ukcase]');
+      for (const id of CASE_ONLY.filter((x) => x !== '#caseName')) assert.equal(await popup.isVisible(id), false, id);
+      for (const id of ['#uscTitle', '#codeSection', '#codeYear', '#lookup']) assert.equal(await popup.isVisible(id), false, id);
+      assert.match(await popup.textContent('#missing'), /^This still needs: neutral citation or law report\.$/);
+      await popup.fill('#caseName', '');
+      await popup.click('#save');
+      await says(popup, /^Add a case name first/);
+      await popup.fill('#caseName', 'National Transport Company v. Smith & Co.');
+      await popup.fill('#lawReport', '[1932] A.C. 562');
+      await popup.press('#lawReport', 'Tab');
+      assert.equal(await popup.inputValue('#lawReport'), '[1932] AC 562');
+      assert.match(await popup.textContent('#missing'), /^This still needs: court \(like HL or CA\)\.$/);
+      await popup.fill('#ukCourt', 'HL');
+      assert.equal(await popup.isVisible('#missing'), false);
+      await popup.fill('#pinpoint', '580-581');
+      assert.equal(await popup.textContent('#preview'), 'National Transport Company v Smith & Co [1932] AC 562 (HL) 580–81');
+      assert.equal(await popup.textContent('#preview i'), 'National Transport Company v Smith & Co');
+      assert.match(await popup.textContent('#previewLabel'), /^OSCOLA style \(check before you file\)/);
+      await popup.fill('#neutralCitation', '2008 ukhl 13');
+      assert.match(await popup.textContent('#ukCheck'), /court is left out/);
+      if (process.env.SHOT_UK) await popup.screenshot({ path: process.env.SHOT_UK, fullPage: true });
+      await popup.fill('#neutralCitation', '');
+      assert.equal(await popup.isVisible('#ukCheck'), false);
+      await popup.bringToFront();
+      await popup.click('#copy');
+      await says(popup, /^Copied\.$/);
+      const cite = 'National Transport Company v Smith & Co [1932] AC 562 (HL) 580–81';
+      const rich = /<i>National Transport Company v Smith &amp; Co<\/i> \[1932\] AC 562 \(HL\) 580–81/;
+      let copied = await clipboard(popup);
+      assert.equal(copied.text, cite);
+      assert.match(copied.html, rich);
+      await popup.fill('#matter', 'Smith');
+      await popup.click('#save');
+      await says(popup, /^Saved/);
+      const [c] = await stored(popup);
+      assert.deepEqual([c.type, c.neutralCitation, c.lawReport, c.ukCourt, c.pinpoint, c.citation, c.court], ['ukcase', '', '[1932] AC 562', 'HL', '580-581', undefined, undefined]);
+      const recent = await popup.locator('#list > li').allTextContents();
+      assert.ok(recent[0].startsWith(cite));
+      assert.deepEqual(recent.slice(1), before); // older captures look as they did
+
+      const li = `li[data-id="${c.id}"]`;
+      await list.waitForSelector(li);
+      assert.equal(await list.textContent(li + ' i'), 'National Transport Company v Smith & Co');
+      assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
+      assert.equal(await list.locator('li[data-id="1"] [data-action="short form"]').count(), 1);
+      await list.bringToFront();
+      await list.click(li + ' [data-action=copy]');
+      await says(list, /^Copied/);
+      copied = await clipboard(list);
+      assert.equal(copied.text, cite);
+      assert.match(copied.html, rich);
+
+      await list.click(li + ' [data-action=edit]');
+      for (const f of ['citation', 'court', 'docketNumber', 'pincite', 'codeSection']) assert.equal(await list.isVisible(`.editor [name=${f}]`), false, f);
+      await list.fill('.editor [name=neutralCitation]', '[2008] ukhl 13');
+      assert.match(await list.textContent('.editor .code-check'), /court is left out/);
+      if (process.env.SHOT_UK_EDIT) await list.screenshot({ path: process.env.SHOT_UK_EDIT });
+      await list.fill('.editor [name=ukCourt]', '');
+      await list.fill('.editor [name=lawReport]', '[2008] 1 A.C. 884');
+      await list.fill('.editor [name=pinpoint]', '42');
+      assert.equal(await list.textContent('.editor .preview i'), 'National Transport Company v Smith & Co');
+      await list.keyboard.press('Enter');
+      await says(list, /^Changes saved/);
+      assert.deepEqual((await stored(list)).map((x) => x.type), ['ukcase', 'statute', undefined]);
+
+      await list.selectOption('#matterFilter', 'm:Smith');
+      const { rows } = await csv(list, '#export');
+      assert.equal(rows.length, 2);
+      assert.match(rows[0], /"Pincite","Type"$/);
+      assert.match(rows[1], /"National Transport Company v\. Smith & Co\.","\[2008\] UKHL 13, \[2008\] 1 AC 884","","","","Smith",.*"National Transport Company v Smith & Co \[2008\] UKHL 13, \[2008\] 1 AC 884 \[42\]","","","\[42\]","UK case \(OSCOLA\)"$/);
+      await list.click('#copyList');
+      await says(list, /^Copied 1 citation/);
+      assert.match((await clipboard(list)).html, /<i>National Transport Company v Smith &amp; Co<\/i> \[2008\]/);
+      await list.click(li + ' [data-action=delete]');
+      await says(list, /^Deleted National Transport Company/);
+      await list.click('#undo');
+      await says(list, /^Restored/);
+
+      // Back to a US case: its boxes are as they were, and the UK ones are gone.
+      await popup.check('[name=type][value=case]');
+      assert.equal(await popup.inputValue('#citation'), '384 U.S. 436');
+      assert.equal(await popup.isVisible('#neutralCitation'), false);
+      assert.equal(await popup.textContent('#preview'), "Nat'l Transp. Co. v. Smith & Co., 384 U.S. 436.");
+    }, ext));
+}
 
 test('an LII subpart page gives the title only', { skip, timeout: 90000 }, () => withList(
   [old(1)], async ({ popup }) => {

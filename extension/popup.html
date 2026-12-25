@@ -22,10 +22,11 @@
       <label><input type="radio" name="type" value="case" checked> Case</label>
       <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
       <label><input type="radio" name="type" value="regulation"> Regulation (C.F.R.)</label>
+      <label><input type="radio" name="type" value="ukcase"> UK case (OSCOLA)</label>
     </fieldset>
     <p id="notice" class="notice" hidden></p>
+    <label data-for="case ukcase">Case name <input id="caseName" type="text" autocomplete="off"></label>
     <div data-for="case">
-    <label>Case name <input id="caseName" type="text" autocomplete="off"></label>
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
     <div id="lookupRow" class="lookup" hidden>
       <button type="button" id="lookup">Look up on CourtListener</button>
@@ -41,7 +42,18 @@
     </div>
     <p id="courtCheck" class="notice" hidden></p>
     </div>
-    <div data-for="code" hidden>
+    <div data-for="ukcase" hidden>
+    <p class="hint">OSCOLA shortens some words in names, such as Ltd, Co, DPP and LBC. Sectionmark leaves yours as typed.</p>
+    <label>Neutral citation <input id="neutralCitation" type="text" autocomplete="off" placeholder="[2008] UKHL 13"></label>
+    <label>Law report <input id="lawReport" type="text" autocomplete="off" placeholder="[2008] 1 AC 884, or (2001) 58 BMLR 66"></label>
+    <div class="row">
+      <label>Court, if no neutral citation <input id="ukCourt" type="text" autocomplete="off" placeholder="HL, CA, QBD"></label>
+      <label>Date, if no report either <input id="ukDate" type="text" autocomplete="off" placeholder="8 November 1990"></label>
+    </div>
+    <label>Paragraph or page <input id="pinpoint" type="text" autocomplete="off" placeholder="[42], or 530-31"></label>
+    <p id="ukCheck" class="notice" role="status" hidden></p>
+    </div>
+    <div data-for="statute regulation" hidden>
     <div class="row">
       <label>Title <input id="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
       <label>Section (§) <input id="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
@@ -111,6 +123,7 @@
 
   <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
 
+  <script src="src/oscola.js"></script>
   <script src="src/format.js"></script>
   <script src="src/shortform.js"></script>
   <script src="src/sheets.js"></script>

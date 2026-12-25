@@ -3,7 +3,7 @@
 // lock, so two open windows can't overwrite each other.
 (function (root) {
   'use strict';
-  const { squish, bluebook, bluebookCaseName, isCode, toCsv } = root.CitationFormat;
+  const { squish, bluebook, bluebookCaseName, isCode, isUkCase, toCsv } = root.CitationFormat;
   const MAX_KEPT = 500;
 
   async function load() {
@@ -51,11 +51,20 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // The draft in two parts, so the case name can be put in italics. A statute
-  // or regulation has nothing in italics.
+  // The draft as [{ text, italic }], so the case name can be put in italics. A
+  // statute or regulation has nothing in italics.
   function citationParts(capture) {
+    if (isUkCase(capture)) return root.CitationOscola.parts(capture);
     const name = isCode(capture) ? '' : bluebookCaseName(capture.caseName);
-    return { name, rest: bluebook(capture).slice(name.length) };
+    return [{ text: name, italic: true }, { text: bluebook(capture).slice(name.length) }].filter((p) => p.text);
+  }
+
+  // The same, to put on a page.
+  function citationNodes(capture) {
+    return citationParts(capture).map(({ text, italic }) => {
+      if (!italic) return document.createTextNode(text);
+      return Object.assign(document.createElement('i'), { textContent: text });
+    });
   }
 
   // What "this matter" means everywhere: the same text once spaces are
@@ -72,8 +81,8 @@
 
   const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const citationHtml = (capture) => partsHtml(citationParts(capture));
-  function partsHtml({ name, rest }) {
-    return (name ? '<i>' + escapeHtml(name) + '</i>' : '') + escapeHtml(rest);
+  function partsHtml(parts) {
+    return parts.map((p) => (p.italic && p.text ? '<i>' + escapeHtml(p.text) + '</i>' : escapeHtml(p.text))).join('');
   }
 
   // One citation for the clipboard, as { html, text }.
@@ -83,7 +92,7 @@
 
   // A short form (shortform.js) for the clipboard, its name in italics too.
   function copyShort({ name, rest }) {
-    return { html: '<span>' + partsHtml({ name, rest }) + '</span>', text: name + rest };
+    return { html: '<span>' + partsHtml([{ text: name, italic: true }, { text: rest }]) + '</span>', text: name + rest };
   }
 
   // Puts { html, text } on the clipboard.
@@ -125,5 +134,5 @@
     return { html: html.join(''), text: text.join('\n') };
   }
 
-  root.SavedCaptures = { MAX_KEPT, load, change, markSynced, onChange, stamp, download, citationParts, inMatter, matters, copyOne, copyShort, copyList, put, putShort };
+  root.SavedCaptures = { MAX_KEPT, load, change, markSynced, onChange, stamp, download, citationParts, citationNodes, inMatter, matters, copyOne, copyShort, copyList, put, putShort };
 })(globalThis);

@@ -91,6 +91,33 @@ The page and quote readers were run on five live LII pages on December 25, 2026.
 
 ---
 
+## UK Cases (OSCOLA)
+
+On any page, choose **UK case (OSCOLA)** and type the case. The draft follows the fifth edition of OSCOLA, the current one, from the [Oxford Law Faculty](https://www.law.ox.ac.uk/oscola) ([the guide](<https://www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf>), read December 25, 2026):
+
+- *Corr v IBC Vehicles Ltd* [2008] UKHL 13, [2008] 1 AC 884
+- *Page v Smith* [1996] AC 155 (HL)
+- *Calvert v Gardiner* [2002] EWHC 1394 (QB)
+- *Stubbs v Sayer* (CA, 8 November 1990)
+
+How each box works:
+
+- **Nothing is read for you** except the page title, as a first guess at the name, and a passage you selected.
+- **Case name:** in italics, also when you copy it. Full stops go, *In re* becomes *Re*, and *ex parte* becomes *ex p*. No US abbreviation is used. OSCOLA shortens some words, such as Ltd, Co and DPP (section 5.2.4); type those yourself.
+- **Law report:** type the year's brackets as the report has them: square when the year finds the volume, round when the volume number does. For some common series, the popup says if they look wrong.
+- **Court:** needed only when there is no neutral citation and the case is from 1865 or later. The popup asks for it.
+- **Paragraph or page:** with a neutral citation, `42` becomes [42]. Type `p 890` if you mean a page. Without one, a number is a page.
+- **No full stop at the end.** In OSCOLA it closes the footnote, so add it there.
+- **Neutral citations from before 2001** are left out of the draft, as the guide says, and the popup tells you.
+
+It is saved, edited, copied, filtered and exported with everything else, and it has no Look up or short form.
+
+**Covered:** cases from England and Wales, Scotland and Northern Ireland, the UK Supreme Court, the House of Lords and the Privy Council. Every such case cited in the guide is a test (`test/oscola.test.js`), but later history (*affd*, *sub nom*), a second report and yearbooks have to be typed in the Law report box.
+
+**Not covered:** UK statutes, EU and European Court of Human Rights cases, other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+
+---
+
 ## Look Up a Citation (optional, off)
 
 A swapped digit, such as `384 U.S. 463` for `384 U.S. 436`, is easy to type and hard to see. **Look up on CourtListener** shows which case is listed at the citation you typed: "CourtListener lists 384 U.S. 436 as Miranda v. Arizona (1966)", with a link. If the name or year differs from yours, both are shown side by side. It never changes what you typed, and the result isn't saved.
@@ -163,9 +190,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute or Regulation) |
+| M | Type (Case, Statute, Regulation or UK case (OSCOLA)) |
 
-For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty.
+For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 

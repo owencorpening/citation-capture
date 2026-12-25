@@ -25,8 +25,8 @@
 
   <template id="editor">
     <form class="editor">
+      <label data-for="case ukcase">Case name <input name="caseName" type="text" autocomplete="off"></label>
       <div data-for="case">
-      <label>Case name <input name="caseName" type="text" autocomplete="off"></label>
       <label>Citation <input name="citation" type="text" autocomplete="off"></label>
       <div class="row">
         <label>Regional citation <input name="regionalCitation" type="text" autocomplete="off"></label>
@@ -37,15 +37,24 @@
         <label>Date decided <input name="dateDecided" type="text" autocomplete="off"></label>
       </div>
       </div>
-      <div data-for="code">
+      <div data-for="ukcase">
+      <label>Neutral citation <input name="neutralCitation" type="text" autocomplete="off" placeholder="[2008] UKHL 13"></label>
+      <label>Law report <input name="lawReport" type="text" autocomplete="off" placeholder="[2008] 1 AC 884"></label>
+      <div class="row">
+        <label>Court, if no neutral citation <input name="ukCourt" type="text" autocomplete="off" placeholder="HL, CA, QBD"></label>
+        <label>Date, if no report either <input name="ukDate" type="text" autocomplete="off" placeholder="8 November 1990"></label>
+      </div>
+      <label>Paragraph or page <input name="pinpoint" type="text" autocomplete="off" placeholder="[42], or 530-31"></label>
+      </div>
+      <div data-for="statute regulation">
       <div class="row">
         <label>Title <input name="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
         <label>Section (§) <input name="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
       </div>
       <label>Section name <input name="sectionName" type="text" autocomplete="off"></label>
       <label>Year of the code, if it needs one <input name="codeYear" type="text" autocomplete="off"></label>
-      <p class="notice code-check" hidden></p>
       </div>
+      <p class="notice code-check" data-for="statute regulation ukcase" hidden></p>
       <div class="row">
         <label>Matter <input name="matter" type="text" autocomplete="off"></label>
         <label>Section <input name="section" type="text" autocomplete="off"></label>
@@ -66,6 +75,7 @@
 
   <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
 
+  <script src="src/oscola.js"></script>
   <script src="src/format.js"></script>
   <script src="src/shortform.js"></script>
   <script src="src/saved.js"></script>

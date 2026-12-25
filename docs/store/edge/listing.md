@@ -29,6 +29,8 @@ One-click case citation logging for legal research, tagged to your matter. Your 
 
 ## Description
 
+**OWEN:** the UK cases line, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
+
 ```
 Log every case the moment you find it, tagged to the matter you're working on.
 
@@ -48,6 +50,7 @@ WHERE IT WORKS
 • Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes are not covered.
 • Supported: C.F.R. section and part pages on Cornell LII. Drafts a citation such as 29 C.F.R. § 1604.11. State regulations and the Federal Register are not covered.
 • Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
+• UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. UK statutes and other countries are not covered.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
@@ -56,7 +59,7 @@ PRIVATE BY DESIGN
 Your captures stay on your computer. There is no server, no analytics and no ads, and the extension sends nothing to the developer. One optional feature is off until you turn it on with your own CourtListener token: Look up sends the citation, and nothing else about your work, to CourtListener when you click it. It can read a page only when you open it there.
 
 GOOD TO KNOW
-The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Cornell's Legal Information Institute, Google, Westlaw, Lexis, Fastcase or the publishers of any citation manual.
+The Bluebook-style citation is a draft for you to check, not a substitute for the citation manual or your court's rules. Sectionmark is an independent tool. It is not affiliated with or endorsed by CourtListener, Cornell's Legal Information Institute, Google, Westlaw, Lexis, Fastcase, the University of Oxford or the publishers of any citation manual.
 
 An OAT tool from Owen's Applied Thinking.
 ```
