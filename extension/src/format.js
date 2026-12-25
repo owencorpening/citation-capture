@@ -372,7 +372,7 @@
   // What an unreported case's draft still needs (Indigo Book R12.4), in words
   // for the popup. Empty for a reported case, or before there is a case name.
   function missingParts(capture) {
-    if (isUkCase(capture)) return Oscola.missing(capture);
+    if (isOscola(capture)) return Oscola.missing(capture);
     if (isCode(capture)) {
       const { type, uscTitle, codeSection } = tidyCode(capture);
       // Another source's words in the box, such as "90 Fed. Reg. 28760", aren't a section.
@@ -473,10 +473,11 @@
   // there were only statutes. No type means a case: captures saved before
   // statutes were added have none.
   const CODES = { statute: 'U.S.C.', regulation: 'C.F.R.' };
-  // Type 'ukcase' is a UK case in OSCOLA style, drafted by oscola.js. (The
+  // Types 'ukcase' and 'uklaw' (an Act or a statutory instrument) are in OSCOLA style, drafted by oscola.js. (The
   // bookmarklet has this file alone; it never sees one.)
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
-  function isUkCase(capture) { return !!capture && capture.type === 'ukcase'; }
+  function isUkLaw(capture) { return !!capture && capture.type === 'uklaw'; }
+  function isOscola(capture) { return isUkLaw(capture) || (!!capture && capture.type === 'ukcase'); }
 
   function isCode(capture) { return !!capture && Object.hasOwn(CODES, capture.type || ''); }
 
@@ -553,10 +554,10 @@
   }
 
   // What to call a capture in a message.
-  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : squish(capture.caseName); }
+  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : squish(capture.caseName); }
 
   function bluebook(capture) {
-    if (isUkCase(capture)) return Oscola.citation(capture);
+    if (isOscola(capture)) return Oscola.citation(capture);
     if (isCode(capture)) { const cite = codeCitation(capture); return cite && cite.replace(/\.$/, '') + '.'; }
     const { caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite } = capture;
     const name = bluebookCaseName(caseName);
@@ -584,11 +585,13 @@
   }
 
   // A statute's or regulation's section name and citation go in the case name and citation columns.
-  // A UK case's neutral citation and law report share the citation column.
+  // A UK case's neutral citation and law report share the citation column. An
+  // Act or statutory instrument has its title and year in the first, its number in the second.
   function toRow(capture) {
-    if (isUkCase(capture)) {
-      return [capture.timestamp, capture.caseName, Oscola.citationColumn(capture), '', capture.ukCourt, capture.ukDate, matterLabel(capture.matter, capture.section),
-        capture.url, bluebook(capture), '', capture.quote, Oscola.pinpointColumn(capture), 'UK case (OSCOLA)'].map((v) => (v == null ? '' : String(v)));
+    if (isOscola(capture)) {
+      const law = isUkLaw(capture);
+      return [capture.timestamp, law ? Oscola.lawName(capture) : capture.caseName, Oscola.citationColumn(capture), '', capture.ukCourt, capture.ukDate, matterLabel(capture.matter, capture.section),
+        capture.url, bluebook(capture), '', capture.quote, Oscola.pinpointColumn(capture), law ? 'UK legislation (OSCOLA)' : 'UK case (OSCOLA)'].map((v) => (v == null ? '' : String(v)));
     }
     const code = isCode(capture);
     return [capture.timestamp, code ? capture.sectionName : capture.caseName, code ? codeCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
@@ -612,7 +615,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isUkCase, isCode, tidyCode, codeCitation, codeCheck, captureName,
+    isUkLaw, isOscola, isCode, tidyCode, codeCitation, codeCheck, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

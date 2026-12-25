@@ -1,4 +1,4 @@
-// Sectionmark: UK cases in OSCOLA style, typed by hand. A draft for the user to
+// Sectionmark: UK cases and legislation in OSCOLA style, typed by hand. A draft for the user to
 // check. The rules are the fifth edition of OSCOLA, the current one, from the
 // Oxford Law Faculty, read Dec 25, 2026; numbers such as 2.1.4 are its sections:
 //   www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf
@@ -195,10 +195,151 @@
     return out.join(' ');
   }
 
+  // --- UK legislation (2.4, 2.5), type 'uklaw' ---
+  // lawTitle, lawYear, lawNumber and lawPart: "Eggs and Chicks (England)
+  // Regulations", "2009", "SI 2009/2163" and "reg 7(2)". Nothing is in italics (2.4.1).
+  const COURT_RULES = /^(?:CPR|RSC|CCR|CrPR|FPR)\b/; // cited with no SI number or year (2.5.3)
+  const COURT_RULES_NAME = /^(?:the )?(?:(?:Civil|Criminal|Family) Procedure Rules|Rules of the Supreme Court|County Court Rules)\b/i;
+  const SI_NUMBER = /^(?:SI|SSI|SR|SR & O) \d{4}\/\d+/;
+  // The unit a bare number is taken to be, by the last of these words in the title.
+  const UNIT_OF = { act: 's', measure: 's', regulations: 'reg', order: 'art', rules: 'r' };
+
+  function lawKind(title, number) {
+    const words = title.match(/\b(?:Act of (?:Sederunt|Adjournal)|Act|Measure|Regulations|Order|Rules)\b/gi) || [];
+    const last = (words[words.length - 1] || '').toLowerCase();
+    if (COURT_RULES.test(title)) return { court: true };
+    if (/^Explanatory Notes\b/i.test(title)) return { unit: 'para' }; // 2.4.4
+    return { unit: UNIT_OF[last], act: /^(?:act|measure)$/.test(last) && !SI_NUMBER.test(number),
+      si: SI_NUMBER.test(number) || /^(?:regulations|order|rules|act of .*)$/.test(last) };
+  }
+
+  // No comma before the year, and no "the" before an Act (2.4.1). The guide's
+  // Quick Reference Guide keeps "The" on a statutory instrument, so that stays.
+  function lawTitle(s) {
+    const t = dropStops(s).replace(/,\s*(?=\d{4}$)/, ' ').replace(/,$/, '');
+    return lawKind(t, '').act ? t.replace(/^the\s+/i, '') : t;
+  }
+  const lawYear = (s) => dropStops(s).replace(/^\((.*)\)$/, '$1');
+
+  // "S.I. 2019 No. 855" is "SI 2019/855" (2.5.1); "(2007 asp 7)" is "asp 7"
+  // (2.4.7); "41 Geo. 3, c. 90" is "41 Geo 3 c 90" (2.4.3). The rest is as typed.
+  function lawNumber(s) {
+    const n = dropStops(s).replace(/^\(([^()]*)\)$/, '$1').replace(/[,;]$/, '');
+    let m = n.match(/^(SSI|SI|SR\s?(?:&|and)\s?O|SR)?\s*(\d{4})\s*(?:\/|No)\s*(\d+)\b\s*(.*)$/i);
+    if (m) {
+      const series = !m[1] ? 'SI' : /o$/i.test(m[1]) ? 'SR & O' : m[1].toUpperCase();
+      const welsh = m[4].match(/^\(?(W|Cy)\s*(\d+)\)?$/i); // the Welsh number (2.5.4)
+      const rest = welsh ? '(' + (/^w$/i.test(welsh[1]) ? 'W' : 'Cy') + ' ' + welsh[2] + ')' : m[4];
+      return series + ' ' + m[2] + '/' + m[3] + (rest ? ' ' + rest : '');
+    }
+    m = n.match(/^(?:\d{4}\s+)?(asp|asc|dsc|anaw|dccc|nawm|mccc)\s*(\d+)$/i);
+    if (m) return m[1].toLowerCase() + ' ' + Number(m[2]);
+    return n.replace(/(^|,?\s)(?:chapter|cap|ch|c)\s*(?=\d+$)/i, (all, before) => (before ? ' ' : '') + 'c ');
+  }
+
+  // The title with its year, unless the title already ends with it.
+  function lawName(c) {
+    const title = lawTitle(c.lawTitle);
+    const year = lawYear(c.lawYear);
+    return !year || new RegExp('(?:^|\\s)' + year.replace(/\W/g, '\\$&') + '(?: \\([^()]*\\))?$').test(title) ? title : (title + ' ' + year).trim();
+  }
+
+  // The abbreviations of 2.4.2, 2.4.5 and 2.5.2: [one, several, what may be typed].
+  const UNITS = [['sub-s', 'sub-ss', 'sub-?sections?|sub-?ss?'], ['subpara', 'subparas', 'sub-?paragraphs?|sub-?paras?'], ['para', 'paras', 'paragraphs?|paras?'],
+    ['s', 'ss', 'sections?|sects?|secs?|ss?|\u00a7+'], ['sch', 'schs', 'schedules?|scheds?|schs?'], ['pt', 'pts', 'parts?|pts?'], ['art', 'arts', 'articles?|arts?'],
+    ['reg', 'regs', 'regulations?|regs?'], ['r', 'rr', 'rules?|rr?'], ['cl', 'cls', 'clauses?|cls?']];
+  const UNIT = new RegExp('(^|[\\s,;])(?:' + UNITS.map((u) => '(' + u[2] + ')').join('|') + ')(?=[\\s\\d(])\\s*(?=(\\S+))', 'gi');
+  const NUMBER = /^\(\w{1,5}\)|^\(?(?:\d|[A-Z]{1,5}\d*[A-Z]*(?![a-z])|[ivxlc]+\b)/; // 7(2), (a), 1B, A1, IV
+
+  // "1(1) and 4(3)" is several and "1(1) and (2)" is one: a number in brackets
+  // counts only when the first one is in brackets too.
+  function several(numbers) {
+    const list = numbers.split(/\s*(?:[,;&\u2013]|\band\b|\bor\b)\s*/).filter(Boolean);
+    return list.filter((n) => list[0][0] === '(' || n[0] !== '(').length > 1;
+  }
+
+  // "section 1(1), 4 (3)" is "ss 1(1), 4(3)"; "section 5, subsection (1)" is
+  // "s 5(1)"; "schedule 1 paragraph 2" is "sch 1, para 2". A bare number gets
+  // the unit that fits the title.
+  function lawPart(typed, { unit, court: rules } = {}) {
+    let s = dropStops(typed).replace(/^(?:[,;]|at\b)\s*/i, '').replace(/[,;]$/, '');
+    if (rules) return s.replace(/^(?:rules?|r)\s*(?=\d)/i, '').replace(/^Order\b/i, 'Ord').replace(/^(Ord \w+),? (?:rule|r) /i, '$1 r ');
+    s = s.replace(/(\b\d\w*|\))\s+(?=\()/g, '$1') // 4 (3)
+      .replace(/(\d[A-Z]*|\))\s*(?:[-\u2013\u2014]|\bto\b)\s*(?=[\d(])/g, '$1\u2013');
+    if (unit && /^(?:\d|[A-Z]\d)/.test(s)) s = unit + ' ' + s;
+    const found = [...s.matchAll(UNIT)].filter((m) => NUMBER.test(m[m.length - 1]));
+    if (!found.length) return s;
+    let out = s.slice(0, found[0].index);
+    found.forEach((m, i) => {
+      const numbers = s.slice(m.index + m[0].length, i + 1 < found.length ? found[i + 1].index : undefined).trim();
+      const [one, many] = UNITS[m.slice(2, 2 + UNITS.length).findIndex(Boolean)];
+      const inside = i && /^(?:sub-s|para|subpara)$/.test(one) && numbers[0] === '(' && /[\d)A-Z],?$/.test(out) && /\bs [^ ]+$/.test(out);
+      if (inside) out = out.replace(/,$/, '') + numbers;
+      else out += (!out ? '' : /[\dA-Z)]$/.test(out) ? ', ' : ' ') + (several(numbers.replace(/\s*(?:[,;&]|\band|\bor)$/, '')) ? many : one) + ' ' + numbers;
+    });
+    return out;
+  }
+
+  function readLaw(c) {
+    const number = lawNumber(c.lawNumber);
+    const name = lawName(c);
+    const kind = lawKind(name, number);
+    return { name, number, kind, part: lawPart(c.lawPart, kind) };
+  }
+
+  // Title and year; then ", SI 2019/855", or any other number in brackets; then
+  // a comma and the part. Rules of court have no comma: "CPR 5.2(1)(b)".
+  function lawCitation(c) {
+    const { name, number, kind, part } = readLaw(c);
+    const out = [name, number && !SI_NUMBER.test(number) && '(' + number + ')'].filter(Boolean).join(' ');
+    return [out, SI_NUMBER.test(number) && number].filter(Boolean).join(', ') + (part ? (out || number ? (kind.court ? ' ' : ', ') : '') + part : '');
+  }
+
+  const endYear = (name) => Number((name.match(/\b(\d{4})(?: \([^()]*\))?$/) || [])[1]) || 0;
+
+  function lawMissing(c) {
+    const { name, number, kind, part } = readLaw(c);
+    if (!lawTitle(c.lawTitle)) return name || number || part ? ['title'] : [];
+    if (kind.court || COURT_RULES_NAME.test(name)) return [];
+    return [!/\b\d{4}\b/.test(name) && 'year', kind.si && !SI_NUMBER.test(number) && 'SI number'].filter(Boolean);
+  }
+
+  function lawCheck(c) {
+    const { name, number, kind, part } = readLaw(c);
+    const out = [];
+    const year = endYear(name);
+    const typedYear = lawYear(c.lawYear);
+    if (!name) return '';
+    if (typedYear && !/^\d{4}$/.test(typedYear)) out.push('Type the year in four figures, such as 1998.');
+    if (COURT_RULES_NAME.test(name)) out.push('OSCOLA cites these rules by initials, with no year or SI number: type CPR, CrPR, FPR, RSC or CCR as the title (2.5.3).');
+    if (kind.court && (number || typedYear)) out.push('Rules of court have no year or SI number in OSCOLA (2.5.3). Clear those boxes.');
+    if (/\b\d{4},? (?:ss?|sections?|schs?|schedules?|regs?|regulations?|arts?|articles?|rr?|rules?|paras?|paragraphs?|pts?|parts?) \d/i.test(name)) out.push('The title has a section or other part in it. Move that to its own box.');
+    if (/\b(?:act|measure|regulations|order|rules)\b/.test(name)) out.push('OSCOLA uses capitals for the major words of a title, such as Human Rights Act (2.4.1).');
+    const si = number.match(/^(?:SI|SSI|SR|SR & O) (\d{4})\//);
+    if (si && year && Number(si[1]) !== year) out.push('The year in the title, ' + year + ', isn\u2019t the one in ' + number + '. Check both.');
+    if (/^SI /.test(number) && /\((?:Scotland|Northern Ireland)\)|^Act of (?:Sederunt|Adjournal)/.test(name)) out.push('If the Scottish Parliament\u2019s number is meant, type SSI, and for a Northern Ireland statutory rule, SR (2.5.5, 2.5.6).');
+    if (/^\d+$/.test(number)) out.push(kind.si ? 'Type the whole number, such as SI 2019/855.' : 'Say what the number is, such as asp ' + number + ' (2.4.7).');
+    if (/^(?:\d{4} )?c \d+$/.test(number)) out.push('OSCOLA gives a chapter number only for an older Act, with the regnal year: 41 Geo 3 c 90 (2.4.3).');
+    if (kind.act && !number && /\(Scotland\) Act/.test(name) && year >= 1999) out.push('If this is an Act of the Scottish Parliament, add its number, such as asp 7 (2.4.7).');
+    if (kind.act && !number && /\(Wales\)/.test(name) && year >= 2008) out.push('If this was made in Wales, add its number: nawm for a Measure, anaw or asc for an Act (2.4.6).');
+    if (/ Act \(Northern Ireland\) \d{4}$/.test(name) && year <= 1972) out.push('For an Act of the former Parliament of Northern Ireland, OSCOLA has (NI) in the title (2.4.8).');
+    if (/ Act \(NI\) \d{4}$/.test(name) && year >= 1998) out.push('For an Act of the Northern Ireland Assembly, OSCOLA has (Northern Ireland) in the title (2.4.8).');
+    if (/ of /.test(part)) out.push('Type the larger part first, such as sch 1, para 2.');
+    if (!kind.court && /^\(?\d/.test(part)) out.push('Say what the number is: s, sch, reg, art, r or para (2.4.2, 2.5.2).');
+    return out.join(' ');
+  }
+  const isLaw = (c) => c.type === 'uklaw';
+
   // Above the draft. No full stop is added, so say when one is needed.
   const LABEL = 'OSCOLA style (check before you file). To end a footnote with it, add a full stop.';
 
-  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, parts, citation, citationColumn, pinpointColumn, missing, check };
+  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName,
+    parts: (c) => (isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
+    citation: (c) => (isLaw(c) ? lawCitation(c) : citation(c)),
+    citationColumn: (c) => (isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),
+    pinpointColumn: (c) => (isLaw(c) ? readLaw(c).part : pinpointColumn(c)),
+    missing: (c) => (isLaw(c) ? lawMissing(c) : missing(c)),
+    check: (c) => (isLaw(c) ? lawCheck(c) : check(c)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationOscola = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

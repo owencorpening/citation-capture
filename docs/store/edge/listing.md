@@ -29,7 +29,7 @@ One-click case citation logging for legal research, tagged to your matter. Your 
 
 ## Description
 
-**OWEN:** the UK cases line, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
+**OWEN:** the UK cases and UK Acts lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
 
 ```
 Log every case the moment you find it, tagged to the matter you're working on.
@@ -50,7 +50,8 @@ WHERE IT WORKS
 • Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes are not covered.
 • Supported: C.F.R. section and part pages on Cornell LII. Drafts a citation such as 29 C.F.R. § 1604.11. State regulations and the Federal Register are not covered.
 • Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
-• UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. UK statutes and other countries are not covered.
+• UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. Other countries are not covered.
+• UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b). EU legislation and other countries are not covered.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.

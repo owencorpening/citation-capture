@@ -90,6 +90,7 @@
   function shortForm(capture, name) {
     if (capture.type === 'statute' || capture.type === 'regulation') return { none: 'No short form: Sectionmark drafts them for cases only.' };
     if (capture.type === 'ukcase') return { none: 'No short form: OSCOLA has its own way to cite a case again.' };
+    if (capture.type === 'uklaw') return { none: 'No short form: OSCOLA has its own way to cite legislation again.' };
     const { cite, database, none } = shortCite(capture);
     if (none) return { none };
     if (name === undefined && !squish(capture.caseName)) return { none: 'No short form: there is no case name yet.' };
