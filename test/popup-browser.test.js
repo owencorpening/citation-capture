@@ -59,7 +59,7 @@ for (const [label, prepare] of [['extension/', () => EXTENSION], ['the Edge pack
       let page;
       ({ ctx, page } = await open(profile, ext));
       await page.fill('#matter', 'Smith v. Jones');
-      await page.fill('#section', 'Argument II.A');
+      await page.fill('#section', 'Argument II.B');
       await saveCase(page, 'Miranda v. Arizona', '384 us 436', 'June 13, 1966');
       await ctx.close(); // quit the browser
 
