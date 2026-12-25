@@ -15,6 +15,7 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - UK cases in OSCOLA style (fifth edition): choose UK case (OSCOLA) on any page and type the name, neutral citation, law report, court, and paragraph or page. The name is in italics when you copy it. The CSV's Type says UK case (OSCOLA); its columns are the same. Other countries aren't covered.
 - UK Acts and statutory instruments in OSCOLA style: choose UK Act or SI (OSCOLA) on any page and type the title, year, number, and section or other part, for a draft such as Human Rights Act 1998, s 15(1)(b). Scottish, Welsh and Northern Irish legislation and rules of court are covered; bills and assimilated EU law have to be typed whole. The CSV's Type says UK legislation (OSCOLA); its columns are the same.
 - Recent CourtListener opinions with no citation yet no longer get "None known" as their citation. The draft uses the docket number, and "Civil Action No." or "Misc. No." in front of it no longer gives a second "No." (#36)
+- Firefox: a package for version 140 and later, not published yet. It has everything but Google Sheets. (docs/firefox.md)
 - A judge's name with "concur" in it no longer makes the popup say a passage isn't from the court's opinion. (#32)
 
 ## 0.2.0

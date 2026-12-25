@@ -28,6 +28,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 - `test/` (repo root, kept out of `extension/` so `node_modules` never ships) — `node --test` with jsdom; fixtures are hand-built from page structure, not saved pages
 - `docs/store/` — store-only assets (Edge Add-ons logo 300x300, icon preview sheet); kept out of `extension/`
   - `edge/` — Edge Add-ons submission: listing, privacy answers, checklist, screenshots (retake with `node tools/edge-screenshots.js`), and the zip built by `node tools/build-edge.js` (no Sheets: Edge lacks `identity.getAuthToken`); `bin/release` rebuilds it, so leave it alone in a feature change
+- `docs/firefox.md` — the Firefox package (`tools/build-firefox.js`, the Edge files with two changes), what was tried and Owen's steps to submit it
 - `CHANGELOG.md` — every change a user sees gets a line under "Unreleased"; `bin/release` (README, "Releasing") moves them to a version
 - `PRIVACY.md` — the store privacy policy; keep it true to the code
 - `tools/selector-check.js` — read-only console snippet for checking selectors on a live page

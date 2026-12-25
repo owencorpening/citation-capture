@@ -6,7 +6,10 @@
   "license": "UNLICENSED",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:release": "test/release.test.sh"
+    "test:release": "test/release.test.sh",
+    "package:firefox": "node tools/build-firefox.js",
+    "lint:firefox": "npx --yes web-ext@10.10.0 lint --no-config-discovery --source-dir dist/firefox",
+    "test:firefox": "node tools/build-firefox.js && node test/firefox.test.mjs"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

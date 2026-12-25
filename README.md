@@ -263,6 +263,8 @@ Sectionmark isn't in a browser store yet. To install it from this repo:
 
 If you move the folder, Chrome loses the extension; load it again from the new place. After you download a newer version, click the reload arrow on the extension's card in `chrome://extensions`.
 
+**Firefox:** there is a package for version 140 and later, not published yet. It has everything but Google Sheets. How to build and try it: [docs/firefox.md](docs/firefox.md).
+
 ---
 
 ## Google Sheets (optional, switched off)

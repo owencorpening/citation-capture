@@ -27,5 +27,8 @@ jobs:
       - run: npx playwright install chromium --no-shell
       # Without Chromium the browser tests fail here; on your own computer they are skipped.
       - run: npm test
+      # The Firefox package and Mozilla's own checks. docs/firefox.md explains the one warning.
+      - run: npm run package:firefox
+      - run: npm run lint:firefox
       # bin/release, in temporary clones with a stand-in for GitHub.
       - run: npm run test:release
