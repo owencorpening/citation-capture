@@ -32,7 +32,7 @@
     try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return 'other'; }
     if (hostMatches(host, 'courtlistener.com')) return 'courtlistener';
     if (/^scholar\.google\.[a-z.]+$/.test(host)) return 'scholar';
-    if (hostMatches(host, 'law.cornell.edu') && /^\/uscode\/text(\/|$)/.test(new URL(url).pathname)) return 'lii';
+    if (hostMatches(host, 'law.cornell.edu') && /^\/(uscode|cfr)\/text(\/|$)/.test(new URL(url).pathname)) return 'lii';
     for (const [source, domains] of Object.entries(MANUAL_HOSTS)) {
       if (domains.some((d) => hostMatches(host, d))) return source;
     }
@@ -123,21 +123,27 @@
     };
   }
 
-  // Cornell LII's U.S. Code, as seen on Dec 25, 2026: a section page's h1 is
-  // "42 U.S. Code § 1983 - Civil action for deprivation of rights". A chapter
-  // page's is "42 U.S. Code Chapter 21 - CIVIL RIGHTS", which gives the title
-  // only. An appendix ("28a U.S. Code ...") is cited another way, so nothing is
-  // read from it. The page's year isn't read: see statuteCitation in format.js.
-  function scrapeLii(doc) {
+  // Cornell LII's U.S. Code and C.F.R., as seen on Dec 25, 2026. A section
+  // page's h1 is "42 U.S. Code § 1983 - Civil action for deprivation of rights"
+  // or "29 CFR § 1604.11 - Sexual harassment."; a C.F.R. part's is "29 CFR Part
+  // 1604 - GUIDELINES ...". A chapter or subpart page gives the title only. An
+  // appendix of the U.S. Code ("28a U.S. Code ...") is cited another way, so
+  // nothing is read from it. The page's year isn't read: see codeCitation in
+  // format.js.
+  function scrapeLii(doc, url) {
+    const cfr = new URL(url).pathname.startsWith('/cfr/');
     const h1 = text(doc.querySelector('h1#page_title'));
-    const title = h1.match(/^(\d+) U\.S\. Code\b/);
-    const section = h1.match(/^\d+ U\.S\. Code § (\d[\w\u2013-]*)(?: - (.+))?$/);
+    const title = h1.match(cfr ? /^(\d+) CFR\b/ : /^(\d+) U\.S\. Code\b/);
+    const section = h1.match(cfr ? /^\d+ CFR § (\d[\w.\u2013-]*)(?: - (.+))?$/ : /^\d+ U\.S\. Code § (\d[\w\u2013-]*)(?: - (.+))?$/);
+    const part = cfr && !section && h1.match(/^\d+ CFR Part (\d[\w\u2013-]*)(?: - (?!Subpart\b)(.+))?$/i);
+    const found = section || part;
     return {
-      type: 'statute',
+      type: cfr ? 'regulation' : 'statute',
       uscTitle: title ? title[1] : '',
-      codeSection: section ? section[1].replace(/\u2013/g, '-') : '',
-      sectionName: (section && section[2]) || '',
-      manual: !section,
+      codeSection: found ? (part ? 'pt. ' : '') + found[1].replace(/\u2013/g, '-') : '',
+      // The C.F.R. ends a section's name with a period; "etc." keeps its own.
+      sectionName: ((found && found[2]) || '').replace(/(?<!\betc)(?<=[a-z]{3})\.$/, ''),
+      manual: !found,
       caseName: '', allCitations: [], court: '', dateDecided: '',
     };
   }
@@ -159,7 +165,7 @@
     try {
       if (source === 'courtlistener') data = scrapeCourtListener(doc);
       else if (source === 'scholar') data = scrapeScholar(doc);
-      else if (source === 'lii') data = scrapeLii(doc);
+      else if (source === 'lii') data = scrapeLii(doc, url);
       else data = scrapeManual(doc, source);
     } catch (e) {
       data = { caseName: cleanTitle(doc.title), allCitations: [], court: '', dateDecided: '' };

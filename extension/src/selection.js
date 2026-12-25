@@ -10,7 +10,8 @@
   // into the third; all are read, in case that script hasn't run.
   const MARKER = 'page-number, .star-pagination, a.page-label';
   // The small numbers that point to a footnote, and the arrow back from one.
-  const NOTE_MARK = 'footnotemark, a.footnote, sup > a[href^="#"], a.jumpback';
+  // The last is Cornell LII's C.F.R.; its other raised numbers, like exponents, stay.
+  const NOTE_MARK = 'footnotemark, a.footnote, sup > a[href^="#"], a.jumpback, span.su:has(+ span.ftref)';
   const NOTE = 'footnote, footnote_body, div.footnote, .footnotes';
   const BLOCK = 'p, div, blockquote, li, td, h1, h2, h3, h4, h5, h6, pre, footnote, author, ' +
     'span.heading, span.chapeau'; // the last two are Cornell LII's, each on its own line there

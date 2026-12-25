@@ -10,4 +10,5 @@ These are small pages built by hand to match the structure seen on live pages, n
 - `courtlistener-unreported.html`: the same CourtListener structure with an invented unreported case. **Not checked against a live page.**
 - `courtlistener-pages.html`: an invented case with page numbers, a footnote and a dissent. **Written by hand, not saved from a live page**, from CourtListener's public source as read on 2026-12-24: `cl/opinion_page/templates/includes/opinion_tabs_content.html` (how opinions are laid out) and `cl/assets/static-global/js/opinions.js` (what its script turns page numbers and footnotes into).
 - `courtlistener-courts.json`: federal trial court names from CourtListener's published court list; source, commit and date are in the file.
+- `lii-cfr-section.html`, `lii-cfr-subpart.html`: written by hand to match Cornell LII's C.F.R. pages as read on 2026-12-25. The text is made up.
 - `lii-section.html`, `lii-omitted.html`, `lii-chapter.html`: written by hand to match Cornell LII's U.S. Code pages as read on 2026-12-25 (the h1 with id `page_title`, and the page title). The text is cut down to a line.

@@ -45,8 +45,9 @@ WHAT IT DOES
 
 WHERE IT WORKS
 • Supported: CourtListener case pages. Fills in the case name, citation, court and date. Tested on live case pages.
-• Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes and the C.F.R. are not covered.
-• Any other web page: fills in the page title and link; you type the rest, for a case or a federal statute.
+• Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes are not covered.
+• Supported: C.F.R. section and part pages on Cornell LII. Drafts a citation such as 29 C.F.R. § 1604.11. State regulations and the Federal Register are not covered.
+• Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.

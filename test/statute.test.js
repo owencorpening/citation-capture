@@ -37,9 +37,9 @@ test('what can\'t be read is left blank', () => {
   ]) { const d = read(h1); assert.deepEqual([d.uscTitle, d.codeSection, d.sectionName, d.caseName, d.manual], [title, '', '', '', true], h1); }
 });
 
-test('only the U.S. Code part of LII is read as a statute', () => {
+test('only the U.S. Code and C.F.R. parts of LII are read', () => {
   assert.equal(S.detectSource('https://www.law.cornell.edu/uscode/text/42/1983#a'), 'lii');
-  for (const u of ['https://www.law.cornell.edu/cfr/text/29/1604.11', 'https://www.law.cornell.edu/supremecourt/text/384/436', 'https://law.cornell.edu.example.com/uscode/text/42/1983']) assert.equal(S.detectSource(u), 'other', u);
+  for (const u of ['https://www.law.cornell.edu/supremecourt/text/384/436', 'https://law.cornell.edu.example.com/uscode/text/42/1983']) assert.equal(S.detectSource(u), 'other', u);
 });
 
 test('the draft: subsections, several sections, and the year only when typed', () => {
@@ -63,12 +63,11 @@ test('the draft: subsections, several sections, and the year only when typed', (
   ]) assert.equal(cite(t, s, y), want, s);
 });
 
-test('missing parts are named; the C.F.R. is not taken for the U.S. Code', () => {
+test('missing parts are named', () => {
   const missing = (uscTitle, codeSection) => F.missingParts({ type: 'statute', uscTitle, codeSection });
   assert.deepEqual(missing('42', '§§ 1981, 1983'), []);
   assert.deepEqual(missing('', ''), ['title number', 'section number']);
   assert.deepEqual(missing('Cal. Civ.', '1983'), ['title number']);
-  assert.deepEqual(missing('29', '29 C.F.R. § 1604.11'), ['section number']);
 });
 
 test('no short form; the row is typed; an old capture is a case', () => {

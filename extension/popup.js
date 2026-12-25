@@ -14,8 +14,10 @@
     case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
     statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
   };
+  FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
+  const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
   let type = 'case';
-  const typeNotice = { case: '', statute: 'Type the title and section.' }; // shown while that type is chosen
+  const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -29,22 +31,28 @@
     $('notice').hidden = !msg;
   }
 
-  // Shows the boxes for a case or for a statute. What was typed in the others
+  // Shows the boxes for a case, or for a statute or regulation. What was typed in the others
   // stays there, but isn't saved.
   function setType(next) {
     type = next;
     document.querySelectorAll('[name=type]').forEach((r) => { r.checked = r.value === type; });
-    document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type; });
+    document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = e.dataset.for !== type && !(e.dataset.for === 'code' && type !== 'case'); });
+    if (EXAMPLES[type]) [$('uscTitle').placeholder, $('codeSection').placeholder] = EXAMPLES[type];
     notice(typeNotice[type]);
     if (type === 'case' && pinciteTyped) pinciteNote('');
     else fillPincite();
     updatePreview();
   }
 
+  function moveTo(next) {
+    setType(next);
+    notice('Moved to ' + (next === 'statute' ? 'Statute, because that is a U.S. Code citation.' : 'Regulation, because that is a C.F.R. citation.'));
+  }
+
   function currentDraft() {
     const d = { type };
     FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
-    if (type === 'statute') return Object.assign(d, F.tidyStatute(d), { quote: F.squish(d.quote) });
+    if (type !== 'case') return Object.assign(d, F.tidyCode(d), { quote: F.squish(d.quote) });
     d.docketNumber = F.normalizeDocket(d.docketNumber);
     d.quote = F.squish(d.quote);
     d.pincite = F.normalizePincite(d.pincite);
@@ -59,12 +67,16 @@
     $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
     if (type === 'case') short.update(d);
-    else yearCheck(d);
+    else {
+      yearCheck(d);
+      $('codeCheck').textContent = F.codeCheck(d);
+      $('codeCheck').hidden = !$('codeCheck').textContent;
+    }
   }
 
   // LII gives a section that is gone a name like "Omitted" or "Transferred".
   function yearCheck({ sectionName, codeYear }) {
-    const gone = !codeYear && /^(Repealed|Omitted|Transferred|Renumbered)\b/i.test(sectionName);
+    const gone = !codeYear && /^\[?(Repealed|Omitted|Transferred|Renumbered|Reserved|Removed)\b/i.test(sectionName);
     $('yearCheck').textContent = gone ? 'This section is listed as \u201c' + sectionName + '\u201d. Check whether it is still in force. If it isn\u2019t, add the year.' : '';
     $('yearCheck').hidden = !gone;
   }
@@ -87,9 +99,10 @@
   // The page number belongs to one reporter, so it is worked out again when the
   // citation changes. A page you typed is yours: it stays, with a reminder.
   function fillPincite() {
-    if (type === 'statute') { // no page, but say why a quote is missing
+    if (type !== 'case') { // no page, but say why a quote is missing
       const long = selected && selected.selection.where === 'long' && !$('quote').value;
-      pinciteNote(long ? 'Your selection is too long to keep as a quote, so the quote is blank.' : '');
+      const notes = selected && selected.selection.notes && $('quote').value;
+      pinciteNote(long ? 'Your selection is too long to keep as a quote, so the quote is blank.' : notes ? 'Footnote numbers were taken out of the quote.' : '');
       return;
     }
     if (pinciteTyped) {
@@ -109,7 +122,7 @@
     list.textContent = '';
     captures.slice(0, SHOWN).forEach((c) => {
       const li = document.createElement('li');
-      li.textContent = F.bluebook(c) + (F.isStatute(c) && c.sectionName ? ' ' + c.sectionName : '');
+      li.textContent = F.bluebook(c) + (F.isCode(c) && c.sectionName ? ' ' + c.sectionName : '');
       const meta = document.createElement('div');
       meta.className = 'meta';
       meta.textContent = [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ');
@@ -171,14 +184,14 @@
       });
       const data = res && res.result;
       if (!data) throw new Error('no result');
-      if (data.type === 'statute') {
+      if (F.isCode(data)) {
         ['uscTitle', 'codeSection', 'sectionName'].forEach((f) => { $(f).value = data[f] || ''; });
         if (data.selection) {
           selected = { selection: data.selection, allCitations: [] };
           $('quote').value = data.selection.quote;
         }
-        typeNotice.statute = data.manual ? 'No section was found on this page. Type the title and section.' : '';
-        setType('statute');
+        typeNotice[data.type] = data.manual ? 'No section was found on this page. ' + typeNotice[data.type] : '';
+        setType(data.type);
         $(data.uscTitle ? 'codeSection' : 'uscTitle').focus();
         return;
       }
@@ -209,7 +222,7 @@
   async function onSave(ev) {
     ev.preventDefault();
     const d = currentDraft();
-    if (type === 'statute' && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
+    if (type !== 'case' && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
     if (type === 'case' && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
@@ -420,15 +433,25 @@
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
     new Set([...FIELDS.case, ...FIELDS.statute]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
-    // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both boxes.
+    // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
+    // boxes. One from the other code changes the type to match.
     ['uscTitle', 'codeSection'].forEach((id) => $(id).addEventListener('blur', () => {
-      const tidy = F.tidyStatute({ uscTitle: $('uscTitle').value, codeSection: $('codeSection').value });
-      Object.keys(tidy).forEach((f) => { if ($(f).value !== tidy[f]) $(f).value = tidy[f]; });
-      updatePreview();
+      const tidy = F.tidyCode({ type, uscTitle: $('uscTitle').value, codeSection: $('codeSection').value });
+      ['uscTitle', 'codeSection'].forEach((f) => { if ($(f).value !== tidy[f]) $(f).value = tidy[f]; });
+      if (type !== 'case' && tidy.type !== type) moveTo(tidy.type);
+      else updatePreview();
     }));
     $('court').addEventListener('input', () => courtCheck(false));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('blur', () => {
+      const code = F.tidyCode({ type: 'case', codeSection: $(id).value });
+      if (type === 'case' && code.type !== 'case') { // a statute or regulation in a case's box
+        $(id).value = '';
+        $('uscTitle').value = code.uscTitle;
+        $('codeSection').value = code.codeSection;
+        moveTo(code.type);
+        return;
+      }
       const tidy = F.normalizeCitation($(id).value);
       if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
     }));

@@ -21,6 +21,7 @@
       <legend>Type</legend>
       <label><input type="radio" name="type" value="case" checked> Case</label>
       <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
+      <label><input type="radio" name="type" value="regulation"> Regulation (C.F.R.)</label>
     </fieldset>
     <p id="notice" class="notice" hidden></p>
     <div data-for="case">
@@ -40,14 +41,16 @@
     </div>
     <p id="courtCheck" class="notice" hidden></p>
     </div>
-    <div data-for="statute" hidden>
+    <div data-for="code" hidden>
     <div class="row">
       <label>Title <input id="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
       <label>Section (§) <input id="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
     </div>
     <label>Section name <input id="sectionName" type="text" autocomplete="off"></label>
     <label>Year of the code, if it needs one <input id="codeYear" type="text" autocomplete="off"></label>
-    <p class="hint">Leave the year blank if the section is in force and hasn't changed recently. If it was recently added or changed, or is repealed, type the year of a code with the words you cite (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, § 2-320</a>).</p>
+    <p class="hint" data-for="statute">Leave the year blank if the section is in force and hasn't changed recently. If it was recently added or changed, or is repealed, type the year of a code with the words you cite (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, § 2-320</a>).</p>
+    <p class="hint" data-for="regulation" hidden>Leave the year blank if the regulation is in force and hasn't changed recently. If it was recently issued or changed, or is revoked, type the year of a C.F.R. with the words you cite (<a href="https://www.law.cornell.edu/citation/2-400" target="_blank" rel="noopener">Cornell LII, § 2-410</a>). Some guides and courts always want a year.</p>
+    <p id="codeCheck" class="notice" role="status" hidden></p>
     <p id="yearCheck" class="notice" role="status" hidden></p>
     </div>
     <label>Quote <textarea id="quote" rows="3" placeholder="Select a passage on the page before you open Sectionmark"></textarea></label>

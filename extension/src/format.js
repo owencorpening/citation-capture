@@ -371,9 +371,12 @@
   // What an unreported case's draft still needs (Indigo Book R12.4), in words
   // for the popup. Empty for a reported case, or before there is a case name.
   function missingParts(capture) {
-    if (isStatute(capture)) {
-      const { uscTitle, codeSection } = tidyStatute(capture);
-      return [!/^\d+$/.test(uscTitle) && 'title number', (!/^(§§ )?\d/.test(codeSection) || /U\.?S\.?C|C\.?F\.?R/i.test(codeSection)) && 'section number'].filter(Boolean);
+    if (isCode(capture)) {
+      const { type, uscTitle, codeSection } = tidyCode(capture);
+      // Another source's words in the box, such as "90 Fed. Reg. 28760", aren't a section.
+      const odd = type === 'statute' ? /U\.?S\.?C|C\.?F\.?R/i : /U\.?S\.?C|C\.?F\.?R|\bRegs?\b|\bCode\b/i;
+      const start = type === 'statute' ? /^(§§ )?\d/ : /^(§§ |pts?\. )?\d/;
+      return [!/^\d+$/.test(uscTitle) && 'title number', (!start.test(codeSection) || odd.test(codeSection)) && 'section number'].filter(Boolean);
     }
     if (!squish(capture.caseName) || !isUnreported(capture)) return [];
     return [
@@ -461,53 +464,92 @@
   // regional reporter, with the court: "551 P.2d 334 (Cal. 1976)".
   // An unreported case has its docket number and full date instead: "Doe v.
   // Roe, No. 12-34, 2013 WL 5811261 (D. Mass. Oct. 30, 2013)."
-  // --- federal statutes ---
-  // A capture with type 'statute' has uscTitle, codeSection, sectionName and
-  // codeYear in place of the case fields. No type means a case: captures saved
-  // before statutes were added have none.
-  function isStatute(capture) { return !!capture && capture.type === 'statute'; }
+  // --- federal statutes and regulations ---
+  // A capture with type 'statute' (U.S. Code) or 'regulation' (C.F.R.) has
+  // uscTitle, codeSection, sectionName and codeYear in place of the case
+  // fields. uscTitle is the title number in either code; the name is from when
+  // there were only statutes. No type means a case: captures saved before
+  // statutes were added have none.
+  const CODES = { statute: 'U.S.C.', regulation: 'C.F.R.' };
+  function isCode(capture) { return !!capture && Object.hasOwn(CODES, capture.type || ''); }
 
-  // Tidies a typed title and section: "Title 42" is 42, and "§ 1983 (a) (1)" is
-  // 1983(a)(1). A whole citation pasted in the section box fills both. "§§" is
-  // kept, since it says there is more than one section.
-  function tidyStatute({ uscTitle, codeSection }) {
-    let title = squish(uscTitle).replace(/^title\s+/i, '').replace(/^(\d+)\s*U\.?\s?S\.?\s?C\.?$/i, '$1');
+  const USC = 'U\\.?\\s?S\\.?\\s?C(?:ode\\b|\\.?)';
+  const CFR = 'C\\.?\\s?F\\.?\\s?R\\.?';
+  const TITLE_AND_CODE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')$', 'i');
+  const WHOLE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')\\s*(?=§|sec|pts?\\b|parts?\\b|\\d)(.+)$', 'i');
+
+  // Tidies a typed title and section: "Title 42" is 42, "§ 1983 (a) (1)" is
+  // 1983(a)(1), and "part 1604" is "pt. 1604". A whole citation pasted in the
+  // section box fills both, and its code decides the type, so a regulation
+  // pasted as a statute becomes a regulation. "§§" and "pts." are kept, since
+  // they say there is more than one.
+  function tidyCode({ type, uscTitle, codeSection }) {
+    let title = squish(uscTitle).replace(/^title\s+/i, '');
     let section = squish(codeSection).replace(/\u2013/g, '-');
-    const whole = section.match(/^(\d+)\s*U\.?\s?S\.?\s?C\.?\s*(?=§|sec|\d)(.+)$/i);
-    if (whole) { title = whole[1]; section = whole[2]; }
+    const named = (m) => { title = m[1]; type = m[2] ? 'statute' : 'regulation'; };
+    const inTitle = title.match(TITLE_AND_CODE);
+    if (inTitle) named(inTitle);
+    const whole = section.match(WHOLE);
+    if (whole) { named(whole); section = whole[3]; }
     section = section.replace(/^(?:§(?!\s*§)|sections?\b|secs?\b\.?)\s*/i, '').replace(/^§\s*§\s*/, '§§ ')
       .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '');
-    return { uscTitle: title, codeSection: section };
+    if (type === 'regulation') section = section.replace(/^(?:pts?\b\.?|parts?\b)\s*(?=\d)/i, (m) => (/s/i.test(m) ? 'pts. ' : 'pt. '));
+    return { type, uscTitle: title, codeSection: section };
   }
 
   // Two or more sections: "§§" typed, a list ("1983, 1985"), "1981 to 1983", or
-  // a range of plain numbers ("1981-1983"). "2000e-2" is one section, and so is
+  // a range of plain numbers ("1981-1983") or of C.F.R. sections
+  // ("1604.1-1604.11"). "2000e-2" and "240.10b-5" are one section, and so is
   // "1983(a), (c)".
   function severalSections(section) {
-    if (section.startsWith('§§')) return true;
-    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^\d/.test(s)).length > 1) return true;
-    const range = section.match(/^(\d+)-(\d+)$/);
+    if (/^(?:§§|pts\.)/.test(section)) return true;
+    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^(?:pts?\. )?\d/.test(s)).length > 1) return true;
+    if (/^\d+\.\d+[a-z]*-\d+\.\d+[a-z]*$/i.test(section)) return true;
+    const range = section.match(/^(?:pt\. )?(\d+)-(\d+)$/);
     return !!range && Number(range[2]) > Number(range[1]);
   }
 
-  // "42 U.S.C. § 1983". The form and the date rule are Cornell LII's Basic Legal
-  // Citation, § 2-320 (law.cornell.edu/citation/2-300, read Dec 25, 2026): no
-  // date for a provision in force that hasn't changed recently, otherwise the
-  // date of a compilation with the language cited. So the year is only ever
-  // what the user typed.
-  function statuteCitation(capture) {
-    const { uscTitle, codeSection } = tidyStatute(capture);
+  // "§ 1983", "§§ 1981, 1983", "pt. 1604" or "pts. 1604, 1605".
+  function sectionLabel(title, section) {
+    // Title 41 has parts with a hyphen in the number: 60-250 is one part.
+    const several = title === '41' && /^pt\. [\d-]+$/.test(section) ? false : severalSections(section);
+    const number = section.replace(/^(?:§§|pts?\.)\s*/, '');
+    return number && (/^pts?\./.test(section) ? (several ? 'pts. ' : 'pt. ') : several ? '§§ ' : '§ ') + number;
+  }
+
+  // "42 U.S.C. § 1983" or "29 C.F.R. § 1604.11". The forms and the date rule are
+  // Cornell LII's Basic Legal Citation, §§ 2-320 and 2-410 (law.cornell.edu/
+  // citation/2-300 and /2-400, read Dec 25, 2026): no date for a provision in
+  // force that hasn't changed recently, otherwise the date of a compilation
+  // with the language cited. So the year is only ever what the user typed.
+  // "pt." and "pts." for whole parts: Cornell University Library
+  // (guides.library.cornell.edu/citing_us_gov_docs/rulesRegulations, same day).
+  function codeCitation(capture) {
+    const { type, uscTitle, codeSection } = tidyCode(capture);
     if (!uscTitle && !codeSection) return '';
-    const number = codeSection.replace(/^§§\s*/, '');
     const year = squish(capture.codeYear).replace(/^\((.*)\)$/, '$1');
-    return [uscTitle, 'U.S.C.', number && (severalSections(codeSection) ? '§§ ' : '§ ') + number, year && '(' + year + ')'].filter(Boolean).join(' ');
+    return [uscTitle, CODES[type], sectionLabel(uscTitle, codeSection), year && '(' + year + ')'].filter(Boolean).join(' ');
+  }
+
+  // Something to check before saving, in words; '' when nothing looks odd.
+  // Section numbers in the C.F.R. have a point (part.section); those in the
+  // U.S. Code don't.
+  function codeCheck(capture) {
+    const { type, uscTitle, codeSection } = tidyCode(capture);
+    const number = codeSection.replace(/^§§\s*/, '');
+    if (type === 'statute' && /^\d+[a-z]*(?:-\d+)?\.\d/i.test(number)) return 'This looks like a C.F.R. section, because of the point in its number. If it is, choose Regulation.';
+    if (type === 'statute' && /^(?:pts?\b\.?|parts?\b)\s*\d/i.test(number)) return 'This looks like a part of the C.F.R. If it is, choose Regulation.';
+    if (type !== 'regulation' || !number) return '';
+    if (/^\d[^.]*$/.test(number)) return 'C.F.R. section numbers have a point, like 1604.11. For a whole part, type pt. before the number. If this is the U.S. Code, choose Statute.';
+    if (uscTitle === '26') return 'Treasury regulations, in Title 26, are often cited another way: Treas. Reg. § 1.61-1, not 26 C.F.R. (Indigo Book, R20.2). Sectionmark doesn\u2019t draft that form.';
+    return '';
   }
 
   // What to call a capture in a message.
-  function captureName(capture) { return isStatute(capture) ? statuteCitation(capture) : squish(capture.caseName); }
+  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : squish(capture.caseName); }
 
   function bluebook(capture) {
-    if (isStatute(capture)) { const cite = statuteCitation(capture); return cite && cite.replace(/\.$/, '') + '.'; }
+    if (isCode(capture)) { const cite = codeCitation(capture); return cite && cite.replace(/\.$/, '') + '.'; }
     const { caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite } = capture;
     const name = bluebookCaseName(caseName);
     const cite = squish(regionalCitation) || squish(citation);
@@ -532,13 +574,13 @@
     return [squish(matter), squish(section)].filter(Boolean).join(' — ');
   }
 
-  // A statute's section name and citation go in the case name and citation columns.
+  // A statute's or regulation's section name and citation go in the case name and citation columns.
   function toRow(capture) {
-    const statute = isStatute(capture);
-    return [capture.timestamp, statute ? capture.sectionName : capture.caseName, statute ? statuteCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
+    const code = isCode(capture);
+    return [capture.timestamp, code ? capture.sectionName : capture.caseName, code ? codeCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
       bluebook(capture), capture.docketNumber, capture.quote, capture.pincite,
-      statute ? 'Statute' : 'Case'].map((v) => (v == null ? '' : String(v)));
+      code ? (tidyCode(capture).type === 'statute' ? 'Statute' : 'Regulation') : 'Case'].map((v) => (v == null ? '' : String(v)));
   }
 
   // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
@@ -556,7 +598,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isStatute, tidyStatute, statuteCitation, captureName,
+    isCode, tidyCode, codeCitation, codeCheck, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;
