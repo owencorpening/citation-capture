@@ -649,6 +649,94 @@ test('a statute typed on another page, and switching back to a case', { skip, ti
     assert.equal(await popup.isVisible('#codeSection'), false);
   }));
 
+// --- state statutes ---
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a state statute, typed, saved, edited, filtered, copied, exported and deleted`, { skip, timeout: 90000 }, () => withList(
+    [old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await popup.check('[name=type][value=statelaw]');
+      for (const id of [...CASE_ONLY, '#uscTitle', '#codeSubject']) assert.equal(await popup.isVisible(id), false, id);
+      await popup.click('#save');
+      await says(popup, /^Choose a state first/);
+      assert.equal(await popup.evaluate(() => document.activeElement.id), 'state');
+      await popup.selectOption('#state', 'FL');
+      assert.equal(await popup.isVisible('#codeSubject'), false);
+      await popup.selectOption('#state', 'TX');
+      assert.equal(await popup.getByLabel('Subject code').isVisible(), true);
+      assert.equal(await popup.locator('#subjects option').count(), 27);
+      assert.match(await popup.textContent('#stateNote'), /Texas courts/);
+      await popup.fill('#codeSection', '19.02 (b)(1)');
+      await popup.fill('#codeSubject', 'maritime');
+      assert.match(await popup.textContent('#codeCheck'), /isn.t on Sectionmark.s list for Texas/);
+      assert.match(await popup.textContent('#missing'), /subject code/);
+      await popup.fill('#codeSubject', 'penal code');
+      await popup.press('#codeSubject', 'Tab');
+      assert.equal(await popup.inputValue('#codeSubject'), 'Penal');
+      assert.equal(await popup.isVisible('#codeCheck'), false);
+      assert.equal(await popup.textContent('#preview'), 'Tex. Penal Code § 19.02(b)(1).');
+      assert.match(await popup.textContent('#previewLabel'), /check before you file/);
+      await popup.fill('#sectionName', 'Murder');
+      await popup.fill('#quote', 'intentionally or knowingly');
+      await popup.fill('#matter', 'Smith');
+      if (process.env.SHOT_STATE) await popup.screenshot({ path: process.env.SHOT_STATE, fullPage: true });
+      await popup.click('#save');
+      await says(popup, /^Saved\.$/);
+      const [c] = await stored(popup);
+      assert.deepEqual([c.type, c.state, c.codeSubject, c.codeSection, c.codePublisher, c.codeYear, c.sectionName, c.uscTitle, c.caseName],
+        ['statelaw', 'TX', 'Penal', '19.02(b)(1)', '', '', 'Murder', undefined, undefined]);
+
+      const li = `li[data-id="${c.id}"]`;
+      await list.waitForSelector(li);
+      assert.match(await list.textContent(li), /^Tex\. Penal Code § 19\.02\(b\)\(1\)\.Murder/);
+      assert.equal(await list.locator(li + ' [data-action="short form"]').count(), 0);
+      await list.click(li + ' [data-action=copy]');
+      await says(list, /^Copied/);
+      assert.deepEqual(await clipboard(list).then((x) => [x.text, /<i>/.test(x.html)]), ['Tex. Penal Code § 19.02(b)(1).', false]);
+
+      await list.click(li + ' [data-action=edit]');
+      assert.deepEqual(await list.evaluate(() => [document.activeElement.name, document.activeElement.value]), ['state', 'TX']);
+      for (const name of ['caseName', 'uscTitle', 'pincite']) assert.equal(await list.isVisible(`.editor [name=${name}]`), false, name);
+      if (process.env.SHOT_STATE) await list.screenshot({ path: process.env.SHOT_STATE.replace('.png', '-edit.png') });
+      await list.selectOption('.editor [name=state]', '');
+      await list.click('.editor [type=submit]');
+      assert.match(await list.textContent('.editor [role=alert]'), /Choose a state first/);
+      await list.fill('.editor [name=codeSection]', 'N.Y. Gen. Oblig. Law \u00a7 5-701 (McKinney 2025)');
+      await list.press('.editor [name=codeSection]', 'Tab');
+      assert.equal(await list.inputValue('.editor [name=codePublisher]'), 'McKinney');
+      await list.click('.editor [type=submit]');
+      await says(list, /^Changes saved/);
+      const edited = (await stored(list))[0];
+      assert.deepEqual([edited.id, edited.type, edited.state, edited.codeSubject, edited.codeSection, edited.codeYear, edited.quote], [c.id, 'statelaw', 'NY', 'Gen. Oblig.', '5-701', '2025', c.quote]);
+
+      await list.selectOption('#matterFilter', 'm:Smith');
+      const { rows } = await csv(list, '#export');
+      assert.equal(rows.length, 2);
+      assert.match(rows[1], /,"Murder","N\.Y\. Gen\. Oblig\. Law § 5-701 \(McKinney 2025\)","","","","Smith",.*"intentionally or knowingly","","State statute"$/);
+      await list.click(li + ' [data-action=delete]');
+      await says(list, /^Deleted N\.Y\. Gen\. Oblig\. Law § 5-701/);
+      await list.click('#undo');
+      await says(list, /^Restored N\.Y\./);
+    }, ext));
+}
+
+test('a statute pasted in another type\u2019s box moves to its own', { skip, timeout: 90000 }, () => withList(
+  [old(1)], async ({ popup }) => {
+    const boxes = () => popup.evaluate(() => [document.querySelector('[name=type]:checked').value, ...['state', 'codeSubject', 'codeSection', 'codePublisher', 'codeYear'].map((f) => document.getElementById(f).value)]);
+    await popup.fill('#citation', 'Cal. Penal Code \u00a7 187(a) (West 2024)');
+    await popup.press('#citation', 'Tab');
+    assert.deepEqual(await boxes(), ['statelaw', 'CA', 'Penal', '187(a)', 'West', '2024']);
+    assert.equal(await popup.inputValue('#citation'), '');
+    assert.match(await popup.textContent('#notice'), /state code citation/);
+    await popup.fill('#codeSection', '29 C.F.R. \u00a7 1604.11');
+    await popup.press('#codeSection', 'Tab');
+    assert.deepEqual(await popup.evaluate(() => [document.querySelector('[name=type]:checked').value, document.getElementById('preview').textContent]), ['regulation', '29 C.F.R. \u00a7 1604.11 (2024).']);
+    await popup.fill('#codeSection', 'Ga. Code Ann. \u00a7 16-5-1');
+    await popup.press('#codeSection', 'Enter'); // saves without leaving the box
+    await says(popup, /^Saved\.$/);
+    const [c] = await stored(popup);
+    assert.deepEqual([c.type, c.state, c.codeSubject, c.codeSection, c.codePublisher, c.codeYear], ['statelaw', 'GA', '', '16-5-1', '', '']);
+  }));
+
 test('an LII page with no section leaves the boxes blank, and an omitted section says so', { skip, timeout: 90000 }, () => withList(
   [old(1)], async ({ ctx, popup }) => {
     const second = await ctx.newPage();

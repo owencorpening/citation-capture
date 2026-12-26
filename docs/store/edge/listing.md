@@ -29,7 +29,7 @@ One-click case citation logging for legal research, tagged to your matter. Your 
 
 ## Description
 
-**OWEN:** the UK cases and UK Acts lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
+**OWEN:** the state statutes line, the UK cases and UK Acts lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
 
 ```
 Log every case the moment you find it, tagged to the matter you're working on.
@@ -47,9 +47,10 @@ WHAT IT DOES
 
 WHERE IT WORKS
 • Supported: CourtListener case pages. Fills in the case name, citation, court and date. Tested on live case pages.
-• Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one. State codes are not covered.
+• Supported: U.S. Code section pages on Cornell LII. Fills in the title, section and section name, and drafts a citation such as 42 U.S.C. § 1983. You add a year if it needs one.
 • Supported: C.F.R. section and part pages on Cornell LII. Drafts a citation such as 29 C.F.R. § 1604.11. State regulations and the Federal Register are not covered.
 • Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
+• State statutes, typed by you on any page: California, Florida, Georgia, Massachusetts, Michigan, New York, Ohio, Pennsylvania, Texas and Virginia. Drafts a citation such as Tex. Penal Code § 19.02(b)(1). Nothing is read from state sites. Other states and state regulations are not covered.
 • UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. Other countries are not covered.
 • UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b). EU legislation and other countries are not covered.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.

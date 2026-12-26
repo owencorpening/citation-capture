@@ -54,15 +54,21 @@
       </div>
       <label>Section or other part <input name="lawPart" type="text" autocomplete="off" placeholder="s 15(1)(b), sch 1, or reg 7(2)"></label>
       </div>
-      <div data-for="statute regulation">
+      <div data-for="statute regulation statelaw">
+      <div class="row" data-for="statelaw">
+        <label>State <select name="state"></select></label>
+        <label>Subject code <input name="codeSubject" type="text" autocomplete="off" list="subjects"></label>
+        <datalist id="subjects"></datalist>
+      </div>
       <div class="row">
-        <label>Title <input name="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
+        <label data-for="statute regulation">Title <input name="uscTitle" type="text" autocomplete="off" placeholder="42"></label>
         <label>Section (§) <input name="codeSection" type="text" autocomplete="off" placeholder="1983(a)(1), or §§ 1981, 1983"></label>
       </div>
       <label>Section name <input name="sectionName" type="text" autocomplete="off"></label>
+      <label data-for="statelaw">Publisher, if your court wants one <input name="codePublisher" type="text" autocomplete="off"></label>
       <label>Year of the code, if it needs one <input name="codeYear" type="text" autocomplete="off"></label>
       </div>
-      <p class="notice code-check" data-for="statute regulation ukcase uklaw" hidden></p>
+      <p class="notice code-check" data-for="statute regulation statelaw ukcase uklaw" hidden></p>
       <div class="row">
         <label>Matter <input name="matter" type="text" autocomplete="off"></label>
         <label>Section <input name="section" type="text" autocomplete="off"></label>
@@ -84,6 +90,7 @@
   <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
 
   <script src="src/oscola.js"></script>
+  <script src="src/states.js"></script>
   <script src="src/format.js"></script>
   <script src="src/shortform.js"></script>
   <script src="src/saved.js"></script>
