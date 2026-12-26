@@ -373,6 +373,7 @@
   // for the popup. Empty for a reported case, or before there is a case name.
   function missingParts(capture) {
     if (isOscola(capture)) return Oscola.missing(capture);
+    if (isStateLaw(capture)) return States.missing(capture);
     if (isCode(capture)) {
       const { type, uscTitle, codeSection } = tidyCode(capture);
       // Another source's words in the box, such as "90 Fed. Reg. 28760", aren't a section.
@@ -476,10 +477,14 @@
   // Types 'ukcase' and 'uklaw' (an Act or a statutory instrument) are in OSCOLA style, drafted by oscola.js. (The
   // bookmarklet has this file alone; it never sees one.)
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
+  // Type 'statelaw' is a state statute, drafted by states.js; its section, section name and year use the same fields.
+  const States = typeof module !== 'undefined' && module.exports ? require('./states.js') : root.CitationStates;
+  function isStateLaw(capture) { return !!capture && capture.type === 'statelaw'; }
   function isUkLaw(capture) { return !!capture && capture.type === 'uklaw'; }
   function isOscola(capture) { return isUkLaw(capture) || (!!capture && capture.type === 'ukcase'); }
 
-  function isCode(capture) { return !!capture && Object.hasOwn(CODES, capture.type || ''); }
+  // Any US statute or regulation, federal or state.
+  function isCode(capture) { return isStateLaw(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
 
   const USC = 'U\\.?\\s?S\\.?\\s?C(?:ode\\b|\\.?)';
   const CFR = 'C\\.?\\s?F\\.?\\s?R\\.?';
@@ -491,7 +496,9 @@
   // section box fills both, and its code decides the type, so a regulation
   // pasted as a statute becomes a regulation. "§§" and "pts." are kept, since
   // they say there is more than one.
-  function tidyCode({ type, uscTitle, codeSection }) {
+  function tidyCode(capture) {
+    if (isStateLaw(capture)) return States.tidy(capture);
+    let { type, uscTitle, codeSection } = capture;
     let title = squish(uscTitle).replace(/^title\s+/i, '');
     let section = squish(codeSection).replace(/\u2013/g, '-');
     const named = (m) => { title = m[1]; type = m[2] ? 'statute' : 'regulation'; };
@@ -533,6 +540,7 @@
   // "pt." and "pts." for whole parts: Cornell University Library
   // (guides.library.cornell.edu/citing_us_gov_docs/rulesRegulations, same day).
   function codeCitation(capture) {
+    if (isStateLaw(capture)) return States.citation(capture);
     const { type, uscTitle, codeSection } = tidyCode(capture);
     if (!uscTitle && !codeSection) return '';
     const year = squish(capture.codeYear).replace(/^\((.*)\)$/, '$1');
@@ -543,6 +551,7 @@
   // Section numbers in the C.F.R. have a point (part.section); those in the
   // U.S. Code don't.
   function codeCheck(capture) {
+    if (isStateLaw(capture)) return States.check(capture);
     const { type, uscTitle, codeSection } = tidyCode(capture);
     const number = codeSection.replace(/^§§\s*/, '');
     if (type === 'statute' && /^\d+[a-z]*(?:-\d+)?\.\d/i.test(number)) return 'This looks like a C.F.R. section, because of the point in its number. If it is, choose Regulation.';
@@ -597,7 +606,7 @@
     return [capture.timestamp, code ? capture.sectionName : capture.caseName, code ? codeCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
       capture.dateDecided, matterLabel(capture.matter, capture.section), capture.url,
       bluebook(capture), capture.docketNumber, capture.quote, capture.pincite,
-      code ? (tidyCode(capture).type === 'statute' ? 'Statute' : 'Regulation') : 'Case'].map((v) => (v == null ? '' : String(v)));
+      code ? { statute: 'Statute', regulation: 'Regulation', statelaw: 'State statute' }[tidyCode(capture).type] : 'Case'].map((v) => (v == null ? '' : String(v)));
   }
 
   // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
@@ -615,7 +624,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isUkLaw, isOscola, isCode, tidyCode, codeCitation, codeCheck, captureName,
+    isStateLaw, isUkLaw, isOscola, isCode, tidyCode, codeCitation, codeCheck, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

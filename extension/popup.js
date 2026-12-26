@@ -3,6 +3,7 @@
   'use strict';
   const F = window.CitationFormat;
   const O = window.CitationOscola;
+  const States = window.CitationStates;
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
   const Lookup = window.CitationLookup;
@@ -14,6 +15,7 @@
   const FIELDS = {
     case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
     statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
+    statelaw: ['state', 'codeSubject', 'codeSection', 'sectionName', 'codePublisher', 'codeYear', 'quote'],
     ukcase: ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote'],
     uklaw: ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote'],
   };
@@ -21,8 +23,10 @@
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
   const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber };
+  const fitState = States.fit($, document); // the boxes for the state chosen
   let type = 'case';
   const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.',
+    statelaw: 'Choose the state and type the section.',
     ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.',
     uklaw: 'Type the title and year of the Act or statutory instrument.' }; // shown while that type is chosen
   let captures = [];
@@ -44,6 +48,7 @@
     document.querySelectorAll('[name=type]').forEach((r) => { r.checked = r.value === type; });
     document.querySelectorAll('[data-for]').forEach((e) => { e.hidden = !e.dataset.for.split(' ').includes(type); });
     if (EXAMPLES[type]) [$('uscTitle').placeholder, $('codeSection').placeholder] = EXAMPLES[type];
+    if (type === 'statelaw') fitState();
     notice(typeNotice[type]);
     if (type === 'case' && pinciteTyped) pinciteNote('');
     else fillPincite();
@@ -52,7 +57,22 @@
 
   function moveTo(next) {
     setType(next);
-    notice('Moved to ' + (next === 'statute' ? 'Statute, because that is a U.S. Code citation.' : 'Regulation, because that is a C.F.R. citation.'));
+    notice('Moved to ' + { statute: 'Statute, because that is a U.S. Code citation.', regulation: 'Regulation, because that is a C.F.R. citation.',
+      statelaw: 'State statute, because that is a state code citation.' }[next]);
+  }
+
+  // A statute or regulation pasted in the box of another type moves to its own.
+  function movePasted(id) {
+    const inCase = ['citation', 'regionalCitation'].includes(id);
+    if (type === 'case' ? !inCase : !F.isCode({ type }) || id !== 'codeSection') return false;
+    const text = $(id).value;
+    const state = States.parse(text);
+    const code = state ? States.tidy({ type: 'statelaw', ...state }) : F.tidyCode({ type: 'case', codeSection: text });
+    if (code.type === 'case' || code.type === type) return false;
+    if (inCase) $(id).value = '';
+    FIELDS[code.type].forEach((f) => { if (f in code) $(f).value = code[f]; });
+    moveTo(code.type);
+    return true;
   }
 
   function currentDraft() {
@@ -84,6 +104,7 @@
     } else {
       yearCheck(d);
       $('codeCheck').textContent = F.codeCheck(d);
+      if (type === 'statelaw') $('stateNote').textContent = States.note($('state').value);
       $('codeCheck').hidden = !$('codeCheck').textContent;
     }
   }
@@ -236,7 +257,9 @@
 
   async function onSave(ev) {
     ev.preventDefault();
+    movePasted(document.activeElement.id); // Enter saves without leaving the box
     const d = currentDraft();
+    if (F.isStateLaw(d) && !d.state) { setStatus('Choose a state first.'); $('state').focus(); return; }
     if (F.isCode(d) && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
     if (F.isUkLaw(d) && !d.lawTitle) { setStatus('Add a title first.'); $('lawTitle').focus(); return; }
     if (!F.isCode(d) && !F.isUkLaw(d) && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
@@ -448,11 +471,20 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.ukcase, ...FIELDS.uklaw]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.ukcase, ...FIELDS.uklaw]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.
-    ['uscTitle', 'codeSection'].forEach((id) => $(id).addEventListener('blur', () => {
+    $('state').addEventListener('input', () => { fitState(); updatePreview(); });
+    ['uscTitle', 'codeSubject', 'codeSection', 'codePublisher'].forEach((id) => $(id).addEventListener('blur', () => {
+      if (movePasted(id)) return;
+      if (type === 'statelaw') {
+        const law = currentDraft();
+        ['state', 'codeSubject', 'codeSection', 'codePublisher', 'codeYear'].forEach((f) => { $(f).value = law[f]; });
+        fitState();
+        updatePreview();
+        return;
+      }
       const tidy = F.tidyCode({ type, uscTitle: $('uscTitle').value, codeSection: $('codeSection').value });
       ['uscTitle', 'codeSection'].forEach((f) => { if ($(f).value !== tidy[f]) $(f).value = tidy[f]; });
       if (F.isCode({ type }) && tidy.type !== type) moveTo(tidy.type);
@@ -461,14 +493,7 @@
     $('court').addEventListener('input', () => courtCheck(false));
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('blur', () => {
-      const code = F.tidyCode({ type: 'case', codeSection: $(id).value });
-      if (type === 'case' && code.type !== 'case') { // a statute or regulation in a case's box
-        $(id).value = '';
-        $('uscTitle').value = code.uscTitle;
-        $('codeSection').value = code.codeSection;
-        moveTo(code.type);
-        return;
-      }
+      if (movePasted(id)) return;
       const tidy = F.normalizeCitation($(id).value);
       if (tidy !== $(id).value.trim()) { $(id).value = tidy; updatePreview(); }
     }));

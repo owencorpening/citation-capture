@@ -4,15 +4,17 @@
   'use strict';
   const F = window.CitationFormat;
   const O = window.CitationOscola;
+  const States = window.CitationStates;
   const Saved = window.SavedCaptures;
   const Short = window.CitationShortForm;
   const $ = (id) => document.getElementById(id);
   const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
   const CODE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
+  const STATE_FIELDS = ['state', 'codeSubject', 'codeSection', 'sectionName', 'codePublisher', 'codeYear', 'quote', 'matter', 'section'];
   const UK_FIELDS = ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote', 'matter', 'section'];
   const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
   const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber };
@@ -173,15 +175,22 @@
     const fields = fieldsOf(c);
     const type = typeOf(c);
     form.querySelectorAll('[data-for]').forEach((e) => { e.hidden = !e.dataset.for.split(' ').includes(type); });
+    const fit = F.isStateLaw(c) ? States.fit((f) => form.elements[f], document) : () => {};
     fields.forEach((f) => { original[f] = c[f] || ''; form.elements[f].value = original[f]; });
+    fit();
     if (type !== 'case') original.type = type;
     editing = { id: c.id, type, fields, original, form };
     form.querySelector('.in-sheet').hidden = !c.synced;
-    form.addEventListener('input', () => preview(form));
+    form.addEventListener('input', () => { fit(); preview(form); });
     form.addEventListener('focusout', (ev) => {
       const tidy = TIDY[ev.target.name];
       if (!editing) return;
       if (tidy) ev.target.value = tidy(ev.target.value);
+      else if (editing.type === 'statelaw' && ['codeSubject', 'codeSection', 'codePublisher'].includes(ev.target.name)) {
+        const v = values(form); // a pasted "Tex. Penal Code § 19.02" fills the boxes
+        ['state', 'codeSubject', 'codeSection', 'codePublisher', 'codeYear'].forEach((f) => { form.elements[f].value = v[f]; });
+        fit();
+      }
       else if (ev.target.name === 'uscTitle' || ev.target.name === 'codeSection') {
         const v = values(form); // a pasted "42 U.S.C. § 1983" fills both boxes, and may change the type
         editing.type = v.type;
@@ -231,6 +240,7 @@
     const { id, type, fields, original, form } = editing;
     const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
     const v = values(form);
+    if (F.isStateLaw(v) && !v.state) { complain('Choose a state first.'); form.elements.state.focus(); return; }
     if (F.isCode(v) && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
     if (F.isUkLaw(v) && !v.lawTitle) { complain('Add a title first.'); form.elements.lawTitle.focus(); return; }
     if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }

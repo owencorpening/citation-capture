@@ -53,6 +53,8 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
+**Typed only: the statutes of ten states.** No state site is read. See [State Statutes](#state-statutes).
+
 **Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
 
 Everything lands in the editable confirm box first, so a page that reads wrong costs a few keystrokes, not a wrong citation in your list.
@@ -69,7 +71,7 @@ On a U.S. Code section page at [Cornell LII](https://www.law.cornell.edu/uscode/
 - **The year** is left blank, and you add one only if it's needed. Cornell LII's Basic Legal Citation says no date is needed for a provision in force that hasn't changed recently. One that has been repealed or amended, or was only recently enacted or revised, takes the date of a code that contains the words you cite ([§ 2-320](https://www.law.cornell.edu/citation/2-300), read December 25, 2026). Sectionmark never takes a year from the page. It can't tell whether a section has changed, but it does warn you when LII lists one as "Omitted", "Transferred" or "Repealed".
 - **What can't be read is left blank.** A chapter page gives the title only, and an appendix page gives nothing.
 - **Saved with your cases:** a statute goes in the same list, keeps its selected quote, and can be edited, copied, filtered and deleted the same way. It has no court, docket number, page, Look up or short form.
-- **Not covered:** state codes, U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
+- **Not covered:** U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
 
 The page reader was run on five live LII pages on December 25, 2026. The whole extension, from the toolbar button, hasn't been run there yet. As with cases, the citation is a draft: check it before you file.
 
@@ -88,6 +90,35 @@ On a C.F.R. section page at [Cornell LII](https://www.law.cornell.edu/cfr/text),
 - **Not covered:** state regulations, the Federal Register and C.F.R. appendices.
 
 The page and quote readers were run on five live LII pages on December 25, 2026. The whole extension hasn't been run there yet.
+
+---
+
+## State Statutes
+
+On any page, choose **State statute**, pick the state and type the section. Nothing is read from the page, and no state site is contacted. Ten states are covered:
+
+| State | Draft | Also needs |
+| --- | --- | --- |
+| California | *Cal. Penal Code § 187(a).* | Subject code |
+| Florida | *Fla. Stat. § 90.506.* | |
+| Georgia | *Ga. Code Ann. § 51-3-22.* | |
+| Massachusetts | *Mass. Gen. Laws ch. 93A, § 9.* | Chapter |
+| Michigan | *Mich. Comp. Laws § 440.1101.* | |
+| New York | *N.Y. Penal Law § 125.25.* | Subject law |
+| Ohio | *Ohio Rev. Code § 2927.27.* | |
+| Pennsylvania | *18 Pa. Cons. Stat. § 2502(a).* | Title |
+| Texas | *Tex. Penal Code § 19.02(b)(1).* | Subject code |
+| Virginia | *Va. Code Ann. § 18.2-31.* | |
+
+- **Where the forms come from:** each is in both Cornell LII's [Basic Legal Citation](https://www.law.cornell.edu/citation/3-300) (2026, § 3-320) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (Table T3), read December 25, 2026. The subject abbreviations, such as *Bus. & Prof.*, are the Indigo Book's.
+- **Subject codes:** type the full name or the abbreviation, or pick from the list. One that the state doesn't have is flagged, and the draft is marked incomplete.
+- **Paste a whole citation** in the Section box, such as `Tex. Penal Code Ann. § 19.02 (West 2021)`, and it fills the boxes. Pasted as a case or a federal statute, it moves here.
+- **The year and the publisher** are blank until you type them. LII asks for a year only when a section is new, changed or repealed, and says nearly all appellate courts leave out the publisher. Other guides always want both, so check what your court wants. With a publisher, the draft uses the name of its edition: *Tex. Penal Code Ann. § 19.02 (West 2021).*
+- **State courts often have a shorter form of their own**, such as *MCL 440.1101*. The popup tells you, but doesn't draft it.
+- **Several sections:** `19.02, 19.03` gets "§§". In Georgia, Massachusetts, New York and Virginia a hyphen is part of the number (*§ 5-701*), so type a range with "to" or `§§`.
+- **Not covered:** the other 40 states and D.C. Illinois and New Jersey were left out because the two guides differ on their form. Also not covered: state regulations, constitutions, court rules, session laws, Pennsylvania's older unconsolidated laws, Texas's uncodified statutes, and a few New York laws, such as the Surrogate's Court Procedure Act.
+
+No lawyer has checked these drafts yet. Sectionmark can't tell whether a section exists or has changed.
 
 ---
 
@@ -212,9 +243,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation, UK case (OSCOLA) or UK legislation (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA) or UK legislation (OSCOLA)) |
 
-For a statute or regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
+For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 
@@ -370,7 +401,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or a federal regulation from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
+Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or regulation, or a statute of ten states from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 

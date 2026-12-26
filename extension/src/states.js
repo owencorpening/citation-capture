@@ -1,0 +1,241 @@
+// State statutes, typed by the user: ten states, and the draft citation.
+// Nothing here reads a page or contacts a site.
+//
+// A state is here only if two public sources, both read Dec 25, 2026, give its
+// code the same name:
+//   LII: Peter W. Martin, Introduction to Basic Legal Citation (Cornell LII, 2026),
+//     § 3-320, law.cornell.edu/citation/3-300 (whole book: /citation/basic-legal-citation.pdf)
+//   Indigo Book, 2d ed., Table T3, indigobook.github.io/versions/indigobook-2.0.html
+// They differ on two things. Indigo always gives a year and, for a publisher's
+// edition, its name. LII leaves the year out for a provision in force that hasn't
+// changed recently (§ 2-320), and says nearly all appellate courts leave out the
+// publisher and "Ann." too (§ 2-335). So both are typed by the user, or left out,
+// and a publisher brings the name that its edition has in both sources.
+// Left out: Illinois (LII has "810 Ill. Comp. Stat. § 5/1-101", Indigo no "§") and
+// New Jersey (LII puts N.J. Rev. Stat. first, Indigo N.J. Stat. Ann.).
+(function (root) {
+  'use strict';
+  const squish = (s) => String(s == null ? '' : s).replace(/[\u200b\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+
+  // Subject abbreviations: Indigo Book, Table T3. "Full name|abbreviation", or the name alone if it isn't shortened.
+  const CA = `Business and Professions|Bus. & Prof.; Civil|Civ.; Civil Procedure|Civ. Proc.; Commercial|Com.; Corporations|Corp.; Education|Educ.;
+    Elections|Elec.; Evidence|Evid.; Family|Fam.; Financial|Fin.; Fish and Game|Fish & Game; Food and Agricultural|Food & Agric.; Government|Gov't;
+    Harbors and Navigation|Harb. & Nav.; Health and Safety|Health & Safety; Insurance|Ins.; Labor|Lab.; Military and Veterans|Mil. & Vet.; Penal; Probate|Prob.;
+    Public Contract|Pub. Cont.; Public Resources|Pub. Res.; Public Utilities|Pub. Util.; Revenue and Taxation|Rev. & Tax.; Streets and Highways|Sts. & High.;
+    Unemployment Insurance|Unemp. Ins.; Vehicle|Veh.; Water; Welfare and Institutions|Welf. & Inst.`;
+  const TX = `Agriculture|Agric.; Alcoholic Beverage|Alco. Bev.; Business and Commerce|Bus. & Com.; Business Organizations|Bus. Orgs.;
+    Civil Practice and Remedies|Civ. Prac. & Rem.; Criminal Procedure|Crim. Proc.; Education|Educ.; Election|Elec.; Estates|Est.; Family|Fam.; Finance|Fin.;
+    Government|Gov't; Health and Safety|Health & Safety; Human Resources|Hum. Res.; Insurance|Ins.; Labor|Lab.; Local Government|Loc. Gov't;
+    Natural Resources|Nat. Res.; Occupations|Occ.; Parks and Wildlife|Parks & Wild.; Penal; Property|Prop.; Special District Local Laws|Spec. Dists.; Tax;
+    Transportation|Transp.; Utilities|Util.; Water`;
+  // Not here: laws whose form the table leaves unclear (the Surrogate's Court Procedure
+  // Act, the court acts, the State Administrative Procedure Act, uncompiled laws).
+  const NY = `Abandoned Property|Aband. Prop.; Agriculture and Markets|Agric. & Mkts.; Alcoholic Beverage Control|Alco. Bev. Cont.; Arts and Cultural Affairs|Arts & Cult. Aff.;
+    Banking; Benevolent Orders|Ben. Ord.; Business Corporation|Bus. Corp.; Canal; Civil Practice Law and Rules|C.P.L.R.; Civil Rights|Civ. Rights; Civil Service|Civ. Serv.;
+    Commerce|Com.; Cooperative Corporations|Coop. Corp.; Correction|Correct.; County; Criminal Procedure|Crim. Proc.; Debtor and Creditor|Debt. & Cred.;
+    Domestic Relations|Dom. Rel.; Economic Development|Econ. Dev.; Education|Educ.; Elder; Election|Elec.; Eminent Domain Procedure|Em. Dom. Proc.; Energy;
+    Environmental Conservation|Envtl. Conserv.; Estates, Powers and Trusts|Est. Powers & Trusts; Executive|Exec.; Financial Services|Fin. Serv.;
+    General Associations|Gen. Ass'ns; General Business|Gen. Bus.; General City|Gen. City; General Construction|Gen. Constr.; General Municipal|Gen. Mun.;
+    General Obligations|Gen. Oblig.; Highway|High.; Indian; Insurance|Ins.; Judiciary|Jud.; Labor|Lab.; Legislative|Legis.; Lien;
+    Limited Liability Company|Ltd. Liab. Co.; Local Finance|Local Fin.; Mental Hygiene|Mental Hyg.; Military|Mil.; Multiple Dwelling|Mult. Dwell.;
+    Multiple Residence|Mult. Resid.; Municipal Home Rule|Mun. Home Rule; Navigation|Nav.; Not-for-Profit Corporation|Not-for-Profit Corp.;
+    Parks, Recreation and Historic Preservation|Parks Rec. & Hist. Preserv.; Partnership|P'ship; Penal; Personal Property|Pers. Prop.;
+    Private Housing Finance|Priv. Hous. Fin.; Public Authorities|Pub. Auth.; Public Buildings|Pub. Bldgs.; Public Health|Pub. Health; Public Housing|Pub. Hous.;
+    Public Lands|Pub. Lands; Public Officers|Pub. Off.; Public Service|Pub. Serv.; Railroad|R.R.; Real Property|Real Prop.;
+    Real Property Actions and Proceedings|Real Prop. Acts.; Real Property Tax|Real Prop. Tax; Religious Corporations|Relig. Corp.;
+    Retirement and Social Security|Retire. & Soc. Sec.; Social Services|Soc. Serv.; State; State Finance|State Fin.; State Technology|State Tech.; Tax; Town;
+    Transportation|Transp.; Transportation Corporations|Transp. Corp.; Uniform Commercial Code|U.C.C.; Vehicle and Traffic|Veh. & Traf.; Village;
+    Workers' Compensation|Workers' Comp.`;
+  const list = (text) => text.split(';').map((s) => { const [name, abbr] = squish(s).split('|'); return { name, abbr: abbr || name }; });
+
+  // {} in a name is the subject, title or chapter. names: a publisher's own edition,
+  // when its name is not the plain one. hyphens: section numbers have them, so
+  // "5-701" is one section and a range needs "to" or "§§".
+  const STATES = {
+    CA: { state: 'California', part: 'subject code', subjects: list(CA), form: 'Cal. {} Code', publishers: ['West', 'Deering'], example: ['Penal', '187(a)'] },
+    FL: { state: 'Florida', form: 'Fla. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Fla. Stat. Ann.', LexisNexis: 'Fla. Stat. Ann.' }, example: ['', '90.506'] },
+    GA: { state: 'Georgia', form: 'Ga. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '51-3-22'] },
+    MA: { state: 'Massachusetts', part: 'chapter', form: 'Mass. Gen. Laws ch. {},', publishers: ['West', 'LexisNexis'],
+      names: { West: 'Mass. Gen. Laws Ann. ch. {},', LexisNexis: 'Mass. Ann. Laws ch. {},' }, hyphens: true, example: ['93A', '9(1)'] },
+    MI: { state: 'Michigan', form: 'Mich. Comp. Laws', publishers: ['West', 'LexisNexis'], names: { West: 'Mich. Comp. Laws Ann.', LexisNexis: 'Mich. Comp. Laws Serv.' }, example: ['', '440.1101'] },
+    NY: { state: 'New York', part: 'subject law', subjects: list(NY), form: 'N.Y. {} Law', publishers: ['McKinney', 'Consol.', 'LexisNexis'], hyphens: true, example: ['Penal', '125.25(1)'] },
+    OH: { state: 'Ohio', form: 'Ohio Rev. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ohio Rev. Code Ann.', LexisNexis: 'Ohio Rev. Code Ann.' }, example: ['', '2927.27'] },
+    PA: { state: 'Pennsylvania', part: 'title', form: '{} Pa. Cons. Stat.', publishers: ['West'], names: { West: '{} Pa. Stat. and Cons. Stat. Ann.' }, example: ['18', '2502(a)'] },
+    TX: { state: 'Texas', part: 'subject code', subjects: list(TX), form: 'Tex. {} Code', publishers: ['West'], names: { West: 'Tex. {} Code Ann.' }, example: ['Penal', '19.02(b)(1)'] },
+    VA: { state: 'Virginia', form: 'Va. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '8.01-581.1'] },
+  };
+  // Two with a form of their own (Indigo Book, T3): N.Y. C.P.L.R. 3211 has no "Law" or
+  // "§", and the Texas Code of Criminal Procedure has articles.
+  const OWN = {
+    'NY C.P.L.R.': { form: 'N.Y. C.P.L.R.', one: '', more: '' },
+    'TX Crim. Proc.': { form: 'Tex. Code Crim. Proc.', names: { West: 'Tex. Code Crim. Proc. Ann.' }, one: 'art. ', more: 'arts. ' },
+  };
+
+  const isState = (capture) => !!capture && capture.type === 'statelaw';
+  const get = (code) => (Object.hasOwn(STATES, code || '') ? STATES[code] : null);
+  const key = (s) => squish(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/&/g, ' and ').replace(/^(?:the )?code of /, '').replace(/(?: (?:code|law|ann\.?))+$/, '')
+    .replace(/\band\b/g, '').replace(/[^a-z0-9]/g, '');
+
+  // The subject as the table shortens it, from its full name or any spacing; null if the state has none like it.
+  function subjectOf(state, typed) {
+    const k = key(typed);
+    const hit = k && get(state).subjects.find((s) => key(s.name) === k || key(s.abbr) === k);
+    return hit ? hit.abbr : null;
+  }
+
+  function publisherOf(state, typed) {
+    const k = key(typed).replace(/s$/, '');
+    if (!k) return '';
+    const known = { mckinney: 'McKinney', consol: 'Consol.', lexi: 'LexisNexis', lexisnexi: 'LexisNexis', west: 'West', deering: 'Deering' }[k];
+    return known || squish(typed);
+  }
+
+  // --- a whole citation, pasted ---
+  // Each: the state, and a pattern whose group 1 is the subject, title or chapter.
+  const SP = '[\\s.]*'; // "Tex.Penal", "Tex Penal" and "Tex.  Penal" are the same
+  const ANN = '(?:' + SP + 'Ann\\b)?' + SP;
+  const PASTED = [
+    ['TX', 'Tex(?:as)?\\b' + SP + 'Code' + SP + '(?:of\\s+)?(Crim(?:inal)?' + SP + 'Proc(?:edure)?)\\b' + ANN],
+    ['TX', 'Tex(?:as)?\\b' + SP + "([a-z][a-z.,&'\\s-]*?)" + SP + '\\bCode\\b' + ANN],
+    ['CA', 'Cal(?:ifornia)?\\b' + SP + "([a-z][a-z.,&'\\s-]*?)" + SP + '\\bCode\\b' + ANN],
+    ['NY', '(?:N\\.?\\s*Y\\b' + SP + ')?(C\\.?\\s*P\\.?\\s*L\\.?\\s*R\\b)' + SP + '(?:Rule\\s*)?'],
+    ['NY', '(?:N\\.?\\s*Y\\b|New\\s+York)' + SP + "([a-z][a-z.,&'\\s-]*?)" + SP + '\\bLaw\\b' + SP],
+    ['FL', 'Fla\\b' + SP + 'Stat\\b()' + ANN],
+    ['PA', '(\\d+)\\s*Pa\\b' + SP + '(?:C\\.?\\s*S(?:\\.?\\s*A)?\\b|Cons' + SP + 'Stat\\b|Stat' + SP + '(?:and|&)\\s*Cons' + SP + 'Stat\\b)' + ANN],
+    ['OH', '(?:Ohio\\s+Rev\\b' + SP + 'Code\\b|O\\.?\\s*R\\.?\\s*C\\b)()' + ANN],
+    ['MA', '(?:Mass\\b' + SP + ')?(?:Gen\\b' + SP + 'Laws|Ann\\b' + SP + 'Laws|G\\.?\\s*L\\b)' + ANN + '(?:ch?|chapter)\\b' + SP + '(\\d+[a-z]{0,2})\\s*,?\\s*'],
+    ['GA', '(?:Ga\\b' + SP + 'Code\\b|O\\.?\\s*C\\.?\\s*G\\.?\\s*A\\b)()' + ANN],
+    ['MI', '(?:Mich\\b' + SP + 'Comp\\b' + SP + 'Laws(?:' + SP + 'Serv\\b)?|M\\.?\\s*C\\.?\\s*L\\b)()' + ANN],
+    ['VA', 'Va\\b' + SP + 'Code\\b()' + ANN],
+  ].map(([state, start]) => [state, new RegExp('^' + start + '((?:§|sec|arts?\\b)?.*\\d.*)$', 'i')]);
+  const MARK = /^(?:§\s*§|§|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i;
+
+  // { state, codeSubject, codeSection, codePublisher, codeYear }, or null if this isn't one of the ten.
+  function parse(text) {
+    const s = squish(text).replace(/[\u2018\u2019]/g, "'").replace(/\u2013/g, '-');
+    for (const [state, pattern] of PASTED) {
+      const m = s.match(pattern);
+      if (!m || !/^\d/.test(m[2].replace(MARK, ''))) continue;
+      const out = { state, codeSubject: m[1], codeSection: m[2], codePublisher: '', codeYear: '' };
+      // "(West 2021)", "(West)" or "(2021)" at the end; "(a)" is a subsection.
+      const end = m[2].match(/^(.*\S)\s*\((?:([a-z][a-z. ]*?)[ ,]*)?((?:18|19|20)\d\d)?\)\.?$/i);
+      if (end && (end[3] || (end[2] && STATES[state].publishers.includes(publisherOf(state, end[2]))))) {
+        Object.assign(out, { codeSection: end[1], codePublisher: end[2] || '', codeYear: end[3] || '' });
+      }
+      return out;
+    }
+    return null;
+  }
+
+  // The typed boxes, tidied. A whole citation in the section box fills them all.
+  function tidy(capture) {
+    const whole = parse(capture.codeSection);
+    const from = whole ? { ...whole, codePublisher: whole.codePublisher || capture.codePublisher, codeYear: whole.codeYear || capture.codeYear } : capture;
+    const law = get(from.state);
+    let part = squish(from.codeSubject).replace(/[\u2018\u2019]/g, "'");
+    if (law && law.subjects) part = subjectOf(from.state, part) || part;
+    else if (law && law.part) part = part.replace(/^(?:titles?|tit\b\.?|chapters?|ch\b\.?|c\.)\s*/i, '').replace(/^(\d+)([a-z]{1,2})$/i, (_, n, l) => n + l.toUpperCase());
+    const section = squish(from.codeSection).replace(/\u2013/g, '-').replace(/^§\s*§\s*/, '§§ ').replace(/^(?:§(?!§)|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i, '')
+      .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '');
+    return { type: 'statelaw', state: law ? from.state : '', codeSubject: law && !law.part ? '' : part, codeSection: section,
+      codePublisher: publisherOf(from.state, from.codePublisher), codeYear: squish(from.codeYear).replace(/^\((.*)\)$/, '$1') };
+  }
+
+  // Two or more: "§§" typed, a list, "to", or a range of numbers where a hyphen isn't part of one.
+  function several(section, hyphens) {
+    if (/^§§/.test(section)) return true;
+    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^\d/.test(s)).length > 1) return true;
+    const range = !hyphens && section.match(/^(\d+(?:\.\d+)?)[a-z]?-(\d+(?:\.\d+)?)[a-z]?$/i);
+    return !!range && Number(range[2]) > Number(range[1]) && range[1].includes('.') === range[2].includes('.');
+  }
+
+  // "Tex. Penal Code § 19.02(b)(1)", with "(West 2021)" when they are typed.
+  function citation(capture) {
+    const c = tidy(capture);
+    const law = get(c.state);
+    if (!law) return '';
+    const own = OWN[c.state + ' ' + c.codeSubject] || {};
+    const names = own.names || (own.form ? {} : law.names) || {};
+    const name = squish((names[c.codePublisher] || own.form || law.form).replace('{}', () => c.codeSubject));
+    const number = c.codeSection.replace(/^§§\s*/, '');
+    const mark = own.form ? [own.one, own.more] : ['§ ', '§§ '];
+    const paren = squish(c.codePublisher + ' ' + c.codeYear);
+    return [name, number && mark[several(c.codeSection, law.hyphens) ? 1 : 0] + number, paren && '(' + paren + ')'].filter(Boolean).join(' ');
+  }
+
+  // What the draft still needs.
+  function missing(capture) {
+    const c = tidy(capture);
+    const law = get(c.state);
+    if (!law) return ['state', !c.codeSection && 'section number'].filter(Boolean);
+    const ok = !law.part || (law.subjects ? subjectOf(c.state, c.codeSubject) : (c.state === 'PA' ? /^[1-9]\d?$/ : /^\d+[A-Z]{0,2}$/).test(c.codeSubject));
+    const odd = /U\.?\s?S\.?\s?C|C\.?\s?F\.?\s?R|\b(?:Code|Stat|Laws?|Rev|Reg)\b/i;
+    return [!ok && (law.part === 'title' || law.part === 'chapter' ? law.part + ' number' : law.part), (!/^(?:§§ )?\d/.test(c.codeSection) || odd.test(c.codeSection)) && 'section number'].filter(Boolean);
+  }
+
+  // Something to check, in words; '' when nothing looks odd.
+  function check(capture) {
+    const c = tidy(capture);
+    const law = get(c.state);
+    if (/^\d+\s*(?:U\.?\s?S\.?\s?C|C\.?\s?F\.?\s?R)/i.test(c.codeSection)) return 'This looks like a federal citation. If it is, save it as a Statute or a Regulation.';
+    if (!law) return '';
+    const out = [];
+    if (law.subjects && c.codeSubject && !subjectOf(c.state, c.codeSubject)) {
+      out.push('\u201c' + c.codeSubject + '\u201d isn\u2019t on Sectionmark\u2019s list for ' + law.state + '. Pick one from the list, or check how your court cites it.');
+    }
+    if (c.state === 'PA' && /^\d+$/.test(c.codeSubject) && Number(c.codeSubject) > 79) out.push('Pennsylvania\u2019s Consolidated Statutes have 79 titles.');
+    if (c.codePublisher && !law.publishers.includes(c.codePublisher)) out.push('For ' + law.state + ', Sectionmark knows ' + law.publishers.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' as publishers. Check this one.');
+    if (c.codePublisher && !c.codeYear) out.push('With a publisher, guides also give the year of its edition.');
+    return out.join(' ');
+  }
+
+  // What to check for this state, shown under the boxes.
+  function note(state) {
+    const law = get(state);
+    if (!law) return '';
+    return {
+      CA: 'California courts often spell the code out, as in Penal Code. Check their style.',
+      FL: 'Florida courts put the section first: § 90.506, Fla. Stat.',
+      GA: 'Georgia courts write OCGA for the code.',
+      MA: 'Massachusetts courts write G. L. c. 93A, § 9.',
+      MI: 'Michigan courts write MCL and no \u201c§\u201d.',
+      NY: 'Guides give a publisher for New York, usually McKinney. New York courts often leave it out.',
+      OH: 'Ohio courts write R.C. and no \u201c§\u201d.',
+      PA: 'This is for the Consolidated Statutes only. Older laws outside them are cited another way. Pennsylvania courts write Pa.C.S.',
+      TX: 'Texas courts put the code in capitals. For the Code of Criminal Procedure, type the article.',
+      VA: 'Virginia courts write Code § 8.01-581.1.',
+    }[state];
+  }
+
+  // --- the boxes, in the popup and in the list's editor ---
+  // el(name) gives the box called state, codeSubject, codeSection or codePublisher.
+  // Fills the list of states once, and fits the other boxes to the one chosen.
+  function fit(el, doc) {
+    const select = el('state');
+    const add = (to, value, text) => { const o = doc.createElement('option'); o.value = value; o.textContent = text; to.append(o); };
+    if (!select.options.length) {
+      add(select, '', 'Choose a state');
+      Object.keys(STATES).forEach((s) => add(select, s, STATES[s].state));
+    }
+    return function draw() {
+      const law = get(select.value);
+      const subject = el('codeSubject');
+      const label = subject.closest('label');
+      label.hidden = !law || !law.part;
+      const names = label.nextElementSibling; // the datalist
+      if (names.dataset.state !== select.value) {
+        names.dataset.state = select.value;
+        names.replaceChildren();
+        if (law && law.subjects) law.subjects.forEach((s) => add(names, s.abbr, s.name));
+      }
+      if (law && law.part) label.firstChild.textContent = law.part[0].toUpperCase() + law.part.slice(1) + ' ';
+      subject.placeholder = law ? law.example[0] : '';
+      el('codeSection').placeholder = law ? law.example[1] : '';
+      el('codePublisher').placeholder = law ? law.publishers.join(', ') : '';
+    };
+  }
+
+  const api = { STATES, isState, parse, tidy, citation, missing, check, note, fit };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CitationStates = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
