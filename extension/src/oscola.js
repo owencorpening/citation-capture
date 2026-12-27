@@ -439,11 +439,11 @@
       const e = id.match(EU_ECLI);
       const letter = (n.match(/^([CTF])-/) || [])[1];
       if (id && !e) out.push(/^[A-Z]{2}:/.test(id) && !/^EU:/.test(id) ? 'That ECLI is from a national court. This type is for the EU\u2019s courts and Strasbourg only.' : '\u201c' + id + '\u201d doesn\u2019t look like an EU court\u2019s ECLI, such as EU:C:2005:446.');
-      if (n && !new RegExp('^' + EU_CASES + '$').test(n)) out.push('\u201c' + n + '\u201d doesn\u2019t look like an EU case number, such as C-403/03.');
+      if (n && !(caseYear(n) && new RegExp('^' + EU_CASES + '$').test(n))) out.push('\u201c' + n + '\u201d doesn\u2019t look like an EU case number, such as C-403/03.');
       if (e && letter && e[2] !== letter) out.push(letter + '- is a case number of ' + COURT_LETTERS[letter] + ', and EU:' + e[2] + ' is an ECLI of ' + COURT_LETTERS[e[2]] + '. Check both.');
       if (e && caseYear(n) > Number(e[3])) out.push('The case number is from ' + caseYear(n) + ' and the ECLI from ' + e[3] + '. Check both.');
       if (!letter && caseYear(n) >= 1990) out.push('EU case numbers since 1989 start with C-, T- or F- (4.4.2). If this is a Strasbourg application, add its date and clear the ECLI.');
-      if (letter && caseYear(n) < 1989 && n) out.push('Case numbers from before 1989 have no C- (4.4.2).');
+      if (letter && caseYear(n) && caseYear(n) < 1989) out.push('Case numbers from before 1989 have no C- (4.4.2).');
       if (id && report) out.push('The report is left out of the draft, because the fifth edition cites EU cases by ECLI (4.4.2).');
       if (day) out.push('The date is left out of the draft. OSCOLA gives it for a Strasbourg case only (4.4.4).');
       if (stage && !/^Opinion of AG/.test(stage)) out.push('(Judgment), [GC] and the like are for Strasbourg cases (4.4.4). For an EU case, use that box only for an Advocate General\u2019s opinion.');
