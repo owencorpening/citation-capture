@@ -10,7 +10,7 @@ set -euo pipefail
 # ============================= THIS REPO =============================
 NAME="Sectionmark"
 BASE=master
-SIZE_LIMIT=80000 # bytes; the package was about 44,000 on 2026-12-24
+SIZE_LIMIT=100000 # bytes, to catch a stray file; the package was about 81,000 on 2026-12-27, all code and icons
 EDGE=docs/store/edge
 LISTING=$EDGE/listing.md
 DASHBOARD="https://partner.microsoft.com/dashboard/microsoftedge/public/login?ref=dd"
