@@ -13,11 +13,13 @@
   const STATE_FIELDS = ['state', 'codeSubject', 'codeSection', 'sectionName', 'codePublisher', 'codeYear', 'quote', 'matter', 'section'];
   const UK_FIELDS = ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote', 'matter', 'section'];
   const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
+  const EU_FIELDS = ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote', 'matter', 'section'];
   const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
-    lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber };
+    lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
+    euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
@@ -185,6 +187,8 @@
     form.addEventListener('focusout', (ev) => {
       const tidy = TIDY[ev.target.name];
       if (!editing) return;
+      const eu = editing.type === 'eucase' && ['caseName', 'euNumber', 'ecli', 'euReport'].includes(ev.target.name) && O.readEuCase(ev.target.value, true);
+      if (eu) { Object.entries(eu).forEach(([f, v]) => { form.elements[f].value = v; }); preview(form); return; } // a whole citation, pasted
       if (tidy) ev.target.value = tidy(ev.target.value);
       else if (editing.type === 'statelaw' && ['codeSubject', 'codeSection', 'codePublisher'].includes(ev.target.name)) {
         const v = values(form); // a pasted "Tex. Penal Code § 19.02" fills the boxes

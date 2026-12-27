@@ -1,4 +1,4 @@
-// Sectionmark: UK cases and legislation in OSCOLA style, typed by hand. A draft for the user to
+// Sectionmark: UK cases and legislation, and EU and Strasbourg cases, in OSCOLA style, typed by hand. A draft for the user to
 // check. The rules are the fifth edition of OSCOLA, the current one, from the
 // Oxford Law Faculty, read Dec 25, 2026; numbers such as 2.1.4 are its sections:
 //   www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf
@@ -179,6 +179,7 @@
   function check(c) {
     const r = read(c);
     const out = [];
+    if ([c.caseName, c.neutralCitation, c.lawReport].some((s) => looksEu(squish(s)))) out.push('This looks like an EU or Strasbourg case. Choose EU or Strasbourg case (OSCOLA).');
     const old = r.typed.filter(tooOld);
     if (old.length) out.push('OSCOLA doesn\u2019t use neutral citations from before 2001 (2.1.3), so ' + old.join(', ') + ' is left out of the draft.');
     r.neutral.forEach((n) => {
@@ -330,16 +331,192 @@
   }
   const isLaw = (c) => c.type === 'uklaw';
 
+  // --- EU and Strasbourg cases (4.4.2, 4.4.4), type 'eucase' ---
+  // caseName; euNumber, "C-403/03" or "31443/96"; ecli; euStage, "(Merits)
+  // (Judgment) [GC]" or "Opinion of AG Wathelet"; euReport; euDate; euPinpoint.
+  // The fifth edition cites an EU case by its ECLI and a Strasbourg one by its
+  // application number. A report is the fourth edition's way (2.6.2, 2.7.1:
+  // www.law.ox.ac.uk/sites/default/files/migrated/oscola_4th_edn_hart_2012.pdf,
+  // both read Dec 27, 2026), so it is used only when the other is missing.
+  const hyphens = (s) => squish(s).replace(/[\u2010-\u2015\u2212]/g, '-');
+  const DASH = '[-\u2010-\u2015\u2212]';
+  const AND = '\\s*(?:,\\s*(?:and\\s)?|&|\\band\\b)\\s*';
+  const APP = '\\d+\\/\\d\\d\\b';
+  const APPS = APP + '(?:' + AND + APP + ')*';
+  const EU_LETTER = '[CTF]\\s?' + DASH + '?\\s?';
+  const EU_CASES = '(?:' + EU_LETTER + ')?\\d+(?:\\/\\d\\d\\b)?(?:' + AND + '(?:' + EU_LETTER + ')?' + APP + ')*(?:\\s(?:P|PPU|RENV|REV|R|SA|AJ|DEP|OST)\\b)*';
+  const EU_ECLI = /\b(?:ECLI:)?(EU:([CTF]):(\d{4}):\d+)\b/i;
+  const EU_REPORT = /(?:[[(]\d{4}[\])]|\b\d{4})\s(?:\d+\s)?(?:ECR|CMLR)\b/;
+  const ECHR_REPORT = /(?:\(\d{4}\)\s\d+\sEHRR\s(?:SE\s?)?\d+|\(\d{4}\)\sSeries A,?\sno\.?\s\d+(?:-[A-Z])?|\bECHR\s\d{4}[-\u2010-\u2015][IVXL]+(?:\s\d+)?)/;
+
+  // "Case C\u2011403/03" is C-403/03 and "Application no. 31443/96" is
+  // 31443/96. A short number with no letter could be either court's, so that
+  // one keeps the word typed with it.
+  function euNumber(s) {
+    let t = hyphens(s).replace(/^\((.*)\)$/, '$1').replace(/[,;.]$/, '');
+    const said = t.match(/^(?:(?:joined )?(cases?)|(?:ECtHR )?(app(?:lication|n)?s?)\b\.?)\s*(?:nos?\b\.?)?\s*/i) || t.match(/^nos?\b\.?\s*/i);
+    if (said) t = t.slice(said[0].length);
+    t = t.replace(/^Request No\.? /i, '').replace(/\s*&\s*/g, ' and ').replace(/\b([CTF])(?:\s?-\s?(?=\d)|\s?(?=\d+\/\d\d\b))/gi, (m, letter) => letter.toUpperCase() + '-');
+    return said && /^\d{1,3}\/\d\d$/.test(t) ? (said[1] ? 'Case ' : said[2] ? 'App No ' : '') + t : t;
+  }
+  const bareNumber = (n) => n.replace(/^(?:Case|App No) /, '');
+
+  // "ECLI:EU:C:2005:446" is EU:C:2005:446 (4.4.2).
+  const ecli = (s) => hyphens(s).replace(/^ECLI:\s*(?=\w)/i, '').replace(/[,;.]$/, '').replace(/^\w+(?::\w+)+$/, (e) => e.toUpperCase());
+
+  // "Merits, Judgment, Grand Chamber" is "(Merits) (Judgment) [GC]" (4.4.4), and
+  // "Opinion of Advocate General Wathelet" is "Opinion of AG Wathelet" (4.4.2).
+  function euStage(s) {
+    const t = dropStops(s);
+    const ag = t.match(/^(?:Opinion of )?(?:Mr |Mrs |Ms )?(?:AG|Advocate[ -]General) (.+)$/i);
+    if (ag) return 'Opinion of AG ' + ag[1];
+    const all = (t.match(/\([^()]*\)|\[[^[\]]*\]|[^,;()[\]]+/g) || []).map((p) => squish(p.replace(/^[[(]|[\])]$/g, ''))).filter(Boolean)
+      .map((p) => (/^(?:GC|Grand Chamber)$/i.test(p) ? '[GC]' : /^Committee$/i.test(p) ? '[Committee]' : '(' + p[0].toUpperCase() + p.slice(1) + ')'));
+    return [...all.filter((p) => p[0] === '('), ...all.filter((p) => p[0] === '[')].join(' ');
+  }
+
+  const euPinpoint = (typed, stage) => (/^Opinion of AG/.test(stage)
+    ? { text: squish(typed).replace(/^(?:at\s+)?(?:points?|paras?|paragraphs?|\u00a7+)?\s*/i, '').replace(/[[\]]/g, '').replace(/(\d)\s*[-\u2013\u2014]\s*(?=\d)/g, '$1\u2013')
+      .replace(/^(?=\d)/, () => (/\d.*(?:[,\u2013]|and).*\d/.test(typed.replace(/-/g, '\u2013')) ? 'points ' : 'point ')), point: true }
+    : pinpoint(squish(typed).replace(/^\u00a7+\s*/, 'para '), true));
+
+  // Which court: 'eu', 'echr', or '' when nothing typed says.
+  function euCourt({ number, id, report, stage, date: day }) {
+    if (/^CE:ECHR:/.test(id)) return 'echr';
+    if (id || /^[CTF]-|^Case /.test(number) || /^Opinion of AG/.test(stage)) return 'eu';
+    if (/^App No |^P16-|\d{4,}\/\d\d/.test(number)) return 'echr';
+    if (EU_REPORT.test(report)) return 'eu';
+    if (report || stage || day) return 'echr';
+    return number ? 'eu' : '';
+  }
+
+  function readEu(c) {
+    const r = { number: euNumber(c.euNumber), id: ecli(c.ecli), stage: euStage(c.euStage), report: lawReport(c.euReport), date: date(c.euDate) };
+    r.from = euCourt(r);
+    r.pin = euPinpoint(c.euPinpoint, r.stage);
+    return r;
+  }
+  const manyNumbers = (n) => /\d\s*(?:,|and\b).*\d/.test(n);
+
+  function euParts(c) {
+    const { number, id, stage, report, date: day, from, pin } = readEu(c);
+    const name = caseName(c.caseName);
+    const n = bareNumber(number);
+    let before = '';
+    let rest;
+    if (from === 'eu') {
+      before = n && (manyNumbers(n) ? 'Joined Cases ' : 'Case ') + n;
+      rest = [id || report, stage].filter(Boolean).join(', ');
+    } else {
+      const app = n && 'ECtHR ' + (/^P16-/.test(n) ? 'Request No ' : manyNumbers(n) ? 'App Nos ' : 'App No ') + n;
+      rest = [stage, app || report, (app || !report) && day && '(' + (app ? '' : 'ECtHR, ') + day + ')'].filter(Boolean).join(' ');
+    }
+    if (pin.text) rest += (rest && pin.point ? ', ' : rest && pin.pages && !rest.endsWith(')') ? ', ' : rest ? ' ' : '') + pin.text;
+    return [{ text: before + (before && (name || rest) ? ' ' : '') }, { text: name, italic: true }, { text: (name && rest ? ' ' : '') + rest }].filter((p) => p.text);
+  }
+
+  function euMissing(c) {
+    const { number, id, stage, report, date: day, from, pin } = readEu(c);
+    if (!(squish(c.caseName) || number || id || stage || report || day || pin.text)) return [];
+    if (!from) return ['case number and ECLI, or application number and date'];
+    if (from === 'eu') return [!number && 'case number', (!id || !EU_ECLI.test(id)) && 'ECLI'].filter(Boolean);
+    if (!number && report) return [];
+    return [!number && 'application number', !day && 'date'].filter(Boolean);
+  }
+
+  const COURT_LETTERS = { C: 'the Court of Justice', T: 'the General Court', F: 'the Civil Service Tribunal' };
+  const caseYear = (n) => { const m = n.match(/\/(\d\d)\b/); return m ? Number(m[1]) + (m[1] >= '50' ? 1900 : 2000) : 0; };
+  const looksUk = (s) => new RegExp('\\b\\d{4}\\b[\\])]?\\s*' + CODE + '\\s*\\d', 'i').test(squish(s));
+  const looksEu = (s) => EU_ECLI.test(s) || EU_REPORT.test(s) || ECHR_REPORT.test(s) || /\bECtHR\b|\bEHRR\b|\bCE:ECHR:/.test(s);
+
+  function euCheck(c) {
+    const { number, id, stage, report, date: day, from } = readEu(c);
+    const out = [];
+    const n = bareNumber(number);
+    if ([c.caseName, c.euNumber, c.ecli, c.euReport].some(looksUk)) out.push('That has a UK neutral citation in it. For a UK case, choose UK case (OSCOLA).');
+    if (/\bCommission Decision\b/i.test([c.euNumber, c.euStage, c.euDate].join(' ')) || /^(?:IV|COMP|AT|M)[/.]/i.test(n)) out.push('Sectionmark doesn\u2019t draft decisions of either Commission (4.4.3, 4.4.5). See the guide.');
+    if (from === 'eu') {
+      const e = id.match(EU_ECLI);
+      const letter = (n.match(/^([CTF])-/) || [])[1];
+      if (id && !e) out.push(/^[A-Z]{2}:/.test(id) && !/^EU:/.test(id) ? 'That ECLI is from a national court. This type is for the EU\u2019s courts and Strasbourg only.' : '\u201c' + id + '\u201d doesn\u2019t look like an EU court\u2019s ECLI, such as EU:C:2005:446.');
+      if (n && !(caseYear(n) && new RegExp('^' + EU_CASES + '$').test(n))) out.push('\u201c' + n + '\u201d doesn\u2019t look like an EU case number, such as C-403/03.');
+      if (e && letter && e[2] !== letter) out.push(letter + '- is a case number of ' + COURT_LETTERS[letter] + ', and EU:' + e[2] + ' is an ECLI of ' + COURT_LETTERS[e[2]] + '. Check both.');
+      if (e && caseYear(n) > Number(e[3])) out.push('The case number is from ' + caseYear(n) + ' and the ECLI from ' + e[3] + '. Check both.');
+      if (!letter && caseYear(n) >= 1990) out.push('EU case numbers since 1989 start with C-, T- or F- (4.4.2). If this is a Strasbourg application, add its date and clear the ECLI.');
+      if (letter && caseYear(n) && caseYear(n) < 1989) out.push('Case numbers from before 1989 have no C- (4.4.2).');
+      if (id && report) out.push('The report is left out of the draft, because the fifth edition cites EU cases by ECLI (4.4.2).');
+      if (day) out.push('The date is left out of the draft. OSCOLA gives it for a Strasbourg case only (4.4.4).');
+      if (stage && !/^Opinion of AG/.test(stage)) out.push('(Judgment), [GC] and the like are for Strasbourg cases (4.4.4). For an EU case, use that box only for an Advocate General\u2019s opinion.');
+    } else if (from === 'echr') {
+      if (id) out.push('The ECLI is left out of the draft. OSCOLA cites a Strasbourg case by its application number and date (4.4.4).');
+      if (n && !new RegExp('^(?:' + APPS + '|P16-\\d{4}-\\d+)$').test(n)) out.push('\u201c' + n + '\u201d doesn\u2019t look like an application number, such as 31443/96.');
+      if (n && report) out.push('The report is left out of the draft, because the fifth edition cites a Strasbourg case by its application number (4.4.4).');
+      if (!n && report && !/Commission Decision|\b(?:DR|CD|YB)\b/.test(report)) out.push('This is the fourth edition\u2019s form (2.7.1). The fifth uses the application number and date instead (4.4.4).');
+      if (!n && report && day) out.push('The date is left out of the draft, because the report has the year.');
+      if (n && !/^P16-/.test(n) && !/\((?:[^()]*\b)?(?:Judgment|Decision)\b/i.test(stage)) out.push('Say what it is, (Judgment) or (Decision), with [GC] for the Grand Chamber or [Committee] for three judges (4.4.4).');
+    }
+    return out.join(' ');
+  }
+
+  // A whole citation pasted in one box, as { boxes } for all of them, or null.
+  // It reads the guide's forms, and those the two courts use themselves:
+  // "judgment of 12 July 2005, Schempp, C-403/03, EU:C:2005:446, paragraph 19"
+  // and "Broniowski v. Poland [GC], no. 31443/96, \u00a7 5". loose: also take a bare
+  // "no. 31443/96", which a US docket number can look like.
+  const PIN = /(?:^|[\s,;])((?:points?|paras?\.?|paragraphs?|\u00a7+|at(?= \[?\d))\s*\[?\d[\d\s,[\]\u2013\u2014-]*(?:(?:and|to)\s\[?\d[\d\s,[\]\u2013\u2014-]*)*|\[\d+\][\d\s,[\]\u2013\u2014-]*(?:and \[\d+\])?)/i;
+  function readEuCase(text, loose) {
+    const s = squish(text).replace(/\.$/, '');
+    if (/Commission Decision/i.test(s) || looksUk(s)) return null;
+    const trim = (x) => squish(x).replace(/^[\s,;:(]+|[\s,;:(]+$/g, '');
+    const pinOf = (x) => trim((x.match(PIN) || [])[1] || '');
+    const boxes = (name, more) => (name && /[a-z]/i.test(name) ? { caseName: name, euNumber: '', ecli: '', euStage: '', euReport: '', euDate: '', euPinpoint: '', ...more } : null);
+
+    const id = s.match(EU_ECLI);
+    const numbered = s.match(new RegExp('\\(?\\b(?:Joined )?Cases? (' + EU_CASES + ')\\)?', 'i')) || (id || loose ? s.match(new RegExp('\\(?\\b([CTF]\\s?' + DASH + '\\s?' + EU_CASES.replace('(?:' + EU_LETTER + ')?', '') + ')\\)?')) : null);
+    const ecr = !id && s.match(/(?:\[\d{4}\]|\b\d{4})\s(?:\d+\s)?(?:ECR|CMLR)\s.*?(?=,\s*(?:Opinion|paras?\b|points?\b|\u00a7)|\s\[\d+\]|$)/);
+    if (numbered && (id || ecr || loose || /[CTF]/i.test(numbered[1]))) {
+      const cite = id || ecr;
+      const without = (from, to) => { // the text between, with the case number taken out
+        const a = numbered.index;
+        return a >= from && a < to ? s.slice(from, a) + ' ' + s.slice(a + numbered[0].length, to) : s.slice(from, to);
+      };
+      let name = without(0, cite ? cite.index : s.length);
+      const tail = cite ? without(cite.index + cite[0].length, s.length) : '';
+      const ag = (cite ? tail : name).match(/Opinion of (?:AG|Advocate[ -]General) ([^,[]+)/i);
+      const pin = pinOf(cite ? tail : name);
+      if (!cite) name = name.replace(PIN, '').replace(ag ? ag[0] : /$^/, '');
+      name = trim(name).replace(/^(?:Judgment|Order) of (?:the (?:General )?Court of )?\d{1,2} [A-Z][a-z]+ \d{4},?\s*/i, '');
+      return boxes(trim(name), { euNumber: euNumber((/^\d/.test(numbered[1]) ? 'Case ' : '') + numbered[1]), ecli: id ? id[1].toUpperCase() : '', euReport: ecr ? ecr[0] : '', euStage: ag ? euStage(ag[0]) : '', euPinpoint: pin });
+    }
+
+    const app = s.match(new RegExp('\\(?(?:\\bECtHR\\s)?\\bApp(?:lication|n)?s?\\b\\.?\\s*(?:nos?\\b\\.?)?\\s*(' + APPS + ')', 'i')) || s.match(/(?:\bECtHR\s)?\bRequest No\.?\s(P16-\d{4}-\d+)/i) ||
+      (loose || /\bECtHR\b|\bECHR\b/.test(s) ? s.match(new RegExp(',?\\s\\(?nos?\\b\\.?\\s(' + APPS + ')', 'i')) : null);
+    const report = s.match(ECHR_REPORT);
+    const cite = app || report;
+    if (!cite) return null;
+    let name = trim(s.slice(0, cite.index).replace(/^CASE OF /i, ''));
+    // The brackets at the end of the name are the stage, but "(No 2)" is the name's.
+    const stage = [];
+    for (let m; (m = name.match(/\s*(\(([^()]*)\)|\[([^[\]]*)\])$/)) && !/^nos?\b/i.test(m[2] || ''); name = name.slice(0, m.index)) stage.unshift(m[1]);
+    const tail = s.slice(cite.index + cite[0].length);
+    const day = app && tail.match(/\(?(?:ECtHR,?\s)?(\d{1,2} [A-Z][a-z]+ \d{4})\)?/);
+    return boxes(trim(name), { euNumber: app ? euNumber((app[1].length < 7 && app[1][0] !== 'P' ? 'App No ' : '') + app[1]) : '', euReport: report ? report[0] : '',
+      euStage: euStage(stage.join(' ')), euDate: day ? day[1] : '', euPinpoint: pinOf(day ? tail.replace(day[0], ' ') : tail) });
+  }
+  const isEu = (c) => c.type === 'eucase';
+  const euColumn = (c) => { const r = readEu(c); return [bareNumber(r.number), r.id, r.report].filter(Boolean).join(', '); };
+  const euCourtName = (c) => { const r = readEu(c); const e = (r.id.match(EU_ECLI) || [])[2] || r.number[0]; return r.from === 'echr' ? 'ECtHR' : { C: 'CJEU', T: 'GC' }[r.from && e] || ''; };
+
   // Above the draft. No full stop is added, so say when one is needed.
   const LABEL = 'OSCOLA style (check before you file). To end a footnote with it, add a full stop.';
 
-  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName,
-    parts: (c) => (isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
-    citation: (c) => (isLaw(c) ? lawCitation(c) : citation(c)),
-    citationColumn: (c) => (isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),
-    pinpointColumn: (c) => (isLaw(c) ? readLaw(c).part : pinpointColumn(c)),
-    missing: (c) => (isLaw(c) ? lawMissing(c) : missing(c)),
-    check: (c) => (isLaw(c) ? lawCheck(c) : check(c)) };
+  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName, euNumber, ecli, euStage, readEuCase, euCourtName,
+    parts: (c) => (isEu(c) ? euParts(c) : isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
+    citation: (c) => (isEu(c) ? euParts(c).map((p) => p.text).join('') : isLaw(c) ? lawCitation(c) : citation(c)),
+    citationColumn: (c) => (isEu(c) ? euColumn(c) : isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),
+    pinpointColumn: (c) => (isEu(c) ? readEu(c).pin.text : isLaw(c) ? readLaw(c).part : pinpointColumn(c)),
+    missing: (c) => (isEu(c) ? euMissing(c) : isLaw(c) ? lawMissing(c) : missing(c)),
+    check: (c) => (isEu(c) ? euCheck(c) : isLaw(c) ? lawCheck(c) : check(c)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationOscola = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

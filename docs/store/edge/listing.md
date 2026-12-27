@@ -53,6 +53,7 @@ WHERE IT WORKS
 • State statutes, typed by you on any page: Alabama, California, Colorado, Connecticut, the District of Columbia, Florida, Georgia, Indiana, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Missouri, New York, North Carolina, Ohio, Oklahoma, Oregon, Pennsylvania, South Carolina, Tennessee, Texas, Utah, Virginia, Washington and Wisconsin. Louisiana is its Revised Statutes only. Drafts a citation such as Tex. Penal Code § 19.02(b)(1). Nothing is read from state sites. Other states and state regulations are not covered.
 • UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. Other countries are not covered.
 • UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b). EU legislation and other countries are not covered.
+• EU and European Court of Human Rights cases, typed or pasted by you on any page: drafts an OSCOLA-style citation, such as Case C-403/03 Schempp v Finanzamt EU:C:2005:446. No EU or Strasbourg site is read.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
