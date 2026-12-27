@@ -1,4 +1,4 @@
-// State statutes: ten states, typed or pasted, and the draft citation.
+// State statutes: seventeen states, typed or pasted, and the draft citation.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -33,10 +33,27 @@ test('each state, as Cornell LII gives it', () => {
     [['PA', 'Title 13', '1101', 'West', '2025'], '13 Pa. Stat. and Cons. Stat. Ann. § 1101 (West 2025).'],
     [['TX', 'Business and Commerce', '1.101'], 'Tex. Bus. & Com. Code § 1.101.'],
     [['TX', 'Business and Commerce', '1.101', 'West', '2025'], 'Tex. Bus. & Com. Code Ann. § 1.101 (West 2025).'],
+    [['CO', '', '4-1-101'], 'Colo. Rev. Stat. § 4-1-101.'],
+    [['CO', '', '4-1-101', 'West', '2025'], 'Colo. Rev. Stat. Ann. § 4-1-101 (West 2025).'],
+    [['IN', '', '26-1-1-101'], 'Ind. Code § 26-1-1-101.'],
+    [['IN', '', '26-1-1-101', 'LexisNexis', '2025'], 'Ind. Code Ann. § 26-1-1-101 (LexisNexis 2025).'],
+    [['IN', '', '26-1-1-101', 'West', '2025'], 'Ind. Code Ann. § 26-1-1-101 (West 2025).'],
+    [['MD', 'Commercial Law', '1-101'], 'Md. Code, Com. Law § 1-101.'],
+    [['MD', 'Commercial Law', '1-101', 'LexisNexis', '2025'], 'Md. Code Ann., Com. Law § 1-101 (LexisNexis 2025).'],
+    [['MD', 'Commercial Law', '1-101', 'West', '2025'], 'Md. Code Ann., Com. Law § 1-101 (West 2025).'],
+    [['MO', '', '400.1-101'], 'Mo. Rev. Stat. § 400.1-101.'],
+    [['MO', '', '400.1-101', 'West', '2025'], 'Mo. Ann. Stat. § 400.1-101 (West 2025).'],
+    [['NC', '', '25-1-101'], 'N.C. Gen. Stat. § 25-1-101.'],
+    [['NC', '', '25-1-101', 'West', '2025'], 'N.C. Gen. Stat. Ann. § 25-1-101 (West 2025).'],
+    [['TN', '', '47-1-101'], 'Tenn. Code Ann. § 47-1-101.'],
+    [['TN', '', '47-1-101', 'West', '2025'], 'Tenn. Code Ann. § 47-1-101 (West 2025).'],
+    [['WA', '', '62A.2-101'], 'Wash. Rev. Code § 62A.2-101.'],
+    [['WA', '', '62A.2-101', 'LexisNexis', '2025'], 'Wash. Rev. Code Ann. § 62A.2-101 (LexisNexis 2025).'],
+    [['WA', '', '62A.2-101', 'West', '2025'], 'Wash. Rev. Code Ann. § 62A.2-101 (West 2025).'],
     [['VA', '', '8.1-101'], 'Va. Code Ann. § 8.1-101.'],
     [['VA', '', '8.1-101', 'West', '2025'], 'Va. Code Ann. § 8.1-101 (West 2025).'],
   ]) { assert.equal(cite(...args), want); assert.deepEqual(F.missingParts(law(...args)), [], want); assert.equal(F.codeCheck(law(...args)), '', want); }
-  assert.equal(Object.keys(S.STATES).length, 10);
+  assert.equal(Object.keys(S.STATES).length, 17);
 });
 
 // The Indigo Book's own examples of these states (R17.2.1 to R17.3), typed, and pasted whole.
@@ -71,6 +88,15 @@ test('subsections and several sections; a hyphen inside a number isn\u2019t a ra
     [['VA', '', '18.2-57.2'], 'Va. Code Ann. § 18.2-57.2.'],
     [['VA', '', '18.2-51 to 18.2-57'], 'Va. Code Ann. §§ 18.2-51 to 18.2-57.'],
     [['GA', '', '§§ 16-5-1, 16-5-2'], 'Ga. Code Ann. §§ 16-5-1, 16-5-2.'],
+    [['CO', '', '18-3-102 (1) (a)'], 'Colo. Rev. Stat. § 18-3-102(1)(a).'],
+    [['IN', '', '35-42-1-1(1)'], 'Ind. Code § 35-42-1-1(1).'],
+    [['MD', 'Criminal Law Article', '§ 2-201(a)(1)'], 'Md. Code, Crim. Law § 2-201(a)(1).'],
+    [['MD', 'Health \u2013 General', '4-301, 4-302'], 'Md. Code, Health-Gen. §§ 4-301, 4-302.'],
+    [['MO', '', '565.020.1(2)'], 'Mo. Rev. Stat. § 565.020.1(2).'],
+    [['NC', '', '14-415.1(a)'], 'N.C. Gen. Stat. § 14-415.1(a).'],
+    [['TN', '', '39-13-202(a)(1)'], 'Tenn. Code Ann. § 39-13-202(a)(1).'],
+    [['WA', '', '9A.32.030(1)(a)'], 'Wash. Rev. Code § 9A.32.030(1)(a).'],
+    [['WA', '', '9A.32.030 to 9A.32.050'], 'Wash. Rev. Code §§ 9A.32.030 to 9A.32.050.'],
     [['MA', 'ch. 93a', '2, 9'], 'Mass. Gen. Laws ch. 93A, §§ 2, 9.'],
   ]) assert.equal(cite(...args), want);
 });
@@ -82,6 +108,7 @@ test('a subject code that doesn\u2019t exist is named, kept as typed, and never 
   assert.equal(F.bluebook(c), 'Tex. Maritime Code § 1.01.');
   assert.deepEqual(F.missingParts(law('CA', 'Bus. & Com.', '1')), ['subject code']); // a Texas code
   assert.deepEqual(F.missingParts(law('NY', 'constructor', '1')), ['subject law']);
+  assert.deepEqual(F.missingParts(law('MD', 'General Provisions', '4-101')), ['article']); // no abbreviation in a source
   assert.deepEqual(F.missingParts(law('TX', '', '')), ['subject code', 'section number']);
   assert.deepEqual(F.missingParts(law('PA', '', '1101')), ['title number']);
   assert.deepEqual(F.missingParts(law('MA', 'Penal', '1')), ['chapter number']);
@@ -114,12 +141,31 @@ test('a pasted citation fills the boxes, odd spaces and all', () => {
     ['Mich. Comp. Laws Serv. \u00a7 440.1101 (LexisNexis 2020)', ['MI', '', '440.1101', 'LexisNexis', '2020']],
     ['OCGA \u00a7 16-5-1', ['GA', '', '16-5-1', '', '']],
     ['Va. Code \u00a7 18.2-31', ['VA', '', '18.2-31', '', '']],
+    ['Colo. Rev. Stat. Ann. \u00a7 18-3-102(1)(a) (West 2024)', ['CO', '', '18-3-102(1)(a)', 'West', '2024']],
+    ['C.R.S. \u00a7 13-21-111.5', ['CO', '', '13-21-111.5', '', '']],
+    ['Ind. Code \u00a7 35-42-1-1 (2024)', ['IN', '', '35-42-1-1', '', '2024']],
+    ['I.C. \u00a7 35-42-1-1(1)', ['IN', '', '35-42-1-1(1)', '', '']],
+    ['IC 6-1.1-12-37', ['IN', '', '6-1.1-12-37', '', '']],
+    ['Md. Code Ann., Crim. Law \u00a7 2-201(a) (LexisNexis 2021)', ['MD', 'Crim. Law', '2-201(a)', 'LexisNexis', '2021']],
+    ['Md. Code, Commercial Law Art., \u00a7 1-101', ['MD', 'Com. Law', '1-101', '', '']],
+    ['Md. Code Ann., Health\u2013Gen. \u00a7 4-301', ['MD', 'Health-Gen.', '4-301', '', '']],
+    ['Md. Code Ann. Corps. & Ass\u2019ns section 2-405.1', ['MD', "Corps. & Ass'ns", '2-405.1', '', '']],
+    ['Mo. Rev. Stat. \u00a7 565.020 (2016)', ['MO', '', '565.020', '', '2016']],
+    ['Mo. Ann. Stat. \u00a7 400.1-101 (West 2025)', ['MO', '', '400.1-101', 'West', '2025']],
+    ['RSMo 565.020.1', ['MO', '', '565.020.1', '', '']],
+    ['N.C. Gen. Stat. Ann. \u00a7 14-17(a) (West)', ['NC', '', '14-17(a)', 'West', '']],
+    ['N.C.G.S. \u00a7 14-415.1', ['NC', '', '14-415.1', '', '']],
+    ['Tenn. Code Ann. \u00a7 39-13-202(a)', ['TN', '', '39-13-202(a)', '', '']],
+    ['T.C.A. \u00a7 39-13-202', ['TN', '', '39-13-202', '', '']],
+    ['Wash. Rev. Code \u00a7 9A.32.030(1)(a)', ['WA', '', '9A.32.030(1)(a)', '', '']],
+    ['RCW 62A.2-101', ['WA', '', '62A.2-101', '', '']],
   ]) assert.deepEqual(t(text), want, text);
 });
 
-test('what isn\u2019t one of the ten codes isn\u2019t taken for one', () => {
+test('what isn\u2019t one of these codes isn\u2019t taken for one', () => {
   for (const s of ['42 U.S.C. § 1983', '29 C.F.R. § 1604.11', '551 P.2d 334', '17 Cal. 3d 425', '131 Cal. Rptr. 14', '1 Va. App. 2', '3 Ga. 4', 'W. Va. Code § 46-1-101', '67 Pa. Code § 471.3',
-    '810 Ill. Comp. Stat. § 5/1-101', 'N.J. Stat. Ann. § 12A:1-101', 'Ohio Rev. Code', '19.02(b)(1)', '1 Mass. 2', 'Cal. Code Regs. tit. 14, § 757', 'Va. Code Comm. 12', '', undefined]) assert.equal(S.parse(s), null, s);
+    '810 Ill. Comp. Stat. § 5/1-101', 'N.J. Stat. Ann. § 12A:1-101', 'Ohio Rev. Code', '19.02(b)(1)', '1 Mass. 2', 'Cal. Code Regs. tit. 14, § 757', 'Va. Code Comm. 12', 'I.C. § 18-4001', 'I.C. § 28-1-101', 'Md. Code Regs. 10.01.01.01', 'Md. Code Ann., Art. 27, § 35', '45 Ind. Admin. Code 1-1-64', '3 Colo. Code Regs. § 702-4',
+    'Wash. Admin. Code § 1-1-1', 'Ariz. Rev. Stat. § 13-1105', '1 Wash. 2d 3', '2 Tenn. App. 4', '100 N.C. App. 5', '300 Md. 6', '', undefined]) assert.equal(S.parse(s), null, s);
   assert.match(F.codeCheck(law('TX', 'Penal', '42 U.S.C. § 1983')), /federal citation/);
   assert.ok(F.missingParts(law('OH', '', '42 U.S.C. § 1983')).includes('section number'));
 });

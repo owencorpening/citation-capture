@@ -1,8 +1,8 @@
-// State statutes, typed by the user: ten states, and the draft citation.
+// State statutes, typed by the user: seventeen states, and the draft citation.
 // Nothing here reads a page or contacts a site.
 //
-// A state is here only if two public sources, both read Dec 25, 2026, give its
-// code the same name:
+// A state is here only if two public sources, both read Dec 25, 2026 (Dec 27 for the
+// seven added then), give its code the same name:
 //   LII: Peter W. Martin, Introduction to Basic Legal Citation (Cornell LII, 2026),
 //     § 3-320, law.cornell.edu/citation/3-300 (whole book: /citation/basic-legal-citation.pdf)
 //   Indigo Book, 2d ed., Table T3, indigobook.github.io/versions/indigobook-2.0.html
@@ -12,7 +12,18 @@
 // publisher and "Ann." too (§ 2-335). So both are typed by the user, or left out,
 // and a publisher brings the name that its edition has in both sources.
 // Left out: Illinois (LII has "810 Ill. Comp. Stat. § 5/1-101", Indigo no "§") and
-// New Jersey (LII puts N.J. Rev. Stat. first, Indigo N.J. Stat. Ann.).
+// New Jersey (LII puts N.J. Rev. Stat. first, Indigo N.J. Stat. Ann.); Arizona for the
+// same reason (LII Ariz. Rev. Stat., Indigo Ariz. Rev. Stat. Ann.; azleg.gov has the
+// plain name but says the official version is Thomson Reuters's).
+// The seven added Dec 27, 2026, and what each state's own site calls its code that day:
+//   CO  Colorado Revised Statutes (C.R.S.): leg.colorado.gov/laws/colorado-revised-statutes
+//   IN  Ind. Code § 34-1-1-1, then I.C.: Appellate Rule 22(B), rules.incourts.gov/Content/appellate/rule22/current.htm
+//   MD  the names of the articles: mgaleg.maryland.gov/mgawebsite/Laws/Statutes
+//   MO  Revised Statutes of Missouri (RSMo): revisor.mo.gov/main/Home.aspx
+//   NC  North Carolina General Statutes (G.S.): ncleg.gov/Laws/GeneralStatutes
+//   TN  Tennessee Code Annotated: as bills amend it, capitol.tn.gov/Bills/114/Bill/HB0010.pdf
+//   WA  Revised Code of Washington (RCW): app.leg.wa.gov/rcw, and the courts' style sheet,
+//       courts.wa.gov/court_rules/pdf/GR/GA_GR_14_Appendix.pdf
 (function (root) {
   'use strict';
   const squish = (s) => String(s == null ? '' : s).replace(/[\u200b\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
@@ -23,6 +34,17 @@
     Harbors and Navigation|Harb. & Nav.; Health and Safety|Health & Safety; Insurance|Ins.; Labor|Lab.; Military and Veterans|Mil. & Vet.; Penal; Probate|Prob.;
     Public Contract|Pub. Cont.; Public Resources|Pub. Res.; Public Utilities|Pub. Util.; Revenue and Taxation|Rev. & Tax.; Streets and Highways|Sts. & High.;
     Unemployment Insurance|Unemp. Ins.; Vehicle|Veh.; Water; Welfare and Institutions|Welf. & Inst.`;
+  // Maryland's articles. Without a publisher the form is LII's; Indigo always has one. The
+  // legislature's site also has Alcoholic Beverages and Cannabis, and General Provisions:
+  // not here, because the table has no abbreviation for them.
+  const MD = `Agriculture|Agric.; Business Occupations and Professions|Bus. Occ. & Prof.; Business Regulation|Bus. Reg.; Commercial Law|Com. Law;
+    Corporations and Associations|Corps. & Ass'ns; Correctional Services|Corr. Servs.; Courts and Judicial Proceedings|Cts. & Jud. Proc.; Criminal Law|Crim. Law;
+    Criminal Procedure|Crim. Proc.; Economic Development|Econ. Dev.; Education|Educ.; Election Law|Elec. Law; Environment|Envir.; Estates and Trusts|Est. & Trusts;
+    Family Law|Fam. Law; Financial Institutions|Fin. Inst.; Health-General|Health-Gen.; Health Occupations|Health Occ.;
+    Housing and Community Development|Hous. & Cmty. Dev.; Human Services|Hum. Servs.; Insurance|Ins.; Labor and Employment|Lab. & Empl.; Land Use;
+    Local Government|Local Gov't; Natural Resources|Nat. Res.; Public Safety|Pub. Safety; Public Utilities|Pub. Util.; Real Property|Real Prop.;
+    State Finance and Procurement|State Fin. & Proc.; State Government|State Gov't; State Personnel and Pensions|State Pers. & Pens.; Tax-General|Tax-Gen.;
+    Tax-Property|Tax-Prop.; Transportation|Transp.`;
   const TX = `Agriculture|Agric.; Alcoholic Beverage|Alco. Bev.; Business and Commerce|Bus. & Com.; Business Organizations|Bus. Orgs.;
     Civil Practice and Remedies|Civ. Prac. & Rem.; Criminal Procedure|Crim. Proc.; Education|Educ.; Election|Elec.; Estates|Est.; Family|Fam.; Finance|Fin.;
     Government|Gov't; Health and Safety|Health & Safety; Human Resources|Hum. Res.; Insurance|Ins.; Labor|Lab.; Local Government|Loc. Gov't;
@@ -53,16 +75,24 @@
   // "5-701" is one section and a range needs "to" or "§§".
   const STATES = {
     CA: { state: 'California', part: 'subject code', subjects: list(CA), form: 'Cal. {} Code', publishers: ['West', 'Deering'], example: ['Penal', '187(a)'] },
+    CO: { state: 'Colorado', form: 'Colo. Rev. Stat.', publishers: ['West'], names: { West: 'Colo. Rev. Stat. Ann.' }, hyphens: true, example: ['', '18-3-102(1)(a)'] },
     FL: { state: 'Florida', form: 'Fla. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Fla. Stat. Ann.', LexisNexis: 'Fla. Stat. Ann.' }, example: ['', '90.506'] },
     GA: { state: 'Georgia', form: 'Ga. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '51-3-22'] },
+    IN: { state: 'Indiana', form: 'Ind. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ind. Code Ann.', LexisNexis: 'Ind. Code Ann.' }, hyphens: true, example: ['', '35-42-1-1(1)'] },
+    MD: { state: 'Maryland', part: 'article', subjects: list(MD), form: 'Md. Code, {}', publishers: ['West', 'LexisNexis'],
+      names: { West: 'Md. Code Ann., {}', LexisNexis: 'Md. Code Ann., {}' }, hyphens: true, example: ['Criminal Law', '2-201(a)'] },
     MA: { state: 'Massachusetts', part: 'chapter', form: 'Mass. Gen. Laws ch. {},', publishers: ['West', 'LexisNexis'],
       names: { West: 'Mass. Gen. Laws Ann. ch. {},', LexisNexis: 'Mass. Ann. Laws ch. {},' }, hyphens: true, example: ['93A', '9(1)'] },
     MI: { state: 'Michigan', form: 'Mich. Comp. Laws', publishers: ['West', 'LexisNexis'], names: { West: 'Mich. Comp. Laws Ann.', LexisNexis: 'Mich. Comp. Laws Serv.' }, example: ['', '440.1101'] },
+    MO: { state: 'Missouri', form: 'Mo. Rev. Stat.', publishers: ['West'], names: { West: 'Mo. Ann. Stat.' }, hyphens: true, example: ['', '565.020'] },
     NY: { state: 'New York', part: 'subject law', subjects: list(NY), form: 'N.Y. {} Law', publishers: ['McKinney', 'Consol.', 'LexisNexis'], hyphens: true, example: ['Penal', '125.25(1)'] },
+    NC: { state: 'North Carolina', form: 'N.C. Gen. Stat.', publishers: ['West'], names: { West: 'N.C. Gen. Stat. Ann.' }, hyphens: true, example: ['', '14-415.1(a)'] },
     OH: { state: 'Ohio', form: 'Ohio Rev. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ohio Rev. Code Ann.', LexisNexis: 'Ohio Rev. Code Ann.' }, example: ['', '2927.27'] },
     PA: { state: 'Pennsylvania', part: 'title', form: '{} Pa. Cons. Stat.', publishers: ['West'], names: { West: '{} Pa. Stat. and Cons. Stat. Ann.' }, example: ['18', '2502(a)'] },
+    TN: { state: 'Tennessee', form: 'Tenn. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '39-13-202(a)'] },
     TX: { state: 'Texas', part: 'subject code', subjects: list(TX), form: 'Tex. {} Code', publishers: ['West'], names: { West: 'Tex. {} Code Ann.' }, example: ['Penal', '19.02(b)(1)'] },
     VA: { state: 'Virginia', form: 'Va. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '8.01-581.1'] },
+    WA: { state: 'Washington', form: 'Wash. Rev. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Wash. Rev. Code Ann.', LexisNexis: 'Wash. Rev. Code Ann.' }, hyphens: true, example: ['', '9A.32.030(1)(a)'] },
   };
   // Two with a form of their own (Indigo Book, T3): N.Y. C.P.L.R. 3211 has no "Law" or
   // "§", and the Texas Code of Criminal Procedure has articles.
@@ -73,7 +103,7 @@
 
   const isState = (capture) => !!capture && capture.type === 'statelaw';
   const get = (code) => (Object.hasOwn(STATES, code || '') ? STATES[code] : null);
-  const key = (s) => squish(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/&/g, ' and ').replace(/^(?:the )?code of /, '').replace(/(?: (?:code|law|ann\.?))+$/, '')
+  const key = (s) => squish(s).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/&/g, ' and ').replace(/^(?:the )?code of /, '').replace(/(?: (?:code|law|article|ann\.?))+$/, '')
     .replace(/\band\b/g, '').replace(/[^a-z0-9]/g, '');
 
   // The subject as the table shortens it, from its full name or any spacing; null if the state has none like it.
@@ -107,10 +137,19 @@
     ['GA', '(?:Ga\\b' + SP + 'Code\\b|O\\.?\\s*C\\.?\\s*G\\.?\\s*A\\b)()' + ANN],
     ['MI', '(?:Mich\\b' + SP + 'Comp\\b' + SP + 'Laws(?:' + SP + 'Serv\\b)?|M\\.?\\s*C\\.?\\s*L\\b)()' + ANN],
     ['VA', 'Va\\b' + SP + 'Code\\b()' + ANN],
+    ['CO', '(?:Colo(?:rado)?\\b' + SP + 'Rev\\b' + SP + 'Stat\\b|C\\.?\\s*R\\.?\\s*S\\b)()' + ANN],
+    // Idaho writes I.C. too, but only Indiana's sections have four parts.
+    ['IN', '(?:Ind(?:iana)?\\b' + SP + 'Code\\b|I\\.?\\s*C\\b(?=[^\\d]*\\d[\\d.]*(?:-\\d[\\d.]*){3}))()' + ANN],
+    // Not "Md. Code Regs." or the old "Md. Code Ann., Art. 27".
+    ['MD', 'Md\\b' + SP + 'Code\\b' + ANN + ",?\\s*(?!(?:Regs?|Art(?:icle)?|Ann)\\b)([a-z][a-z.,&'\\s-]*?)[\\s.,]*(?:\\bArt(?:icle)?\\b[\\s.,]*)?(?=§|\\bsec(?:tions?|s)?\\b|\\d)"],
+    ['MO', '(?:Mo\\b' + SP + '(?:Rev\\b' + SP + 'Stat\\b|Ann\\b' + SP + 'Stat\\b)|R\\.?\\s*S\\.?\\s*Mo\\b)()' + ANN],
+    ['NC', '(?:N\\.?\\s*C\\.?\\s*(?:Gen\\b' + SP + 'Stat\\b|G\\.?\\s*S\\b))()' + ANN],
+    ['TN', '(?:Tenn\\b' + SP + 'Code\\b|T\\.?\\s*C\\.?\\s*A\\b)()' + ANN],
+    ['WA', '(?:Wash(?:ington)?\\b' + SP + 'Rev\\b' + SP + 'Code\\b|R\\.?\\s*C\\.?\\s*W\\.?(?:\\s*A)?\\b)()' + ANN],
   ].map(([state, start]) => [state, new RegExp('^' + start + '((?:§|sec|arts?\\b)?.*\\d.*)$', 'i')]);
   const MARK = /^(?:§\s*§|§|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i;
 
-  // { state, codeSubject, codeSection, codePublisher, codeYear }, or null if this isn't one of the ten.
+  // { state, codeSubject, codeSection, codePublisher, codeYear }, or null if this isn't one of the states above.
   function parse(text) {
     const s = squish(text).replace(/[\u2018\u2019]/g, "'").replace(/\u2013/g, '-');
     for (const [state, pattern] of PASTED) {
@@ -195,15 +234,22 @@
     if (!law) return '';
     return {
       CA: 'California courts often spell the code out, as in Penal Code. Check their style.',
+      CO: 'Colorado courts put the section first: § 18-3-102, C.R.S.',
       FL: 'Florida courts put the section first: § 90.506, Fla. Stat.',
       GA: 'Georgia courts write OCGA for the code.',
+      IN: 'Indiana\u2019s Appellate Rule 22 has the year in the first citation, and I.C. § 35-42-1-1 after that.',
+      MD: 'Guides give a publisher for Maryland, West or LexisNexis. Maryland courts spell the article out.',
       MA: 'Massachusetts courts write G. L. c. 93A, § 9.',
       MI: 'Michigan courts write MCL and no \u201c§\u201d.',
+      MO: 'Missouri courts put the section first: § 565.020, RSMo 2016.',
+      NC: 'North Carolina courts write N.C.G.S. § 14-17.',
       NY: 'Guides give a publisher for New York, usually McKinney. New York courts often leave it out.',
       OH: 'Ohio courts write R.C. and no \u201c§\u201d.',
       PA: 'This is for the Consolidated Statutes only. Older laws outside them are cited another way. Pennsylvania courts write Pa.C.S.',
+      TN: 'Tennessee courts often write T.C.A. § 39-13-202.',
       TX: 'Texas courts put the code in capitals. For the Code of Criminal Procedure, type the article.',
       VA: 'Virginia courts write Code § 8.01-581.1.',
+      WA: 'Washington courts write RCW 9A.32.030, with no \u201c§\u201d.',
     }[state];
   }
 

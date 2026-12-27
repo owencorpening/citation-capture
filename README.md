@@ -53,7 +53,7 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
-**Typed only: the statutes of ten states.** No state site is read. See [State Statutes](#state-statutes).
+**Typed only: the statutes of seventeen states.** No state site is read. See [State Statutes](#state-statutes).
 
 **Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
 
@@ -95,28 +95,35 @@ The page and quote readers were run on five live LII pages on December 25, 2026.
 
 ## State Statutes
 
-On any page, choose **State statute**, pick the state and type the section. Nothing is read from the page, and no state site is contacted. Ten states are covered:
+On any page, choose **State statute**, pick the state and type the section. Nothing is read from the page, and no state site is contacted. Seventeen states are covered:
 
 | State | Draft | Also needs |
 | --- | --- | --- |
 | California | *Cal. Penal Code § 187(a).* | Subject code |
+| Colorado | *Colo. Rev. Stat. § 18-3-102(1)(a).* | |
 | Florida | *Fla. Stat. § 90.506.* | |
 | Georgia | *Ga. Code Ann. § 51-3-22.* | |
+| Indiana | *Ind. Code § 35-42-1-1.* | |
+| Maryland | *Md. Code, Crim. Law § 2-201(a).* | Article |
 | Massachusetts | *Mass. Gen. Laws ch. 93A, § 9.* | Chapter |
 | Michigan | *Mich. Comp. Laws § 440.1101.* | |
+| Missouri | *Mo. Rev. Stat. § 565.020.* | |
 | New York | *N.Y. Penal Law § 125.25.* | Subject law |
+| North Carolina | *N.C. Gen. Stat. § 14-415.1(a).* | |
 | Ohio | *Ohio Rev. Code § 2927.27.* | |
 | Pennsylvania | *18 Pa. Cons. Stat. § 2502(a).* | Title |
+| Tennessee | *Tenn. Code Ann. § 39-13-202(a).* | |
 | Texas | *Tex. Penal Code § 19.02(b)(1).* | Subject code |
 | Virginia | *Va. Code Ann. § 18.2-31.* | |
+| Washington | *Wash. Rev. Code § 9A.32.030(1)(a).* | |
 
-- **Where the forms come from:** each is in both Cornell LII's [Basic Legal Citation](https://www.law.cornell.edu/citation/3-300) (2026, § 3-320) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (Table T3), read December 25, 2026. The subject abbreviations, such as *Bus. & Prof.*, are the Indigo Book's.
+- **Where the forms come from:** each is in both Cornell LII's [Basic Legal Citation](https://www.law.cornell.edu/citation/3-300) (2026, § 3-320) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (Table T3), read December 25, 2026, or December 27 for Colorado, Indiana, Maryland, Missouri, North Carolina, Tennessee and Washington. For those seven, the code's name was also checked on a site of the state's own legislature or courts. The subject abbreviations, such as *Bus. & Prof.*, are the Indigo Book's. Without a publisher, Maryland's form is LII's alone: the Indigo Book always gives one.
 - **Subject codes:** type the full name or the abbreviation, or pick from the list. One that the state doesn't have is flagged, and the draft is marked incomplete.
 - **Paste a whole citation** in the Section box, such as `Tex. Penal Code Ann. § 19.02 (West 2021)`, and it fills the boxes. Pasted as a case or a federal statute, it moves here.
 - **The year and the publisher** are blank until you type them. LII asks for a year only when a section is new, changed or repealed, and says nearly all appellate courts leave out the publisher. Other guides always want both, so check what your court wants. With a publisher, the draft uses the name of its edition: *Tex. Penal Code Ann. § 19.02 (West 2021).*
 - **State courts often have a shorter form of their own**, such as *MCL 440.1101*. The popup tells you, but doesn't draft it.
-- **Several sections:** `19.02, 19.03` gets "§§". In Georgia, Massachusetts, New York and Virginia a hyphen is part of the number (*§ 5-701*), so type a range with "to" or `§§`.
-- **Not covered:** the other 40 states and D.C. Illinois and New Jersey were left out because the two guides differ on their form. Also not covered: state regulations, constitutions, court rules, session laws, Pennsylvania's older unconsolidated laws, Texas's uncodified statutes, and a few New York laws, such as the Surrogate's Court Procedure Act.
+- **Several sections:** `19.02, 19.03` gets "§§". In every state here except California, Florida, Michigan, Ohio, Pennsylvania and Texas, a hyphen is part of the number (*§ 5-701*), so type a range with "to" or `§§`.
+- **Not covered:** the other 33 states and D.C. Arizona, Illinois and New Jersey were left out because the two guides differ on their form. Also not covered: Maryland's General Provisions and Alcoholic Beverages and Cannabis articles, which have no abbreviation in the Indigo Book; state regulations, constitutions, court rules, session laws, Pennsylvania's older unconsolidated laws, Texas's uncodified statutes, and a few New York laws, such as the Surrogate's Court Procedure Act.
 
 No lawyer has checked these drafts yet. Sectionmark can't tell whether a section exists or has changed.
 
@@ -401,7 +408,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or regulation, or a statute of ten states from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
+Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or regulation, or a statute of seventeen states from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 
