@@ -937,6 +937,51 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
     }, ext));
 }
 
+// --- EU and Strasbourg cases in OSCOLA style, pasted or typed ---
+test('an EU or Strasbourg case: pasted from any case box, typed, saved, edited and exported', { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ popup, list }) => {
+  const schempp = 'Case C-403/03 Schempp v Finanzamt EU:C:2005:446 [19]';
+  // Pasted in a US case's citation box, it moves to its own type.
+  await popup.fill('#caseName', 'Example page');
+  await popup.fill('#citation', schempp + '.');
+  await popup.press('#citation', 'Tab');
+  assert.deepEqual([await popup.isChecked('[value=eucase]'), await popup.inputValue('#caseName'), await popup.inputValue('#euNumber'), await popup.inputValue('#ecli'), await popup.inputValue('#euPinpoint'), await popup.inputValue('#citation')],
+    [true, 'Schempp v Finanzamt', 'C-403/03', 'EU:C:2005:446', '[19]', '']);
+  assert.match(await popup.textContent('#notice'), /^Moved to EU or Strasbourg case/);
+  for (const id of ['#citation', '#court', '#neutralCitation', '#lawTitle', '#codeSection']) assert.equal(await popup.isVisible(id), false, id);
+  assert.equal(await popup.textContent('#preview'), schempp);
+  assert.equal(await popup.textContent('#preview i'), 'Schempp v Finanzamt');
+  await popup.fill('#ecli', 'EU:T:2005:446');
+  assert.match(await popup.textContent('#ukCheck'), /Check both/);
+  if (process.env.SHOT_EU) await popup.screenshot({ path: process.env.SHOT_EU, fullPage: true });
+  // Another one pasted over it leaves nothing of the first.
+  const poland = 'Broniowski v Poland (Merits) (Judgment) [GC] ECtHR App No 31443/96 (22 June 2004)';
+  await popup.fill('#euNumber', poland);
+  await popup.press('#euNumber', 'Tab');
+  assert.deepEqual([await popup.inputValue('#ecli'), await popup.inputValue('#euPinpoint'), await popup.textContent('#preview'), await popup.isVisible('#ukCheck'), await popup.isVisible('#missing')], ['', '', poland, false, false]);
+  await popup.fill('#euReport', '[2008] UKHL 13');
+  assert.match(await popup.textContent('#ukCheck'), /choose UK case \(OSCOLA\)/);
+  await popup.fill('#euReport', '');
+  await popup.fill('#matter', 'Smith');
+  await popup.click('#save');
+  await says(popup, /^Saved/);
+  const [c] = await stored(popup);
+  assert.deepEqual([c.type, c.euNumber, c.euStage, c.euDate, c.citation, c.neutralCitation], ['eucase', '31443/96', '(Merits) (Judgment) [GC]', '22 June 2004', undefined, undefined]);
+  const li = `li[data-id="${c.id}"]`;
+  await list.waitForSelector(li);
+  assert.equal(await list.textContent(li + ' i'), 'Broniowski v Poland');
+  await list.bringToFront();
+  await list.click(li + ' [data-action=edit]');
+  assert.equal(await list.isVisible('.editor [name=neutralCitation]'), false);
+  await list.fill('.editor [name=euNumber]', schempp);
+  await list.press('.editor [name=euNumber]', 'Tab');
+  assert.equal(await list.textContent('.editor .preview'), schempp);
+  await list.press('.editor [name=ecli]', 'Enter');
+  await says(list, /^Changes saved/);
+  await list.selectOption('#matterFilter', 'm:Smith');
+  const { rows } = await csv(list, '#export');
+  assert.match(rows[1], /"Schempp v Finanzamt","C-403\/03, EU:C:2005:446","","CJEU","","Smith",.*"\[19\]","EU or Strasbourg case \(OSCOLA\)"$/);
+}));
+
 test('an LII subpart page gives the title only', { skip, timeout: 90000 }, () => withList(
   [old(1)], async ({ popup }) => {
     await popupOn(popup, 'lii-cfr-subpart.html', 'https://www.law.cornell.edu/cfr/text/40/part-60/subpart-A');

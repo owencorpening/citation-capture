@@ -163,7 +163,26 @@ It is saved, edited, copied, filtered and exported with everything else, and it 
 
 **Covered:** cases from England and Wales, Scotland and Northern Ireland, the UK Supreme Court, the House of Lords and the Privy Council. Every such case cited in the guide is a test (`test/oscola.test.js`), but later history (*affd*, *sub nom*), a second report and yearbooks have to be typed in the Law report box.
 
-**Not covered:** EU and European Court of Human Rights cases, other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+**Not covered:** other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+
+### EU and Strasbourg cases
+
+Choose **EU or Strasbourg case (OSCOLA)** and type the case, or paste a whole citation into the name, number, ECLI or report box to fill in the rest. **No site is read:** nothing comes from the page except its title and a passage you selected, and CURIA, EUR-Lex and HUDOC are never opened. The draft follows sections 4.4.2 and 4.4.4 of the same guide, read December 27, 2026, with the name in italics:
+
+- Case C-403/03 *Schempp v Finanzamt* EU:C:2005:446 [19]
+- Case T-344/99 *Arne Mathisen AS v Council* EU:T:2002:174
+- *Broniowski v Poland* (Merits) (Judgment) [GC] ECtHR App No 31443/96 (22 June 2004)
+
+How it works:
+
+- **EU cases** need the case number and the ECLI. For an Advocate General's opinion, type `AG Wathelet` in the Stage box; a number is then a point, not a paragraph.
+- **Strasbourg cases** need the application number and date. In the Stage box, `Merits, Judgment, GC` becomes (Merits) (Judgment) [GC].
+- **Report:** the fifth edition doesn't use one for these cases. If you have only a report, the draft follows the [fourth edition](https://www.law.ox.ac.uk/sites/default/files/migrated/oscola_4th_edn_hart_2012.pdf) (2.6.2 and 2.7.1), as in *Omojudi v UK* (2009) 51 EHRR 10, and the popup says so.
+- **The popup says when something is the wrong kind**, such as a UK citation, a national court's ECLI, or a General Court number with a Court of Justice ECLI. A whole EU or Strasbourg citation pasted in a US or UK case's box moves to this type.
+
+Every such example in both editions is a test (`test/oscola-eu.test.js`). The number, ECLI and date aren't checked against any source.
+
+**Not covered:** decisions of the European Commission and the former European Commission of Human Rights, other international courts, later citations and tables of cases.
 
 ### UK Acts and statutory instruments
 
@@ -261,9 +280,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA) or UK legislation (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA) or EU or Strasbourg case (OSCOLA)) |
 
-For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
+For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 

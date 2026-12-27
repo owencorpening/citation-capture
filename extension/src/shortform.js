@@ -89,7 +89,7 @@
   // 203." (LII). With no page saved there is a blank to fill in, never a guess.
   function shortForm(capture, name) {
     if (['statute', 'regulation', 'statelaw'].includes(capture.type)) return { none: 'No short form: Sectionmark drafts them for cases only.' };
-    if (capture.type === 'ukcase') return { none: 'No short form: OSCOLA has its own way to cite a case again.' };
+    if (['ukcase', 'eucase'].includes(capture.type)) return { none: 'No short form: OSCOLA has its own way to cite a case again.' };
     if (capture.type === 'uklaw') return { none: 'No short form: OSCOLA has its own way to cite legislation again.' };
     const { cite, database, none } = shortCite(capture);
     if (none) return { none };

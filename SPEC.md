@@ -50,9 +50,9 @@ A typed citation is tidied when you leave the box (`384 us 436` becomes `384 U.S
 | J | Docket number |
 | K | Quote |
 | L | Pincite |
-| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA) or UK legislation (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA) or EU or Strasbourg case (OSCOLA)) |
 
-A statute (federal or state) or regulation puts its section name in B and its citation in C, and leaves the case-only columns empty. A UK case puts its neutral citation and law report in C and its OSCOLA draft in I, and leaves D and J empty. UK legislation puts its title and year in B, its SI or other number in C, its draft in I and its part in L.
+A statute (federal or state) or regulation puts its section name in B and its citation in C, and leaves the case-only columns empty. A UK case puts its neutral citation and law report in C and its OSCOLA draft in I, and leaves D and J empty. UK legislation puts its title and year in B, its SI or other number in C, its draft in I and its part in L. An EU or Strasbourg case puts its number, ECLI and any report in C, its court (CJEU, GC or ECtHR) in E, a Strasbourg case's date in F and its OSCOLA draft in I. It is typed or pasted: no EU or Strasbourg site is read.
 
 New columns go last, so a sheet already in use keeps its columns.
 

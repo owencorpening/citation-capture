@@ -25,7 +25,7 @@
 
   <template id="editor">
     <form class="editor">
-      <label data-for="case ukcase">Case name <input name="caseName" type="text" autocomplete="off"></label>
+      <label data-for="case ukcase eucase">Case name <input name="caseName" type="text" autocomplete="off"></label>
       <div data-for="case">
       <label>Citation <input name="citation" type="text" autocomplete="off"></label>
       <div class="row">
@@ -45,6 +45,16 @@
         <label>Date, if no report either <input name="ukDate" type="text" autocomplete="off" placeholder="8 November 1990"></label>
       </div>
       <label>Paragraph or page <input name="pinpoint" type="text" autocomplete="off" placeholder="[42], or 530-31"></label>
+      </div>
+      <div data-for="eucase">
+      <label>Case or application number <input name="euNumber" type="text" autocomplete="off" placeholder="C-403/03, or 31443/96"></label>
+      <label>ECLI, for an EU case <input name="ecli" type="text" autocomplete="off" placeholder="EU:C:2005:446"></label>
+      <div class="row">
+        <label>Stage or AG&rsquo;s opinion <input name="euStage" type="text" autocomplete="off" placeholder="(Judgment) [GC]"></label>
+        <label>Date, if Strasbourg <input name="euDate" type="text" autocomplete="off" placeholder="22 June 2004"></label>
+      </div>
+      <label>Report, if you have no number <input name="euReport" type="text" autocomplete="off" placeholder="(2009) 51 EHRR 10"></label>
+      <label>Paragraph <input name="euPinpoint" type="text" autocomplete="off" placeholder="[19]"></label>
       </div>
       <div data-for="uklaw">
       <label>Title <input name="lawTitle" type="text" autocomplete="off" placeholder="Human Rights Act"></label>
@@ -68,7 +78,7 @@
       <label data-for="statelaw">Publisher, if your court wants one <input name="codePublisher" type="text" autocomplete="off"></label>
       <label>Year of the code, if it needs one <input name="codeYear" type="text" autocomplete="off"></label>
       </div>
-      <p class="notice code-check" data-for="statute regulation statelaw ukcase uklaw" hidden></p>
+      <p class="notice code-check" data-for="statute regulation statelaw ukcase uklaw eucase" hidden></p>
       <div class="row">
         <label>Matter <input name="matter" type="text" autocomplete="off"></label>
         <label>Section <input name="section" type="text" autocomplete="off"></label>

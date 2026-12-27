@@ -25,9 +25,10 @@
       <label><input type="radio" name="type" value="statelaw"> State statute</label>
       <label><input type="radio" name="type" value="ukcase"> UK case (OSCOLA)</label>
       <label><input type="radio" name="type" value="uklaw"> UK Act or SI (OSCOLA)</label>
+      <label><input type="radio" name="type" value="eucase"> EU or Strasbourg case (OSCOLA)</label>
     </fieldset>
     <p id="notice" class="notice" hidden></p>
-    <label data-for="case ukcase">Case name <input id="caseName" type="text" autocomplete="off"></label>
+    <label data-for="case ukcase eucase">Case name <input id="caseName" type="text" autocomplete="off"></label>
     <div data-for="case">
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
     <div id="lookupRow" class="lookup" hidden>
@@ -54,6 +55,17 @@
     </div>
     <label>Paragraph or page <input id="pinpoint" type="text" autocomplete="off" placeholder="[42], or 530-31"></label>
     </div>
+    <div data-for="eucase" hidden>
+    <p class="hint">Paste a whole citation in any of these boxes to fill in the rest. Add <em>Opinion of AG</em> and the name for an Advocate General's opinion.</p>
+    <label>Case or application number <input id="euNumber" type="text" autocomplete="off" placeholder="C-403/03, or 31443/96"></label>
+    <label>ECLI, for an EU case <input id="ecli" type="text" autocomplete="off" placeholder="EU:C:2005:446"></label>
+    <div class="row">
+      <label>Stage or AG&rsquo;s opinion <input id="euStage" type="text" autocomplete="off" placeholder="(Judgment) [GC]"></label>
+      <label>Date, if Strasbourg <input id="euDate" type="text" autocomplete="off" placeholder="22 June 2004"></label>
+    </div>
+    <label>Report, if you have no number <input id="euReport" type="text" autocomplete="off" placeholder="(2009) 51 EHRR 10"></label>
+    <label>Paragraph <input id="euPinpoint" type="text" autocomplete="off" placeholder="[19]"></label>
+    </div>
     <div data-for="uklaw" hidden>
     <label>Title <input id="lawTitle" type="text" autocomplete="off" placeholder="Human Rights Act"></label>
     <div class="row">
@@ -63,7 +75,7 @@
     <p class="hint">A statutory instrument needs its SI number. An Act needs a number only if it was passed in Scotland (asp 7) or Wales (asc 2), or is an old one you cite by reign (41 Geo 3 c 90).</p>
     <label>Section or other part <input id="lawPart" type="text" autocomplete="off" placeholder="s 15(1)(b), sch 1, or reg 7(2)"></label>
     </div>
-    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw" hidden></p>
+    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase" hidden></p>
     <div data-for="statute regulation statelaw" hidden>
     <div class="row" data-for="statelaw" hidden>
       <label>State <select id="state"></select></label>
