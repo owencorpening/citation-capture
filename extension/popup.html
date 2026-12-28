@@ -28,6 +28,7 @@
       <label><input type="radio" name="type" value="ukcase"> UK case (OSCOLA)</label>
       <label><input type="radio" name="type" value="uklaw"> UK Act or SI (OSCOLA)</label>
       <label><input type="radio" name="type" value="eucase"> EU or Strasbourg case (OSCOLA)</label>
+      <label><input type="radio" name="type" value="eulaw"> EU legislation (OSCOLA)</label>
     </fieldset>
     <p id="notice" class="notice" role="status" hidden></p>
     <label data-for="case ukcase eucase">Case name <input id="caseName" type="text" autocomplete="off"></label>
@@ -77,7 +78,16 @@
     <p class="hint">A statutory instrument needs its SI number. An Act needs a number only if it was passed in Scotland (asp 7) or Wales (asc 2), or is an old one you cite by reign (41 Geo 3 c 90).</p>
     <label>Section or other part <input id="lawPart" type="text" autocomplete="off" placeholder="s 15(1)(b), sch 1, or reg 7(2)"></label>
     </div>
-    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase" hidden></p>
+    <div data-for="eulaw" hidden>
+    <p class="hint">Paste a whole citation in either of the first two boxes to fill in the rest. For the UK's assimilated version, start the name with Assimilated and type the SI that amended it instead of the Official Journal.</p>
+    <label>Name, with its number and date <input id="euLawName" type="text" autocomplete="off" placeholder="Council Directive 2002/60/EC of 27 June 2002 &hellip;"></label>
+    <label>Official Journal reference <input id="euOj" type="text" autocomplete="off" placeholder="[2002] OJ L192/27"></label>
+    <div class="row">
+      <label>Article or recital <input id="euLawPart" type="text" autocomplete="off" placeholder="art 6(1), or recital 26"></label>
+      <label>Short name, if you want one <input id="euShort" type="text" autocomplete="off" placeholder="Rome I"></label>
+    </div>
+    </div>
+    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase eulaw" hidden></p>
     <div data-for="fedreg" hidden>
     <label>Name <input id="regName" type="text" autocomplete="off" placeholder="Name of the rule or notice"></label>
     <div class="row">
@@ -121,7 +131,7 @@
       <button type="submit" id="save" class="primary">Save</button>
       <button type="button" id="copy">Copy citation</button>
     </div>
-    <details id="short" data-for="case">
+    <details id="short" data-for="case eulaw">
       <summary>Short form, for later cites</summary>
     </details>
     <div id="full" class="notice" role="alert" hidden>

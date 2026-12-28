@@ -1,4 +1,4 @@
-// Sectionmark: UK cases and legislation, and EU and Strasbourg cases, in OSCOLA style, typed by hand. A draft for the user to
+// Sectionmark: UK and EU legislation, and UK, EU and Strasbourg cases, in OSCOLA style, typed by hand. A draft for the user to
 // check. The rules are the fifth edition of OSCOLA, the current one, from the
 // Oxford Law Faculty, read Dec 25, 2026; numbers such as 2.1.4 are its sections:
 //   www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf
@@ -248,7 +248,7 @@
   // The abbreviations of 2.4.2, 2.4.5 and 2.5.2: [one, several, what may be typed].
   const UNITS = [['sub-s', 'sub-ss', 'sub-?sections?|sub-?ss?'], ['subpara', 'subparas', 'sub-?paragraphs?|sub-?paras?'], ['para', 'paras', 'paragraphs?|paras?'],
     ['s', 'ss', 'sections?|sects?|secs?|ss?|\u00a7+'], ['sch', 'schs', 'schedules?|scheds?|schs?'], ['pt', 'pts', 'parts?|pts?'], ['art', 'arts', 'articles?|arts?'],
-    ['reg', 'regs', 'regulations?|regs?'], ['r', 'rr', 'rules?|rr?'], ['cl', 'cls', 'clauses?|cls?']];
+    ['recital', 'recitals', 'recitals?'], ['reg', 'regs', 'regulations?|regs?'], ['r', 'rr', 'rules?|rr?'], ['cl', 'cls', 'clauses?|cls?']];
   const UNIT = new RegExp('(^|[\\s,;])(?:' + UNITS.map((u) => '(' + u[2] + ')').join('|') + ')(?=[\\s\\d(])\\s*(?=(\\S+))', 'gi');
   const NUMBER = /^\(\w{1,5}\)|^\(?(?:\d|[A-Z]{1,5}\d*[A-Z]*(?![a-z])|[ivxlc]+\b)/; // 7(2), (a), 1B, A1, IV
 
@@ -507,16 +507,142 @@
   const euColumn = (c) => { const r = readEu(c); return [bareNumber(r.number), r.id, r.report].filter(Boolean).join(', '); };
   const euCourtName = (c) => { const r = readEu(c); const e = (r.id.match(EU_ECLI) || [])[2] || r.number[0]; return r.from === 'echr' ? 'ECtHR' : { C: 'CJEU', T: 'GC' }[r.from && e] || ''; };
 
+  // --- EU legislation (4.4.1, 2.4.9), type 'eulaw' ---
+  // euLawName, the whole name with its number: "Council Directive 2002/60/EC of
+  // 27 June 2002 laying down ..."; euOj, "[2002] OJ L192/27"; euLawPart, "art 6";
+  // euShort, "Rome I". Nothing is in italics. Read Dec 27, 2026, with 2.6.1 of
+  // the fourth edition (address below), which adds that a part follows the OJ
+  // reference and a comma. Neither edition has a form for a recital, so the word is written out.
+  const ACT_WORD = '(Regulation|Directive|Decision|Recommendation|Opinion|Guideline)';
+  const ACT = new RegExp('^((?:[\\w\u2019\'-]+ ){0,8}?)' + ACT_WORD + '\\s*(\\([^()]*\\)\\s*)?(No\\s*)?(\\d+)/(\\d+)((?:/[A-Z]+)*)(?![\\w/])', 'i');
+  const EU_ACT = new RegExp('^(?:[\\w\u2019\'-]+ ){0,8}?(?:' + ACT_WORD + '|Treaty|Treaties|Protocol|Charter|Agreement|Convention)\\b', 'i');
+  const DAY = '(\\d{1,2})[./](\\d{1,2})[./](\\d{4})';
+  const OJ = new RegExp('\\(?(?:[[(](\\d{4})[\\])]\\s|^(\\d{4})\\s)?\\bO\\.?\\s?J\\.?,?\\s*(?:[[(](\\d{4})[\\])]\\s*)?(?:' +
+    '(?:Eng(?:lish)?\\.?\\s)?Spec(?:ial)?\\.?\\sEd(?:n|ition)?\\b\\.?,?\\s*(?:(\\d{4})(?:\\s?\\(?[IVX]+\\)?)?,?\\s)?(?:pp?\\.?\\s?)?(\\d+)' + // [1968] OJ Spec Ed 302
+    '|([LCS])\\.?\\s?(\\d+\\s?[A-Z]?)(?:\\s?/\\s?(\\d+)|,?\\s(?:of\\s)?' + DAY + ',?\\spp?\\.?\\s?(\\d+)(?:\\s?[-\u2013]\\s?\\d+)?)' + // L192/27, or EUR-Lex's "L 192, 20.9.2002, p. 27\u201346"
+    '|([LC]),?\\s(?:(?:C/)?\\d{4}/\\d+,\\s)?' + DAY + '(?:,?\\sELI:?\\s\\S+)?)\\)?', 'i'); // L 17.4.2024, or EUR-Lex's "L, 2024/1083, 17.4.2024"
+  const OJ_WHOLE = /^\[\d{4}\] OJ (?:Spec Ed \d+|[LCS]\d+[A-Z]?\/\d+|[LC] \d{1,2}\.\d{1,2}\.\d{4})$/;
+  const AMENDED = /^as amended by /;
+  const ASSIMILATED = /^Assimilated\b/i;
+
+  // Any way of writing it, in the guide's form. For an assimilated act, the
+  // statutory instrument that amended it goes here instead (2.4.9).
+  function euOj(s) {
+    const t = squish(s).replace(/[,;.]$/, '');
+    const si = t.replace(/^(?:,\s*)?as amended by\s+/i, '');
+    if (/^S\.?\s?I\.?\s?\d{4}/i.test(si)) return 'as amended by ' + si.split(/\s*(?:,|&|\band\b)\s*/).filter(Boolean).map(lawNumber).join(', ').replace(/, (?=[^,]*$)/, ' and ');
+    const m = t.match(OJ);
+    if (!m || squish(t.replace(m[0], ''))) return t;
+    const year = m[1] || m[2] || m[3] || m[4] || m[11] || m[16];
+    return (year ? '[' + year + '] ' : '') + 'OJ ' + (m[5] ? 'Spec Ed ' + m[5] : m[6] ? m[6].toUpperCase() + m[7].replace(/\s/g, '').toUpperCase() + '/' + (m[8] || m[12])
+      : m[13].toUpperCase() + ' ' + Number(m[14]) + '.' + Number(m[15]) + '.' + m[16]);
+  }
+  const ojYear = (oj) => Number((oj.match(/^\[(\d{4})\]/) || [])[1]) || 0;
+  const actYear = (name) => Number((name.match(/\bof \d{1,2} [A-Z][a-z]+ (\d{4})\b/) || [])[1]) || 0;
+
+  // Which half of 1984/2003 is the year: the one that is the year of the act,
+  // else of the year after, when it was published. 0 when neither or both are.
+  function yearHalf(a, b, year) {
+    const is = (n, y) => (n.length === 4 ? Number(n) === y : n.length === 2 && y < 2000 && Number(n) === y - 1900);
+    for (const y of year ? [year, year + 1] : []) if (is(a, y) !== is(b, y)) return is(a, y) ? 1 : 2;
+    return 0;
+  }
+
+  // The name as on the first page of the act (4.4.1). EUR-Lex prints the start in
+  // capitals, and "(Text with EEA relevance)" after it. The year comes second in
+  // a regulation's number before 2015 and first in every other; "Decision No
+  // 1364/2006/EC", of Parliament and the Council, is as printed.
+  function euLawName(s, oj) {
+    let t = dropStops(s).replace(/\s*\(Text with EEA relevance\)/i, '').replace(/,$/, '');
+    if (/^(?:[A-Z]{3,} )*(?:REGULATION|DIRECTIVE|DECISION|RECOMMENDATION|OPINION|GUIDELINE)\b/.test(t)) {
+      t = t.replace(/\b(?:AND )?OF THE\b/g, (w) => w.toLowerCase()).replace(/\b(?:REGULATION|DIRECTIVE|DECISION|RECOMMENDATION|OPINION|GUIDELINE|ASSIMILATED|COUNCIL|COMMISSION|DELEGATED|IMPLEMENTING|FRAMEWORK|EUROPEAN|PARLIAMENT|CENTRAL|BANK)\b/g, (w) => w[0] + w.slice(1).toLowerCase());
+    }
+    const m = t.match(ACT);
+    if (!m) return t;
+    const [all, before, word, domain, no, a, b, after] = m;
+    const half = yearHalf(a, b, actYear(t) || ojYear(oj || ''));
+    const year = Number(half === 1 ? a : b);
+    const regulation = /^regulation$/i.test(word);
+    const first = regulation ? year >= 2015 && year < 2100 : true;
+    const swap = half && (regulation || !no) && (half === 1) !== first;
+    const newStyle = half && year >= 2015 && year < 2100 && domain;
+    return before + word + (domain ? ' ' + domain.trim() : '') + ' ' + (no && !newStyle ? 'No ' : '') + (swap ? b + '/' + a : a + '/' + b) + after + t.slice(all.length);
+  }
+
+  const euLawPart = (typed) => lawPart(squish(typed).replace(/\brec(?:ital)?(s?)\b\.?\s*(?=\(?\d)/gi, (all, s) => 'recital' + s.toLowerCase() + ' ')
+    .replace(/(recitals? |(?:,|and|to|[-\u2013])\s?)\((\d+)\)/g, (all, before, n, at, whole) => (/^recital/.test(whole) ? before + n : all)), { unit: 'art' });
+  const euShort = (s) => squish(s).replace(/^\(?["'\u2018\u201c](.*)["'\u2019\u201d]\)?$/, '$1');
+
+  function readLawEu(c) {
+    const oj = euOj(c.euOj);
+    return { name: euLawName(c.euLawName, oj), oj, part: euLawPart(c.euLawPart), short: euShort(c.euShort) };
+  }
+  function euLawCitation(c) {
+    const { name, oj, part, short } = readLawEu(c);
+    const out = [name, oj].filter(Boolean).join(AMENDED.test(oj) ? ', ' : ' ');
+    return [[out, part].filter(Boolean).join(', '), short && '(\u2018' + short + '\u2019)'].filter(Boolean).join(' ');
+  }
+  // For later citations: "Rome I, art 6", or "Council Reg 1206/2001, art 17(1)".
+  // name is the user's own. shown: the first citation has given that name.
+  function euLawShort(c, name) {
+    const r = readLawEu(c);
+    const m = r.name.match(ACT);
+    const number = m ? m[1] + ({ regulation: 'Reg', directive: 'Dir' }[m[2].toLowerCase()] || m[2]) + ' ' + m[5] + '/' + m[6] + m[7] : '';
+    const use = squish(name) || r.short || number;
+    return use && { name: use, rest: r.part ? ', ' + r.part : '', shown: use === r.short || use === number };
+  }
+
+  function euLawMissing(c) {
+    const { name, oj, part, short } = readLawEu(c);
+    if (!(name || oj || part || short)) return [];
+    return [!name && 'title', new RegExp('^(?:[\\w\u2019\'-]+ ){0,8}?' + ACT_WORD + '\\b', 'i').test(name) && !/\d\/\d|\bNo \d/.test(name) && 'number of the act',
+      !ASSIMILATED.test(name) && !OJ_WHOLE.test(oj) && 'Official Journal reference'].filter(Boolean);
+  }
+
+  function euLawCheck(c) {
+    const { name, oj } = readLawEu(c);
+    const out = [];
+    if (!name) return '';
+    const year = actYear(name);
+    const published = ojYear(oj);
+    const m = name.match(ACT);
+    if (/\(Case (?:IV|COMP|AT|M)\b|\sv\s/.test(name)) out.push('Sectionmark doesn\u2019t draft the Commission\u2019s competition and merger decisions, which are cited as cases (4.4.3). See the guide.');
+    else if (!EU_ACT.test(name)) out.push('Start with the kind of act and its number, as on its first page, such as Council Directive 2002/60/EC (4.4.1). For a UK Act, choose UK Act or SI (OSCOLA).');
+    if (m && year && !yearHalf(m[5], m[6], year) && m[5] !== m[6]) out.push('Neither half of ' + m[5] + '/' + m[6] + ' is the year of the act, ' + year + '. Check both.');
+    if (year && published && (published < year || published > year + 1)) out.push('The act is from ' + year + ' and the Official Journal reference from ' + published + '. Check both.');
+    const day = oj.match(/ [LC] (\d+)\.(\d+)\.(\d{4})$/);
+    if (day && Number(day[3]) !== published && published) out.push('The two years in the Official Journal reference differ. Check both.');
+    if (day && Number(day[3]) * 100 + Number(day[2]) < 202310) out.push('Before October 2023 the reference has the issue and first page, such as [2015] OJ L327/1, not the date (4.4.1).');
+    if (/ [LC]\d+[A-Z]?\/\d+$/.test(oj) && published >= 2024) out.push('Since October 2023 the reference has the date of publication, such as [2024] OJ L 17.4.2024, not an issue and page (4.4.1).');
+    if (/^Retained\b/i.test(name)) out.push('The fifth edition writes Assimilated, not Retained, for the UK\u2019s version (2.4.9).');
+    if (ASSIMILATED.test(name) && oj && !AMENDED.test(oj)) out.push('For an assimilated act, OSCOLA gives the UK statutory instrument that amended it, not the Official Journal (2.4.9).');
+    if (!ASSIMILATED.test(name) && AMENDED.test(oj)) out.push('If this is the UK\u2019s version, start its name with Assimilated (2.4.9). If not, give the Official Journal reference.');
+    return out.join(' ');
+  }
+
+  // A whole citation pasted in one box, as { boxes } for all of them, or null.
+  function readEuLaw(text) {
+    let s = squish(text).replace(/\.$/, '');
+    if (!EU_ACT.test(s) || /^(?:Joined )?Cases?\b|\(Case |\sv\.?\s/i.test(s)) return null;
+    const named = s.match(/\s*\((?:["\u2018\u201c]([^\u2019\u201d"]+)["\u2019\u201d]|'([^']+)')\)$/);
+    if (named) s = s.slice(0, named.index);
+    const cite = s.match(OJ) || (ASSIMILATED.test(s) && s.match(/,?\sas amended by (?:(?:,|\sand)?\s?S\.?I\.?\s\d{4}\/\d+)+/i));
+    if (!cite) return null;
+    return { euLawName: euLawName(s.slice(0, cite.index).replace(/[\s,]+$/, ''), euOj(cite[0])), euOj: euOj(cite[0]),
+      euLawPart: euLawPart(s.slice(cite.index + cite[0].length).replace(/^[\s,]+/, '')), euShort: named ? named[1] || named[2] : '' };
+  }
+  const isEuLaw = (c) => c.type === 'eulaw';
+
   // Above the draft. No full stop is added, so say when one is needed.
   const LABEL = 'OSCOLA style (check before you file). To end a footnote with it, add a full stop.';
 
-  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName, euNumber, ecli, euStage, readEuCase, euCourtName,
-    parts: (c) => (isEu(c) ? euParts(c) : isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
-    citation: (c) => (isEu(c) ? euParts(c).map((p) => p.text).join('') : isLaw(c) ? lawCitation(c) : citation(c)),
-    citationColumn: (c) => (isEu(c) ? euColumn(c) : isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),
-    pinpointColumn: (c) => (isEu(c) ? readEu(c).pin.text : isLaw(c) ? readLaw(c).part : pinpointColumn(c)),
-    missing: (c) => (isEu(c) ? euMissing(c) : isLaw(c) ? lawMissing(c) : missing(c)),
-    check: (c) => (isEu(c) ? euCheck(c) : isLaw(c) ? lawCheck(c) : check(c)) };
+  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName, euNumber, ecli, euStage, readEuCase, euCourtName, euLawName, euOj, euShort, euLawShort, readEuLaw,
+    parts: (c) => (isEuLaw(c) ? [{ text: euLawCitation(c) }].filter((p) => p.text) : isEu(c) ? euParts(c) : isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
+    citation: (c) => (isEuLaw(c) ? euLawCitation(c) : isEu(c) ? euParts(c).map((p) => p.text).join('') : isLaw(c) ? lawCitation(c) : citation(c)),
+    citationColumn: (c) => (isEuLaw(c) ? readLawEu(c).oj : isEu(c) ? euColumn(c) : isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),
+    pinpointColumn: (c) => (isEuLaw(c) ? readLawEu(c).part : isEu(c) ? readEu(c).pin.text : isLaw(c) ? readLaw(c).part : pinpointColumn(c)),
+    missing: (c) => (isEuLaw(c) ? euLawMissing(c) : isEu(c) ? euMissing(c) : isLaw(c) ? lawMissing(c) : missing(c)),
+    check: (c) => (isEuLaw(c) ? euLawCheck(c) : isEu(c) ? euCheck(c) : isLaw(c) ? lawCheck(c) : check(c)) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationOscola = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

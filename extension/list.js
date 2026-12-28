@@ -17,12 +17,14 @@
   const UK_FIELDS = ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote', 'matter', 'section'];
   const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
   const EU_FIELDS = ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote', 'matter', 'section'];
+  const EULAW_FIELDS = ['euLawName', 'euOj', 'euLawPart', 'euShort', 'quote', 'matter', 'section'];
   const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isEuLaw(c) ? EULAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
-    euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date };
+    euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date,
+    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
@@ -82,7 +84,7 @@
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
     const shortButton = button('Short form', c, onShort);
-    buttons.append(button('Copy', c, onCopy), ...(typeOf(c) === 'case' ? [shortButton] : []), button('Edit', c, openEditor), button('Delete', c, onDelete));
+    buttons.append(button('Copy', c, onCopy), ...(['case', 'eulaw'].includes(typeOf(c)) ? [shortButton] : []), button('Edit', c, openEditor), button('Delete', c, onDelete));
     li.append(buttons);
     const open = !!short && short.id === c.id;
     shortButton.setAttribute('aria-expanded', open);
@@ -202,7 +204,8 @@
     form.addEventListener('focusout', (ev) => {
       const tidy = TIDY[ev.target.name];
       if (!editing) return;
-      const eu = editing.type === 'eucase' && ['caseName', 'euNumber', 'ecli', 'euReport'].includes(ev.target.name) && O.readEuCase(ev.target.value, true);
+      const eu = editing.type === 'eucase' ? ['caseName', 'euNumber', 'ecli', 'euReport'].includes(ev.target.name) && O.readEuCase(ev.target.value, true)
+        : editing.type === 'eulaw' && ['euLawName', 'euOj'].includes(ev.target.name) && O.readEuLaw(ev.target.value);
       if (eu) { Object.entries(eu).forEach(([f, v]) => { form.elements[f].value = v; }); preview(form); return; } // a whole citation, pasted
       if (tidy) ev.target.value = tidy(ev.target.value);
       else if (editing.type === 'statelaw' && ['codeSubject', 'codeSection', 'codePublisher'].includes(ev.target.name)) {
@@ -270,7 +273,8 @@
     if (F.isFedReg(v) && !v.regPage) return complain('Add a page number first.', 'regPage');
     if (F.isCode(v) && !F.isFedReg(v) && !v.codeSection) return complain('Add a section number first.', 'codeSection');
     if (F.isUkLaw(v) && !v.lawTitle) return complain('Add a title first.', 'lawTitle');
-    if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) return complain('Add a case name first.', 'caseName');
+    if (F.isEuLaw(v) && !v.euLawName) return complain('Add a name first.', 'euLawName');
+    if (!F.isCode(v) && !F.isUkLaw(v) && !F.isEuLaw(v) && !v.caseName) return complain('Add a case name first.', 'caseName');
     // Only what was changed here is written, so another window's change to
     // another field stays. The same field changed in both: ask.
     const mine = fields.filter((f) => v[f] !== original[f]);
