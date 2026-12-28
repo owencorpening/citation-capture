@@ -202,8 +202,8 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
       await act(2, 'delete');
       await says(list, /^Deleted Roe v\. Wade\..*Google Sheet was not changed/);
       assert.deepEqual((await stored(list)).map((x) => x.id), ['3', '1']);
-      assert.equal(await list.evaluate(() => document.activeElement.id), 'undo');
-      await list.keyboard.press('Enter');
+      assert.equal(await list.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Edit Case 1 v. State'); // the next row
+      await list.keyboard.press('Control+z');
       await says(list, /^Restored Roe v\. Wade/);
       assert.deepEqual((await stored(list)).map((x) => x.id), ['3', '2', '1']);
     }, ext));
@@ -1086,3 +1086,286 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
       assert.equal(await popup.isVisible('#ukCheck'), false);
     }, ext));
 }
+
+// --- without a mouse, or without seeing the page ---
+// What the browser hands a screen reader, for everything the keyboard can reach. No screen reader is run.
+async function told(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  return nodes.filter((n) => !n.ignored && (n.properties || []).some((p) => p.name === 'focusable' && p.value.value) && n.role.value !== 'RootWebArea')
+    .map((n) => ({ role: n.role.value, name: (n.name && n.name.value) || '', about: (n.description && n.description.value) || '',
+      invalid: (n.properties || []).some((p) => p.name === 'invalid' && p.value.value === 'true') }));
+}
+const box = async (page, name) => {
+  const found = (await told(page)).filter((n) => n.name === name || n.name.startsWith(name + ' '));
+  assert.equal(found.length, 1, name + ': ' + JSON.stringify(found));
+  return found[0];
+};
+const focused = (page) => page.evaluate(() => { const e = document.activeElement; return e.id || e.name || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 40) || e.tagName; });
+
+// Each message put in a live line that shows, from now on. The same words put in again count again, as a screen reader may read them again.
+const listen = (page) => page.evaluate(() => {
+  window.said = [];
+  new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => {
+    const live = m.target.closest('[role=status], [role=alert]');
+    if (live && !live.closest('[hidden]') && n.textContent) window.said.push(n.textContent);
+  }))).observe(document, { childList: true, subtree: true });
+});
+const said = (page) => page.evaluate(() => window.said.splice(0));
+
+// The contrast of two colors, and the solid color behind an element.
+const COLORS = `
+  window.rgb = (c) => { const n = c.match(/[\\d.]+/g).map(Number); return n.length > 3 && n[3] < 1 ? null : n.slice(0, 3); };
+  window.light = (c) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  window.contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  window.behind = (e) => { for (; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c) return c; } return [255, 255, 255]; };`;
+
+// Presses Tab from the top to the end of the page. Each stop must be on screen, uncovered, with a ring that stands out.
+async function walk(page) {
+  await page.evaluate(COLORS);
+  await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); }); // the top
+  const stops = [];
+  for (let i = 0; i < 150; i++) {
+    await page.keyboard.press('Tab');
+    const at = await page.evaluate(() => {
+      const e = document.activeElement;
+      if (e === document.body) return null;
+      const s = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 8));
+      return { ring: s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2 && !!rgb(s.outlineColor) && contrast(rgb(s.outlineColor), behind(e.parentElement)) >= 3,
+        seen: !!top && (e.contains(top) || top.contains(e)) };
+    });
+    if (!at) return stops;
+    const name = await focused(page);
+    assert.ok(at.ring, 'a focus ring on ' + name);
+    assert.ok(at.seen, name + ' is on screen');
+    stops.push(name);
+  }
+  throw new Error('Tab never reached the end');
+}
+
+// Every text on the page, and every hint in an empty box, with less contrast than 4.5:1.
+const faint = (page) => page.evaluate(COLORS).then(() => page.evaluate(() => {
+  const out = [];
+  const look = (e, what, color) => { const c = contrast(rgb(color), behind(e)); if (c < 4.5) out.push(what.trim().slice(0, 30) + ' ' + c.toFixed(2)); };
+  document.querySelectorAll('body *').forEach((e) => {
+    if (!e.getClientRects().length) return;
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || e.value) look(e, e.value || e.textContent, getComputedStyle(e).color);
+    if (e.placeholder) look(e, e.placeholder, getComputedStyle(e, '::placeholder').color);
+  });
+  return out;
+}));
+
+const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber' };
+
+test('the popup by keyboard: every type of source, each stop named, with a ring you can see and readable text', { skip, timeout: 90000 }, () => withList([old(2, { matter: 'Smith' }), old(1)], async ({ popup }) => {
+  await popup.focus('[name=type]:checked');
+  for (const [type, own] of Object.entries(TYPES)) {
+    assert.equal(await popup.evaluate(() => document.querySelector('[name=type]:checked').value), type);
+    const stops = await walk(popup);
+    const shown = await popup.evaluate(() => [...document.querySelectorAll('input, select, textarea, button, a')].filter((e) => e.type !== 'radio' && e.checkVisibility()).map((e) => e.id).filter(Boolean));
+    assert.deepEqual(shown.filter((id) => !stops.includes(id)), [], type + ': Tab reaches every box and button');
+    assert.ok(stops.includes(own));
+    for (const n of await told(popup)) assert.ok(n.name, type + ': a ' + n.role + ' has no name');
+    assert.deepEqual(await faint(popup), [], type);
+    await popup.focus('[name=type]:checked');
+    await popup.keyboard.press('ArrowRight');
+  }
+  // Again with every note, status line and closed section open.
+  await popup.evaluate(() => {
+    document.querySelectorAll('details').forEach((e) => { e.open = true; });
+    document.querySelectorAll('[hidden]').forEach((e) => { e.hidden = false; });
+    document.querySelectorAll('p, #lookupResult').forEach((e) => { if (!e.textContent) e.textContent = 'words'; });
+  });
+  assert.deepEqual(await faint(popup), []);
+}));
+
+test('Copied and Saved are said once each time, also the second time', { skip, timeout: 90000 }, () => withList([old(1)], async ({ popup, list }) => {
+  await popup.focus('#caseName');
+  for (const text of ['Miranda v. Arizona', '384 U.S. 436', '', '', '', 'June 13, 1966']) { await popup.keyboard.type(text); await popup.keyboard.press('Tab'); }
+  await listen(popup);
+  for (let i = 0; i < 2; i++) {
+    await popup.focus('#copy');
+    await popup.keyboard.press('Enter');
+    await says(popup, /^Copied\.$/);
+    assert.deepEqual(await said(popup), ['Copied.']);
+    assert.equal(await focused(popup), 'copy');
+  }
+  for (let i = 0; i < 2; i++) {
+    await popup.focus('#save');
+    await popup.keyboard.press('Space');
+    await popup.waitForFunction(() => window.said.length);
+    await popup.waitForTimeout(150);
+    assert.deepEqual(await said(popup), ['Saved.']);
+    assert.equal(await focused(popup), 'save');
+  }
+  await popup.focus('#short summary');
+  await popup.keyboard.press('Enter');
+  await popup.keyboard.press('Tab');
+  assert.match((await box(popup, 'Name to use')).about, /No page is saved/);
+  await popup.keyboard.press('Tab');
+  await popup.keyboard.press('Enter');
+  await says(popup, /^Copied with a blank/);
+  assert.deepEqual(await said(popup), ['Copied with a blank for the page. Fill it in, and check it before you file.']);
+
+  // With a sheet, "Saved" is still said once.
+  await popup.evaluate(() => Object.assign(window.CitationSheets, { isConfigured: () => true, isConnected: () => true, sheetUrl: () => '', appendRows: async () => {} }));
+  await popup.focus('#save');
+  await popup.keyboard.press('Enter');
+  await says(popup, /^Added to your sheet\.$/);
+  assert.deepEqual(await said(popup), ['Saved. Adding it to your sheet\u2026', 'Added to your sheet.']);
+
+  await listen(list);
+  for (let i = 0; i < 2; i++) {
+    await list.focus('li[data-id="1"] [data-action=copy]');
+    await list.keyboard.press('Enter');
+    await says(list, /^Copied/);
+    assert.deepEqual(await said(list), ['Copied. Check it before you file.']);
+  }
+}));
+
+test('a warning is read with the box it is about, and only while it shows', { skip, timeout: 90000 }, () => withList([old(1)], async ({ popup }) => {
+  await popup.focus('#save');
+  await popup.keyboard.press('Enter'); // nothing typed
+  assert.equal(await focused(popup), 'caseName');
+  assert.deepEqual(await box(popup, 'Case name'), { role: 'textbox', name: 'Case name', about: 'Add a case name first.', invalid: true });
+  await popup.check('[name=type][value=statute]');
+  await popup.check('[name=type][value=case]');
+  assert.equal(await popup.textContent('#status'), '', 'gone with the type it was about');
+  await popup.focus('#save');
+  await popup.keyboard.press('Enter');
+  await popup.keyboard.type('Doe v. Roe');
+  assert.deepEqual(await box(popup, 'Case name'), { role: 'textbox', name: 'Case name', about: '', invalid: false });
+
+  assert.match((await box(popup, 'Docket number')).about, /still needs: docket number, court, full date/);
+  await popup.fill('#docketNumber', '12');
+  assert.doesNotMatch((await box(popup, 'Docket number')).about, /still needs/);
+  assert.match((await box(popup, 'Court')).about, /still needs: court, full date/);
+  await popup.fill('#citation', '1 F.3d 2');
+  assert.equal((await box(popup, 'Court')).about, '');
+  await popup.fill('#pincite', '3');
+  await popup.fill('#citation', '1 F.3d 4');
+  assert.match((await box(popup, 'Page of the quote')).about, /You changed the citation/);
+
+  await popup.check('[name=type][value=statute]');
+  await popup.fill('#uscTitle', '29');
+  await popup.fill('#codeSection', '1604.11');
+  assert.match((await box(popup, 'Section (§)')).about, /looks like a C\.F\.R\. section/);
+  assert.doesNotMatch((await box(popup, 'Title')).about, /C\.F\.R/);
+  await listen(popup);
+  await popup.focus('#codeSection');
+  await popup.keyboard.press('End');
+  await popup.keyboard.type('(a)(1)');
+  assert.deepEqual(await said(popup), [], 'the same warning isn\u2019t read again for each key');
+  await popup.fill('#sectionName', 'Repealed.');
+  await popup.press('#sectionName', 'Tab');
+  assert.match((await box(popup, 'Year of the code, if it needs one')).about, /listed as/);
+
+  await popup.check('[name=type][value=statelaw]');
+  await popup.selectOption('#state', 'TX');
+  assert.match((await box(popup, 'Subject code')).about, /still needs/);
+
+  await popup.check('[name=type][value=ukcase]');
+  await popup.fill('#neutralCitation', '[2008] UKHL 13');
+  await popup.fill('#ukCourt', 'HL');
+  assert.match((await box(popup, 'Court, if no neutral citation')).about, /The court is left out/);
+  assert.equal((await box(popup, 'Paragraph or page')).about, '', 'not about this box');
+  await popup.check('[name=type][value=case]');
+  assert.equal((await box(popup, 'Case name')).about, '', 'the other type\u2019s warning is gone');
+}));
+
+test('the keyboard is never left on something that went away', { skip, timeout: 90000 }, () => withList([old(1)], async ({ popup }) => {
+  const press = async (id) => { await popup.focus(id); await popup.keyboard.press('Enter'); };
+  await popup.fill('#citation', '42 USC 1983');
+  await popup.press('#citation', 'Tab'); // moves to Statute, which hides the box Tab was going to
+  await popup.waitForFunction(() => document.activeElement.id === 'codeSection');
+
+  // Look up: the button isn't disabled while it works, and a second press waits its turn.
+  await popup.evaluate(() => {
+    let on = true;
+    window.asked = 0;
+    Object.assign(window.CitationLookup, { isOn: async () => on, token: async () => 't', turnOff: async () => { on = false; },
+      lookUp: () => { window.asked++; return new Promise((r) => { window.answer = () => r({ kind: 'none', citation: '1 F.3d 2' }); }); } });
+  });
+  await popup.check('[name=type][value=case]');
+  await popup.evaluate(() => { document.getElementById('lookupRow').hidden = document.getElementById('lookupOff').hidden = false; });
+  await popup.fill('#citation', '1 F.3d 2');
+  await press('#lookup');
+  await popup.waitForFunction(() => window.answer);
+  await popup.keyboard.press('Enter');
+  assert.equal(await focused(popup), 'lookup');
+  await popup.evaluate(() => window.answer());
+  await popup.waitForFunction(() => /Not found/.test(document.getElementById('lookupResult').textContent));
+  assert.deepEqual([await focused(popup), await popup.evaluate(() => window.asked)], ['lookup', 1]);
+  await press('#lookupOff');
+  await popup.waitForFunction(() => document.activeElement.matches('#lookupSetup summary'));
+
+  await popup.evaluate(() => {
+    let on = false;
+    Object.assign(window.CitationSheets, { isConfigured: () => true, isConnected: () => on, sheetUrl: () => '', connect: async () => { on = true; }, disconnect: async () => { on = false; }, appendRows: async () => {} });
+    document.getElementById('signIn').hidden = false;
+  });
+  await press('#signIn');
+  await popup.waitForFunction(() => document.activeElement.id === 'signOut');
+  await press('#sendUnsent');
+  await popup.waitForFunction(() => document.activeElement.id === 'signOut');
+  await popup.keyboard.press('Enter');
+  await popup.waitForFunction(() => document.activeElement.id === 'signIn');
+
+  await press('#clear');
+  await says(popup, /^This clears the whole list/);
+  await popup.keyboard.press('Enter');
+  await says(popup, /^List cleared/);
+  assert.equal(await focused(popup), 'clear');
+}));
+
+test('the full list by keyboard: named, visible, and after a delete the next row', { skip, timeout: 90000 }, () => withList(
+  [old(4), old(3, { matter: 'Smith', quote: 'words '.repeat(400) }), old(2, { synced: true }), old(1)], async ({ list }) => {
+    const act = async (id, action) => { await list.focus(`li[data-id="${id}"] [data-action="${action}"]`); await list.keyboard.press('Enter'); };
+    const stops = await walk(list);
+    for (const id of [4, 3, 2, 1]) for (const a of ['Copy', 'Short form', 'Edit', 'Delete']) assert.ok(stops.includes(`${a} Case ${id} v. State`), a + ' ' + id);
+    assert.ok(stops.includes('Quote'), 'a quote that scrolls');
+    for (const n of await told(list)) assert.ok(n.name, 'a ' + n.role + ' has no name');
+    assert.deepEqual(await faint(list), []);
+
+    await listen(list);
+    await act(3, 'delete');
+    await says(list, /^Deleted Case 3 v\. State\. (Ctrl\+|\u2318)Z brings it back\.$/);
+    assert.equal(await focused(list), 'Edit Case 2 v. State');
+    await act(1, 'delete'); // the last row
+    await says(list, /^Deleted Case 1/);
+    assert.equal(await focused(list), 'Edit Case 2 v. State');
+    assert.equal((await said(list)).length, 2, 'said once each');
+    await list.keyboard.press('Control+z');
+    await says(list, /^Restored Case 1/);
+    assert.equal(await focused(list), 'Delete Case 1 v. State');
+    await list.keyboard.press('Control+z'); // nothing more to bring back
+    assert.deepEqual((await stored(list)).map((c) => c.id), ['4', '2', '1']);
+
+    await act(2, 'edit');
+    assert.match((await box(list, 'Save changes')).about, /already in your Google Sheet/);
+    for (const n of await told(list)) assert.ok(n.name, 'a ' + n.role + ' has no name');
+    await walk(list);
+    assert.deepEqual(await faint(list), []);
+    await list.focus('.editor [name=caseName]');
+    await list.keyboard.press('Control+A');
+    await list.keyboard.press('Delete');
+    await list.keyboard.press('Enter');
+    await list.waitForFunction(() => document.querySelector('.editor [role=alert]').textContent);
+    const name = await box(list, 'Case name');
+    assert.deepEqual([name.about, name.invalid, await focused(list)], ['Add a case name first.', true, 'caseName']);
+    await list.keyboard.type('Roe v. Wade');
+    await list.keyboard.press('Control+z'); // the box's own undo, not the list's
+    assert.equal((await stored(list)).length, 3);
+    await list.fill('.editor [name=caseName]', 'Roe v. Wade');
+    await list.fill('.editor [name=citation]', '');
+    assert.match((await box(list, 'Docket number')).about, /no docket number/);
+    await list.keyboard.press('Escape');
+    assert.equal(await focused(list), 'Edit Case 2 v. State');
+
+    for (const id of [4, 2, 1]) { await act(id, 'delete'); await says(list, new RegExp('^Deleted Case ' + id)); }
+    assert.equal(await list.textContent('#list'), 'Nothing saved yet.');
+    assert.equal(await focused(list), 'undo');
+  }));

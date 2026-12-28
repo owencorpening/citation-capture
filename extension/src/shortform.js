@@ -108,10 +108,11 @@
     const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
     const id = 'shortName' + (++made);
     const input = el('input', { type: 'text', id, className: 'short-name', autocomplete: 'off' });
+    input.setAttribute('aria-describedby', id + 'Note');
     const field = el('label', { htmlFor: id }, 'Name to use ', input);
     const label = el('p', { className: 'preview-label', textContent: 'Short form: a draft, check it before you file. Cite the case in full first.' });
     const preview = el('p', { className: 'preview short-preview' });
-    const note = el('p', { className: 'notice short-note' });
+    const note = el('p', { id: id + 'Note', className: 'notice short-note' });
     note.setAttribute('role', 'status');
     const button = el('button', { type: 'button', className: 'short-copy', textContent: 'Copy short form' });
     const box = el('div', { className: 'short' }, field, label, preview, note, button);
@@ -124,8 +125,9 @@
       if (typed === undefined) input.value = s.name || '';
       preview.replaceChildren();
       if (!s.none) preview.append(el('i', { textContent: s.name }), s.rest);
-      note.textContent = s.none || [s.note, s.blank && 'No page is saved, so fill in the blank.'].filter(Boolean).join(' ');
-      note.hidden = !note.textContent;
+      const says = s.none || [s.note, s.blank && 'No page is saved, so fill in the blank.'].filter(Boolean).join(' ');
+      if (note.textContent !== says) note.textContent = says; // the same words put in again would be read out again
+      note.hidden = !says;
       return s;
     }
     input.addEventListener('input', () => { typed = input.value; draw(); });

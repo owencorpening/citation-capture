@@ -22,6 +22,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `src/shortform.js` — the short form of a citation, and the box that shows it in the popup and list
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append
   - `src/lookup.js` — optional CourtListener lookup (off by default; the only code that contacts it)
+  - `src/notes.js` — messages, warnings tied to their boxes, and where the keyboard goes, for both pages
   - `src/saved.js` — the saved list in `chrome.storage.local` (all changes go through `change()`, which locks), matter grouping, CSV download, clipboard text
   - `popup.html`, `popup.js`, `popup.css` — the UI
   - `list.html`, `list.js` — the full list page: copy, edit, delete, filter

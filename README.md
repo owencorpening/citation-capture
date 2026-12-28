@@ -226,11 +226,11 @@ So far this has only been run against a stand-in for CourtListener in the tests,
 
 **All saved captures**, in the popup, opens the full list in a tab:
 
-- **Copy, Edit or Delete** any capture. Delete has an Undo until you delete another or close the tab. An edit changes the list and the CSV; if the capture is already in your Google Sheet, the page says the sheet row was not changed.
+- **Copy, Edit or Delete** any capture. Delete has an Undo (button or Ctrl+Z, ⌘Z on a Mac) until you delete another or close the tab. An edit changes the list and the CSV; if the capture is already in your Google Sheet, the page says the sheet row was not changed.
 - **Filter by matter**, or by "No matter". Export CSV and Copy list on that page cover what the filter shows.
 - **Copy list** copies the citations grouped by brief section, with case names in italics, plus a plain-text version. It hasn't been pasted into Word or Google Docs yet.
 
-Every action works from the keyboard. The citations are drafts: check each one before you file.
+Every action works from the keyboard, and after a delete it goes to the next capture. The citations are drafts: check each one before you file.
 
 ---
 
