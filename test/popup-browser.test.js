@@ -761,7 +761,7 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
       for (const id of CASE_ONLY) assert.equal(await popup.isVisible(id), false, id);
       assert.deepEqual([await popup.isChecked('[value=regulation]'), await popup.inputValue('#sectionName'), await popup.inputValue('#codeYear'), await popup.inputValue('#quote')],
         [true, 'Sexual harassment', '', 'with words to select']);
-      assert.equal(await popup.isVisible('a[href$="/2-400"]'), true);
+      assert.equal(await popup.isVisible('[data-for=regulation] a[href$="/2-400"]'), true);
       assert.equal(await popup.isVisible('a[href$="/2-300"]'), false);
       if (process.env.SHOT_REGULATION) await popup.screenshot({ path: process.env.SHOT_REGULATION, fullPage: true });
       await popup.fill('#codeSection', '1604.11 (a)');
@@ -841,6 +841,70 @@ test('U.S. Code and C.F.R. citations in the wrong box move or are flagged', { sk
     const [c] = await stored(popup);
     assert.deepEqual([c.type, c.uscTitle, c.codeSection], ['regulation', '29', 'pt. 1604']);
   }));
+
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a Federal Register rule and two appendices, pasted, typed, saved, edited and exported`, { skip, timeout: 90000 }, () => withList(
+    [old(1)], async ({ popup, list }) => {
+      const RULE = 'Rates for Interstate Inmate Calling Services, 85 Fed. Reg. 67,480 (proposed Oct. 23, 2020) (to be codified at 47 C.F.R. pt. 64).';
+      const boxes = () => popup.evaluate(() => ['regName', 'regVolume', 'regPage', 'regKind', 'regDate', 'regCfr'].map((id) => document.getElementById(id).value));
+      const all = ['Rates for Interstate Inmate Calling Services', '85', '67,480', 'proposed', 'Oct. 23, 2020', '47 C.F.R. pt. 64'];
+      for (const [type, box] of [['case', 'citation'], ['case', 'caseName'], ['statute', 'codeSection'], ['regulation', 'codeSection'], ['statelaw', 'codeSection'], ['fedreg', 'regPage']]) {
+        await popup.evaluate(() => ['regName', 'regVolume', 'regPage', 'regKind', 'regDate', 'regCfr'].forEach((id) => { document.getElementById(id).value = ''; }));
+        await popup.check(`[name=type][value=${type}]`);
+        await popup.fill('#' + box, RULE);
+        await popup.press('#' + box, 'Tab');
+        assert.ok(await popup.isChecked('[value=fedreg]'), type);
+        assert.deepEqual(await boxes(), all, type + ' ' + box);
+        assert.equal(await popup.textContent('#preview'), RULE);
+        if (type !== 'fedreg') { assert.match(await popup.textContent('#notice'), /^Moved to Federal Register/); assert.equal(await popup.inputValue('#' + box), ''); }
+      }
+      await popup.fill('#regDate', 'Oct. 23, 2021');
+      assert.match(await popup.textContent('#codeCheck'), /Volume 85/);
+      await popup.fill('#regDate', '');
+      assert.match(await popup.textContent('#missing'), /full date/);
+      await popup.fill('#regDate', '2020-10-23');
+      await popup.press('#regDate', 'Tab');
+      assert.equal(await popup.isVisible('#codeCheck'), false);
+      await popup.click('#save');
+      await says(popup, /^Saved/);
+
+      // From here, a C.F.R. or U.S. Code citation goes to its own type.
+      await popup.fill('#regPage', '45 CFR Appendix A to Part 84');
+      await popup.press('#regPage', 'Tab');
+      assert.ok(await popup.isChecked('[value=regulation]'));
+      assert.equal(await popup.textContent('#preview'), '45 C.F.R. pt. 84, app. A.');
+      assert.match(await popup.textContent('#appendixNote'), /Supreme Court/);
+      await popup.fill('#codeSection', '5 U.S.C. App. § 4');
+      await popup.press('#codeSection', 'Tab');
+      assert.ok(await popup.isChecked('[value=statute]'));
+      assert.equal(await popup.textContent('#preview'), '5 U.S.C. app. § 4.');
+      await popup.click('#save');
+      await popup.waitForFunction(() => document.getElementById('count').textContent === '(3)');
+      await popup.fill('#codeSection', '1983');
+      assert.equal(await popup.isVisible('#appendixNote'), false);
+
+      const [law, rule] = await stored(popup);
+      assert.deepEqual([law.type, law.uscTitle, law.codeSection], ['statute', '5', 'app. § 4']);
+      assert.deepEqual([rule.type, rule.regName, rule.regVolume, rule.regPage, rule.regKind, rule.regDate, rule.regCfr], ['fedreg', ...all]);
+      const item = list.locator('#list > li', { hasText: 'Inmate' });
+      await item.getByText('Edit', { exact: true }).click();
+      assert.equal(await list.inputValue('[name=regKind]'), 'proposed');
+      await list.fill('[name=regPage]', '');
+      await list.click('#list [type=submit]');
+      assert.match(await list.textContent('#list [role=alert]'), /Add a page number first/);
+      await list.fill('[name=regPage]', '85 Fed. Reg. 67,450 (Oct. 23, 2020)');
+      await list.press('[name=regPage]', 'Tab');
+      assert.equal(await list.inputValue('[name=regPage]'), '67,450');
+      await list.selectOption('[name=regKind]', '');
+      await list.click('#list [type=submit]');
+      await list.waitForFunction(() => document.getElementById('status').textContent === 'Changes saved.');
+      const [, after] = await stored(popup);
+      assert.deepEqual([after.regPage, after.regKind, after.regName], ['67,450', '', all[0]]);
+      const [download] = await Promise.all([list.waitForEvent('download'), list.click('#export')]);
+      const csv = fs.readFileSync(await download.path(), 'utf8');
+      assert.match(csv, /"85 Fed\. Reg\. 67,450","","","Oct\. 23, 2020",.*"Federal Register"/);
+    }, ext));
+}
 
 // --- UK cases in OSCOLA style, typed ---
 for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
@@ -1158,7 +1222,7 @@ const faint = (page) => page.evaluate(COLORS).then(() => page.evaluate(() => {
   return out;
 }));
 
-const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber' };
+const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber' };
 
 test('the popup by keyboard: every type of source, each stop named, with a ring you can see and readable text', { skip, timeout: 90000 }, () => withList([old(2, { matter: 'Smith' }), old(1)], async ({ popup }) => {
   await popup.focus('[name=type]:checked');

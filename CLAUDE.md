@@ -18,6 +18,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
   - `src/oscola.js` — UK cases and legislation, and EU and Strasbourg cases, in OSCOLA style; no US rule applies there
   - `src/states.js` — state statutes (twenty-seven states and D.C.): the forms, the subject codes and their sources, pasted citations
+  - `src/fedreg.js` — Federal Register rules and notices: the form, its sources, pasted citations
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string (cases, federal statutes and regulations), CSV
   - `src/shortform.js` — the short form of a citation, and the box that shows it in the popup and list
   - `src/sheets.js` — Google sign-in (`chrome.identity`, `drive.file` scope only) and sheet create/append

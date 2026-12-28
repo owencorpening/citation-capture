@@ -4,6 +4,7 @@
   const F = window.CitationFormat;
   const O = window.CitationOscola;
   const States = window.CitationStates;
+  const FedReg = window.CitationFedReg;
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
   const Lookup = window.CitationLookup;
@@ -17,6 +18,7 @@
     case: ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite'],
     statute: ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote'],
     statelaw: ['state', 'codeSubject', 'codeSection', 'sectionName', 'codePublisher', 'codeYear', 'quote'],
+    fedreg: ['regName', 'regVolume', 'regPage', 'regKind', 'regDate', 'regCfr', 'quote'],
     ukcase: ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote'],
     uklaw: ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote'],
     eucase: ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote'],
@@ -28,10 +30,12 @@
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date };
   const EU_PASTE = ['caseName', 'citation', 'neutralCitation', 'lawReport', 'euNumber', 'ecli', 'euReport']; // boxes that take a whole EU or Strasbourg citation
+  const REG_PASTE = ['regName', 'regVolume', 'regPage']; // boxes that take a whole Federal Register citation
   const fitState = States.fit($, document); // the boxes for the state chosen
   let type = 'case';
   const typeNotice = { case: '', statute: 'Type the title and section.', regulation: 'Type the title and section, or the part.',
     statelaw: 'Choose the state and type the section.',
+    fedreg: 'Type the name, volume, page and date, or paste the citation.',
     ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.',
     uklaw: 'Type the title and year of the Act or statutory instrument.',
     eucase: 'Type or paste the citation. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
@@ -63,20 +67,23 @@
   function moveTo(next) {
     setType(next);
     notice('Moved to ' + { statute: 'Statute, because that is a U.S. Code citation.', regulation: 'Regulation, because that is a C.F.R. citation.',
+      fedreg: 'Federal Register, because that is a citation to it.',
       statelaw: 'State statute, because that is a state code citation.', eucase: 'EU or Strasbourg case, because that is a citation of one.' }[next]);
     // The box you were in is hidden now, and so may be the one Tab was going to.
-    setTimeout(() => keepFocus($(next === 'eucase' ? 'euNumber' : 'codeSection')));
+    setTimeout(() => keepFocus($({ eucase: 'euNumber', fedreg: 'regName' }[next] || 'codeSection')));
   }
 
   // A statute or regulation pasted in the box of another type moves to its own.
   function movePasted(id) {
-    const inCase = ['citation', 'regionalCitation'].includes(id);
-    if (type === 'case' ? !inCase : !F.isCode({ type }) || id !== 'codeSection') return false;
+    const mine = type === 'case' ? ['citation', 'regionalCitation', 'caseName'] : type === 'fedreg' ? REG_PASTE : F.isCode({ type }) ? ['codeSection'] : [];
+    if (!mine.includes(id)) return false;
     const text = $(id).value;
-    const state = States.parse(text);
-    const code = state ? States.tidy({ type: 'statelaw', ...state }) : F.tidyCode({ type: 'case', codeSection: text });
+    const reg = FedReg.parse(text);
+    if (id === 'caseName' && !reg) return false;
+    const state = !reg && States.parse(text);
+    const code = reg ? { type: 'fedreg', ...reg } : state ? States.tidy({ type: 'statelaw', ...state }) : F.tidyCode({ type: 'case', codeSection: text });
     if (code.type === 'case' || code.type === type) return false;
-    if (inCase) $(id).value = '';
+    if (type === 'case' || type === 'fedreg' || reg) $(id).value = ''; // a box the new type doesn't use
     FIELDS[code.type].forEach((f) => { if (f in code) $(f).value = code[f]; });
     moveTo(code.type);
     return true;
@@ -124,6 +131,7 @@
     } else {
       yearCheck(d);
       warn($('codeCheck'), F.codeCheck(d));
+      warn($('appendixNote'), F.appendixNote(d));
       if (type === 'statelaw') $('stateNote').textContent = States.note($('state').value);
     }
   }
@@ -279,7 +287,8 @@
     movePasted(document.activeElement.id); // Enter saves without leaving the box
     const d = currentDraft();
     if (F.isStateLaw(d) && !d.state) return setStatus('Choose a state first.', $('state'));
-    if (F.isCode(d) && !d.codeSection) return setStatus('Add a section number first.', $('codeSection'));
+    if (F.isFedReg(d) && !d.regPage) return setStatus('Add a page number first.', $('regPage'));
+    if (F.isCode(d) && !F.isFedReg(d) && !d.codeSection) return setStatus('Add a section number first.', $('codeSection'));
     if (F.isUkLaw(d) && !d.lawTitle) return setStatus('Add a title first.', $('lawTitle'));
     if (!F.isCode(d) && !F.isUkLaw(d) && !d.caseName) return setStatus('Add a case name first.', $('caseName'));
     const capture = Object.assign(d, {
@@ -503,7 +512,7 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.fedreg, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => { setStatus(''); setType(r.value); }));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.
@@ -522,6 +531,13 @@
       if (F.isCode({ type }) && tidy.type !== type) moveTo(tidy.type);
       else updatePreview();
     }));
+    // A whole Federal Register citation in one box fills them all; a U.S. Code or C.F.R. one moves.
+    FIELDS.fedreg.filter((f) => f.startsWith('reg')).forEach((id) => $(id).addEventListener('blur', () => {
+      if (movePasted(id)) return;
+      Object.entries(FedReg.tidy(currentDraft())).forEach(([f, v]) => { if (f !== 'type' && $(f).value !== v) $(f).value = v; });
+      updatePreview();
+    }));
+    $('caseName').addEventListener('blur', () => movePasted('caseName'));
     $('court').addEventListener('input', () => courtCheck(false));
     EU_PASTE.forEach((id) => $(id).addEventListener('blur', () => pastedEu(id))); // before the boxes are tidied
     // A typed citation is tidied when you leave the box: "384 us 436" becomes "384 U.S. 436".

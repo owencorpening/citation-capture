@@ -374,11 +374,12 @@
   function missingParts(capture) {
     if (isOscola(capture)) return Oscola.missing(capture);
     if (isStateLaw(capture)) return States.missing(capture);
+    if (isFedReg(capture)) return FedReg.missing(capture);
     if (isCode(capture)) {
       const { type, uscTitle, codeSection } = tidyCode(capture);
       // Another source's words in the box, such as "90 Fed. Reg. 28760", aren't a section.
       const odd = type === 'statute' ? /U\.?S\.?C|C\.?F\.?R/i : /U\.?S\.?C|C\.?F\.?R|\bRegs?\b|\bCode\b/i;
-      const start = type === 'statute' ? /^(§§ )?\d/ : /^(§§ |pts?\. )?\d/;
+      const start = type === 'statute' ? /^(§§ )?\d|^app\./ : /^(§§ |pts?\. )?\d/;
       return [!/^\d+$/.test(uscTitle) && 'title number', (!start.test(codeSection) || odd.test(codeSection)) && 'section number'].filter(Boolean);
     }
     if (!squish(capture.caseName) || !isUnreported(capture)) return [];
@@ -479,18 +480,72 @@
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
   // Type 'statelaw' is a state statute, drafted by states.js; its section, section name and year use the same fields.
   const States = typeof module !== 'undefined' && module.exports ? require('./states.js') : root.CitationStates;
+  // Type 'fedreg' is a rule or notice in the Federal Register, drafted by fedreg.js from its own fields.
+  const FedReg = typeof module !== 'undefined' && module.exports ? require('./fedreg.js') : root.CitationFedReg;
+  function isFedReg(capture) { return !!capture && capture.type === 'fedreg'; }
   function isStateLaw(capture) { return !!capture && capture.type === 'statelaw'; }
   function isUkLaw(capture) { return !!capture && capture.type === 'uklaw'; }
   function isEuCase(capture) { return !!capture && capture.type === 'eucase'; }
   function isOscola(capture) { return isUkLaw(capture) || isEuCase(capture) || (!!capture && capture.type === 'ukcase'); }
 
-  // Any US statute or regulation, federal or state.
-  function isCode(capture) { return isStateLaw(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
+  // Any US statute or regulation, federal or state, the Federal Register included.
+  function isCode(capture) { return isStateLaw(capture) || isFedReg(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
 
   const USC = 'U\\.?\\s?S\\.?\\s?C(?:ode\\b|\\.?)';
   const CFR = 'C\\.?\\s?F\\.?\\s?R\\.?';
-  const TITLE_AND_CODE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')$', 'i');
-  const WHOLE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')\\s*(?=§|sec|pts?\\b|parts?\\b|\\d)(.+)$', 'i');
+  const TITLE_AND_CODE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')(\\s*app(?:endix|x?\\.)?)?$', 'i');
+  const WHOLE = new RegExp('^(\\d+)\\s*(?:(' + USC + ')|' + CFR + ')\\s*(?=§|sec|pts?\\b|parts?\\b|app(?:endix|x?\\.|\\b)|\\d)(.+)$', 'i');
+
+  // --- appendices ---
+  // Neither Basic Legal Citation nor the Indigo Book has a form for one (both
+  // read Dec 27, 2026); "app." and "pt." are in the Indigo Book's Table T13.
+  //   U.S. Code  "5 U.S.C. app. § 4": the Bluebook's rule 12.3.1(g), as High Point
+  //              University gives it (guides.highpoint.edu/c.php?g=1490712&p=11127372).
+  //   C.F.R.     "pt. 404, subpt. P, app. 1", "pt. 35, app. A, § 35.104" and
+  //              "pt. 1630, app. § 1630.2(j)": the Supreme Court's, in Bowen v.
+  //              Yuckert, 482 U.S. 137, and Sutton v. United Air Lines, 527 U.S.
+  //              471 (law.cornell.edu/supremecourt/text/482/137 and /527/471).
+  // The Court and the Solicitor General's citation manual (2014) write "App.".
+  const APP = 'app(?:endix\\b|x?\\.|\\b)';
+  const SUBPART = 'subp(?:ar)?t\\.?\\s+([a-z0-9]+)';
+  const PART = '(?:pt\\.?|part)\\s*(\\d+(?:-\\d+)?)';
+  const APP_TO_PART = new RegExp('^' + APP + '\\s*(?:([\\w.-]+)\\s+)?to\\s+(?:' + SUBPART + '\\s+(?:of|to)\\s+)?' + PART + '(?![\\w.]),?\\s*(.*)$', 'i');
+  const PART_APP = new RegExp('^' + PART + ',?\\s*(?:' + SUBPART + ',?\\s*)?' + APP + '\\s*(.*)$', 'i');
+  const CODE_APP = new RegExp('^' + APP + ',?\\s*(?:([IVX]+|\\d+[a-z]?)(?=,?\\s*(?:§|sec)),?\\s*)?(.*)$', 'i');
+  const plural = (section) => (/^§\s*§/.test(section) ? '§§ ' : severalSections(section) ? '§§ ' : '§ ');
+  const bare = (section) => section.replace(/^(?:§\s*§?|sections?\b|secs?\b\.?)\s*/i, '');
+
+  // An appendix in one form, however it was typed: "Appendix A to Part 84" is
+  // "pt. 84, app. A". '' when the section isn't in an appendix.
+  function appendix(type, title, section) {
+    let m = section.match(APP_TO_PART);
+    if (m) m = [m[0], m[3], m[2], [m[1], m[4].replace(/^[-\u2014].*/, '')].filter(Boolean).join(' ')]; // its name goes
+    else m = section.match(PART_APP);
+    if (m) {
+      const [, label, rest] = m[3].match(/^((?!§|sec)[\w.-]*\w)?[,.]?\s*(.*)$/i);
+      const tail = /^(?:§|sec)/i.test(rest) ? plural(rest) + bare(rest) : rest;
+      return 'pt. ' + m[1] + (m[2] ? ', subpt. ' + m[2].toUpperCase() : '') + ', app.' + (label ? ' ' + (/^[a-z]$/.test(label) ? label.toUpperCase() : label) : '') +
+        (tail && (label ? ', ' : ' ') + tail);
+    }
+    m = type === 'statute' && section.match(CODE_APP);
+    if (!m) return '';
+    // Title 18's appendices have numbers of their own, so a number alone may be one.
+    if (!m[1] && title === '18' && /^(?:[IVX]+|\d+[a-z]?)$/i.test(m[2])) return 'app. ' + m[2];
+    return 'app.' + (m[1] ? ' ' + m[1] : '') + (m[2] ? ' ' + plural(m[2]) + bare(m[2]) : '');
+  }
+
+  // For the popup: where the form of an appendix comes from, since the two guides have none.
+  function appendixNote(capture) {
+    if (!isCode(capture) || isStateLaw(capture) || isFedReg(capture)) return '';
+    const { type, uscTitle, codeSection } = tidyCode(capture);
+    if (type === 'regulation' && /^pt\..*, app\./.test(codeSection)) {
+      return 'Cornell LII\u2019s guide and the Indigo Book have no form for a C.F.R. appendix. This is the Supreme Court\u2019s, which writes \u201cApp.\u201d Some leave out the comma before it.';
+    }
+    if (type !== 'statute' || !/^app\./.test(codeSection)) return '';
+    return 'Cornell LII\u2019s guide and the Indigo Book have no form for a U.S. Code appendix. This is the Bluebook\u2019s, from a law library guide; the Solicitor General writes \u201cApp.\u201d' +
+      (/^app\. (?:[IVX]|\d)/i.test(codeSection) ? ' For an appendix with a number, no source was found: check it.' : '') +
+      (uscTitle === '50' ? ' LII lists the Title 50 appendix as eliminated, so its sections may have new numbers.' : '');
+  }
 
   // Tidies a typed title and section: "Title 42" is 42, "§ 1983 (a) (1)" is
   // 1983(a)(1), and "part 1604" is "pt. 1604". A whole citation pasted in the
@@ -499,17 +554,20 @@
   // they say there is more than one.
   function tidyCode(capture) {
     if (isStateLaw(capture)) return States.tidy(capture);
+    if (isFedReg(capture)) return FedReg.tidy(capture);
     let { type, uscTitle, codeSection } = capture;
     let title = squish(uscTitle).replace(/^title\s+/i, '');
     let section = squish(codeSection).replace(/\u2013/g, '-');
     const named = (m) => { title = m[1]; type = m[2] ? 'statute' : 'regulation'; };
     const inTitle = title.match(TITLE_AND_CODE);
     if (inTitle) named(inTitle);
+    if (inTitle && inTitle[3] && !/^app/i.test(section)) section = 'app. ' + section; // "5 U.S.C. app." typed as the title
     const whole = section.match(WHOLE);
     if (whole) { named(whole); section = whole[3]; }
     section = section.replace(/^(?:§(?!\s*§)|sections?\b|secs?\b\.?)\s*/i, '').replace(/^§\s*§\s*/, '§§ ')
       .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '');
     if (type === 'regulation') section = section.replace(/^(?:pts?\b\.?|parts?\b)\s*(?=\d)/i, (m) => (/s/i.test(m) ? 'pts. ' : 'pt. '));
+    section = appendix(type, title, section) || section;
     return { type, uscTitle: title, codeSection: section };
   }
 
@@ -527,6 +585,7 @@
 
   // "§ 1983", "§§ 1981, 1983", "pt. 1604" or "pts. 1604, 1605".
   function sectionLabel(title, section) {
+    if (/\bapp\./.test(section)) return section; // tidyCode has put the signs in
     // Title 41 has parts with a hyphen in the number: 60-250 is one part.
     const several = title === '41' && /^pt\. [\d-]+$/.test(section) ? false : severalSections(section);
     const number = section.replace(/^(?:§§|pts?\.)\s*/, '');
@@ -542,6 +601,7 @@
   // (guides.library.cornell.edu/citing_us_gov_docs/rulesRegulations, same day).
   function codeCitation(capture) {
     if (isStateLaw(capture)) return States.citation(capture);
+    if (isFedReg(capture)) return FedReg.citation(capture);
     const { type, uscTitle, codeSection } = tidyCode(capture);
     if (!uscTitle && !codeSection) return '';
     const year = squish(capture.codeYear).replace(/^\((.*)\)$/, '$1');
@@ -553,6 +613,7 @@
   // U.S. Code don't.
   function codeCheck(capture) {
     if (isStateLaw(capture)) return States.check(capture);
+    if (isFedReg(capture)) return FedReg.check(capture);
     const { type, uscTitle, codeSection } = tidyCode(capture);
     const number = codeSection.replace(/^§§\s*/, '');
     if (type === 'statute' && /^\d+[a-z]*(?:-\d+)?\.\d/i.test(number)) return 'This looks like a C.F.R. section, because of the point in its number. If it is, choose Regulation.';
@@ -598,7 +659,13 @@
   // A UK case's neutral citation and law report share the citation column. An
   // Act or statutory instrument has its title and year in the first, its number in the second.
   // An EU or Strasbourg case has its number, ECLI and report in the second.
+  // The Federal Register: its name, volume and page, and date in the case's columns.
   function toRow(capture) {
+    if (isFedReg(capture)) {
+      const { regName, regDate } = FedReg.tidy(capture);
+      return [capture.timestamp, regName, FedReg.reporter(capture), '', '', regDate, matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote, '', 'Federal Register']
+        .map((v) => (v == null ? '' : String(v)));
+    }
     if (isOscola(capture)) {
       const law = isUkLaw(capture);
       const eu = isEuCase(capture);
@@ -627,7 +694,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isStateLaw, isUkLaw, isEuCase, isOscola, isCode, tidyCode, codeCitation, codeCheck, captureName,
+    isStateLaw, isFedReg, isUkLaw, isEuCase, isOscola, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

@@ -39,7 +39,7 @@
   }
 
   // The boxes that fill each part missingParts() names. Any other part is a state's subject.
-  const FILLS = { 'docket number': ['docketNumber'], court: ['court', 'ukCourt'], 'full date': ['dateDecided'], date: ['ukDate', 'euDate'],
+  const FILLS = { 'docket number': ['docketNumber'], court: ['court', 'ukCourt'], 'full date': ['dateDecided', 'regDate'], name: ['regName'], 'volume number': ['regVolume'], 'page number': ['regPage'], date: ['ukDate', 'euDate'],
     'title number': ['uscTitle', 'codeSubject'], 'section number': ['codeSection'], state: ['state'],
     'neutral citation or law report': ['neutralCitation', 'lawReport'], title: ['lawTitle'], year: ['lawYear'], 'SI number': ['lawNumber'],
     'case number and ECLI, or application number and date': ['euNumber', 'ecli'], 'case number': ['euNumber'], 'application number': ['euNumber'], ECLI: ['ecli'] };
