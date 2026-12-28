@@ -7,6 +7,7 @@
   const States = window.CitationStates;
   const Saved = window.SavedCaptures;
   const Short = window.CitationShortForm;
+  const Notes = window.SectionmarkNotes;
   const $ = (id) => document.getElementById(id);
   const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
   const CODE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
@@ -25,7 +26,7 @@
   let editing = null; // { id, original, form } while a capture is being edited
   let deleted = null; // { capture, after } for Undo
   let short = null; // { id, panel } while a capture's short form is open
-  const say = (msg) => { $('status').textContent = msg || ''; };
+  const say = (msg) => Notes.say($('status'), msg);
 
   // --- which captures are shown ---
   // The filter's value: 'all', or 'm:' and the matter ('m:' alone is no matter).
@@ -68,7 +69,12 @@
     li.append(cite);
     if (F.isCode(c) && c.sectionName) li.append(line('section-name', c.sectionName));
     li.append(line('meta', [c.timestamp, F.matterLabel(c.matter, c.section)].filter(Boolean).join(' · ')));
-    if (c.quote) li.append(line('quote', '\u201c' + c.quote + '\u201d'));
+    if (c.quote) {
+      const quote = line('quote', '\u201c' + c.quote + '\u201d');
+      quote.setAttribute('role', 'group'); // a long one scrolls, so the keyboard stops on it
+      quote.setAttribute('aria-label', 'Quote');
+      li.append(quote);
+    }
     const missing = F.missingParts(c);
     if (missing.length) li.append(line('unsent', 'Incomplete: no ' + missing.join(', no ')));
     const buttons = document.createElement('div');
@@ -86,7 +92,7 @@
     renderFilter();
     if (editing) return; // what's being typed stays; closing the editor draws the list again
     $('list').replaceChildren(...shown().map(item));
-    if (!captures.length) $('list').append(line('meta', 'Nothing saved yet.'));
+    if (!captures.length) $('list').append(Object.assign(document.createElement('li'), { className: 'meta', textContent: 'Nothing saved yet.' }));
   }
 
   const row = (id) => [...$('list').children].find((li) => li.dataset.id === String(id));
@@ -138,6 +144,7 @@
   // --- delete and undo ---
   async function onDelete({ id }) {
     if (editing) return say('Save or cancel your edit first.');
+    const at = shown().findIndex((c) => c.id === id);
     let gone = null;
     captures = await Saved.change((list) => {
       const i = list.findIndex((c) => c.id === id);
@@ -149,20 +156,26 @@
     if (!gone) return say('That capture was already deleted in another window.');
     deleted = gone;
     $('undo').hidden = false;
-    $('undo').focus();
-    say('Deleted ' + (F.captureName(gone.capture) || 'the capture') + '.' + (gone.capture.synced ? ' The row in your Google Sheet was not changed.' : ''));
+    // The keyboard goes to the next capture, or the last one left. To its Edit,
+    // not its Delete, so a second press of Enter doesn't delete that one too.
+    const left = shown();
+    if (left.length) focusOn(left[Math.min(Math.max(at, 0), left.length - 1)].id, 'edit');
+    else $('undo').focus();
+    say('Deleted ' + (F.captureName(gone.capture) || 'the capture') + '. ' + UNDO_KEYS + ' brings it back.' + (gone.capture.synced ? ' The row in your Google Sheet was not changed.' : ''));
   }
 
+  const UNDO_KEYS = /Mac/.test(navigator.platform) ? '\u2318Z' : 'Ctrl+Z';
   async function onUndo() {
     const back = deleted;
+    if (!back) return;
+    deleted = null;
     captures = await Saved.change((list) => {
-      if (!back || list.some((c) => c.id === back.capture.id)) return undefined;
+      if (list.some((c) => c.id === back.capture.id)) return undefined;
       const at = back.after === null ? list.findIndex((c) => c.timestamp <= back.capture.timestamp) : list.findIndex((c) => c.id === back.after) + 1;
       const next = list.slice();
       next.splice(at < 0 ? next.length : at, 0, back.capture);
       return next;
     });
-    deleted = null;
     $('undo').hidden = true;
     render();
     focusOn(back.capture.id, 'delete');
@@ -206,6 +219,8 @@
     form.addEventListener('submit', onSaveEdit);
     form.querySelector('.cancel').addEventListener('click', () => { closeEditor(); say('Nothing was changed.'); });
     form.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { closeEditor(); say('Nothing was changed.'); } });
+    form.setAttribute('aria-label', 'Edit ' + (F.captureName(c) || 'this capture'));
+    Notes.describe(form.querySelector('[type=submit]'), form.querySelector('.in-sheet'), c.synced);
     row(c.id).replaceChildren(form);
     preview(form);
     say('');
@@ -224,9 +239,10 @@
     const was = editing.original;
     form.querySelector('.pincite-check').hidden = !v.pincite || v.pincite !== was.pincite ||
       (v.citation === was.citation && v.regionalCitation === was.regionalCitation);
+    Notes.describe(form.elements.pincite, form.querySelector('.pincite-check'), !form.querySelector('.pincite-check').hidden);
     const check = form.querySelector('.code-check');
-    check.textContent = F.isCode(v) ? F.codeCheck(v) : F.isOscola(v) ? O.check(v) : '';
-    check.hidden = !check.textContent;
+    Notes.warn(check, F.isCode(v) ? F.codeCheck(v) : F.isOscola(v) ? O.check(v) : '');
+    Notes.tie(v, Object.fromEntries(editing.fields.map((f) => [f, form.elements[f]])), { missing: form.querySelector('.preview-label'), odd: check });
     if (F.isOscola(v)) form.querySelector('.preview').replaceChildren(...Saved.citationNodes(v));
     else form.querySelector('.preview').textContent = F.bluebook(v);
     form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : F.isOscola(v) ? O.LABEL : 'Bluebook-style (check before you file)';
@@ -242,12 +258,12 @@
   async function onSaveEdit(ev) {
     ev.preventDefault();
     const { id, type, fields, original, form } = editing;
-    const complain = (msg) => { form.querySelector('[role=alert]').textContent = msg; };
+    const complain = (msg, field) => Notes.say(form.querySelector('[role=alert]'), msg, field && form.elements[field]);
     const v = values(form);
-    if (F.isStateLaw(v) && !v.state) { complain('Choose a state first.'); form.elements.state.focus(); return; }
-    if (F.isCode(v) && !v.codeSection) { complain('Add a section number first.'); form.elements.codeSection.focus(); return; }
-    if (F.isUkLaw(v) && !v.lawTitle) { complain('Add a title first.'); form.elements.lawTitle.focus(); return; }
-    if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) { complain('Add a case name first.'); form.elements.caseName.focus(); return; }
+    if (F.isStateLaw(v) && !v.state) return complain('Choose a state first.', 'state');
+    if (F.isCode(v) && !v.codeSection) return complain('Add a section number first.', 'codeSection');
+    if (F.isUkLaw(v) && !v.lawTitle) return complain('Add a title first.', 'lawTitle');
+    if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) return complain('Add a case name first.', 'caseName');
     // Only what was changed here is written, so another window's change to
     // another field stays. The same field changed in both: ask.
     const mine = fields.filter((f) => v[f] !== original[f]);
@@ -282,6 +298,12 @@
     $('copyList').addEventListener('click', onCopyList);
     $('export').addEventListener('click', onExport);
     $('undo').addEventListener('click', onUndo);
+    document.addEventListener('keydown', (ev) => {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.shiftKey || ev.altKey || ev.key.toLowerCase() !== 'z') return;
+      if (editing || !deleted || ev.target.matches('input, textarea')) return; // a box has its own undo
+      ev.preventDefault();
+      onUndo();
+    });
     render();
     Saved.onChange((list) => {
       if (JSON.stringify(list) === JSON.stringify(captures)) return; // this window's own change

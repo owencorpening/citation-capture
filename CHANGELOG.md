@@ -19,6 +19,7 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - Recent CourtListener opinions with no citation yet no longer get "None known" as their citation. The draft uses the docket number, and "Civil Action No." or "Misc. No." in front of it no longer gives a second "No." (#36)
 - Firefox: a package for version 140 and later, not published yet. It has everything but Google Sheets. (docs/firefox.md)
 - A judge's name with "concur" in it no longer makes the popup say a passage isn't from the court's opinion. (#32)
+- Easier without a mouse or with a screen reader: a clear outline shows where the keyboard is, a warning is tied to the box it is about, and Copied and Saved are said once. After a delete in the full list the keyboard goes to the next capture, and Ctrl+Z brings the deleted one back. No screen reader has been tried yet.
 
 ## 0.2.0
 

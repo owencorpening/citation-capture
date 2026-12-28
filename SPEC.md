@@ -105,6 +105,18 @@ On Dec 25, 2026, the Edge package ran in Chromium on 17 live CourtListener opini
 - **Quote and page:** no wrong page in 32 selections, which included passages across a page number, dissents, concurrences and footnotes. The page stayed blank in *Tarasoff* and *Lucy v. Zehmer* (the numbers are another reporter's) and in *New York Times v. Sullivan*, where CourtListener numbers one page "0", so the numbers go down.
 - **Docket number:** read on all 17, five of them with no citation yet. That turned up drafts saying "None known" for the citation, now fixed.
 
+## Accessibility
+
+Checked on Dec 27, 2026 in Chromium, on the popup (all seven types of source) and the full list. Proof: the last five tests in `test/popup-browser.test.js`.
+
+- **Keyboard:** Tab reaches every box and button that shows, and each has an outline at least 3:1 against what is around it. The arrow keys choose the type. Copy, Save, the short form, edit, delete and undo work with no mouse. When a button or box goes away while the keyboard is on it, the keyboard moves to the next useful one. After a delete that is the next capture's Edit, so a second press of Enter doesn't delete that one too.
+- **Names:** the browser gives a screen reader a name for everything the keyboard reaches. A warning is part of the description of the box it is about.
+- **Announcements:** Copied and Saved are put in the status line once for each press. A warning is announced when it changes, not on each key.
+- **Contrast:** all text, and the hints in empty boxes, is at least 4.5:1.
+- axe-core 4.14.1, run once by hand, found one thing: it asks for a Tab stop on every quote that scrolls. Chromium gives it one by itself, which the tests check.
+
+Not checked: any screen reader (none was used), Firefox and Edge, 200% zoom, Windows high contrast, and the Google sign-in window. The boxes' own borders are pale, about 1.5:1; WCAG asks for 3:1 where the border is what shows the box.
+
 ## Not checked yet
 
 - State statutes, by anyone who practises in one of the twenty-seven states or D.C. The forms are from two citation guides, not from court rules or a lawyer. The subject abbreviations for California and New York are from the Indigo Book alone; those legislatures' sites refused an automated visit. Maryland's are too, though the names of its articles matched its legislature's on Dec 27, 2026. Texas's list of codes matched its legislature's on Dec 25, 2026. A citation with the section first (`§ 565.020, RSMo 2016`), as Alabama, Colorado, Florida and Missouri courts write it, isn't understood when pasted.

@@ -7,6 +7,7 @@
   const S = window.CitationSheets; // undefined until the Sheets code is present
   const Saved = window.SavedCaptures;
   const Lookup = window.CitationLookup;
+  const { describe, warn, say, tie, keepFocus } = window.SectionmarkNotes;
   const short = window.CitationShortForm.panel(async (s) => setStatus(await Saved.putShort(s)));
   const { MAX_KEPT, stamp } = Saved;
   const SHOWN = 20;
@@ -22,6 +23,7 @@
   };
   FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
+  const ALL = [...new Set(Object.values(FIELDS).flat())];
   const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date };
@@ -39,11 +41,10 @@
   let selected = null; // { selection, allCitations } read from the page
   let pinciteTyped = false;
 
-  function setStatus(msg) { $('status').textContent = msg || ''; }
+  const setStatus = (msg, box) => say($('status'), msg, box);
 
   function notice(msg) {
-    $('notice').textContent = msg || '';
-    $('notice').hidden = !msg;
+    warn($('notice'), msg);
   }
 
   // Shows the boxes for this type. What was typed in the others stays there, but isn't saved.
@@ -63,6 +64,8 @@
     setType(next);
     notice('Moved to ' + { statute: 'Statute, because that is a U.S. Code citation.', regulation: 'Regulation, because that is a C.F.R. citation.',
       statelaw: 'State statute, because that is a state code citation.', eucase: 'EU or Strasbourg case, because that is a citation of one.' }[next]);
+    // The box you were in is hidden now, and so may be the one Tab was going to.
+    setTimeout(() => keepFocus($(next === 'eucase' ? 'euNumber' : 'codeSection')));
   }
 
   // A statute or regulation pasted in the box of another type moves to its own.
@@ -113,23 +116,22 @@
     $('previewLabel').textContent = missing.length ? 'Incomplete draft' : F.isOscola(d) ? O.LABEL : 'Bluebook-style (check before you file)';
     $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
+    const odd = $(F.isOscola(d) ? 'ukCheck' : 'codeCheck');
+    tie(d, Object.fromEntries(ALL.map((f) => [f, $(f)])), { missing: $('missing'), odd, others: [$('ukCheck'), $('codeCheck')].filter((n) => n !== odd) });
     if (type === 'case') short.update(d);
     else if (F.isOscola(d)) {
-      $('ukCheck').textContent = O.check(d);
-      $('ukCheck').hidden = !$('ukCheck').textContent;
+      warn($('ukCheck'), O.check(d));
     } else {
       yearCheck(d);
-      $('codeCheck').textContent = F.codeCheck(d);
+      warn($('codeCheck'), F.codeCheck(d));
       if (type === 'statelaw') $('stateNote').textContent = States.note($('state').value);
-      $('codeCheck').hidden = !$('codeCheck').textContent;
     }
   }
 
   // LII gives a section that is gone a name like "Omitted" or "Transferred".
   function yearCheck({ sectionName, codeYear }) {
     const gone = !codeYear && /^\[?(Repealed|Omitted|Transferred|Renumbered|Reserved|Removed)\b/i.test(sectionName);
-    $('yearCheck').textContent = gone ? 'This section is listed as \u201c' + sectionName + '\u201d. Check whether it is still in force. If it isn\u2019t, add the year.' : '';
-    $('yearCheck').hidden = !gone;
+    warn($('yearCheck'), gone ? 'This section is listed as \u201c' + sectionName + '\u201d. Check whether it is still in force. If it isn\u2019t, add the year.' : '');
   }
 
   function needs(missing) {
@@ -143,8 +145,9 @@
   }
 
   function pinciteNote(msg) {
-    $('pinciteNote').textContent = msg || '';
-    $('pinciteNote').hidden = !msg;
+    warn($('pinciteNote'), msg);
+    describe($('pincite'), $('pinciteNote'), msg && type === 'case');
+    describe($('quote'), $('pinciteNote'), msg && type !== 'case');
   }
 
   // The page number belongs to one reporter, so it is worked out again when the
@@ -275,10 +278,10 @@
     ev.preventDefault();
     movePasted(document.activeElement.id); // Enter saves without leaving the box
     const d = currentDraft();
-    if (F.isStateLaw(d) && !d.state) { setStatus('Choose a state first.'); $('state').focus(); return; }
-    if (F.isCode(d) && !d.codeSection) { setStatus('Add a section number first.'); $('codeSection').focus(); return; }
-    if (F.isUkLaw(d) && !d.lawTitle) { setStatus('Add a title first.'); $('lawTitle').focus(); return; }
-    if (!F.isCode(d) && !F.isUkLaw(d) && !d.caseName) { setStatus('Add a case name first.'); $('caseName').focus(); return; }
+    if (F.isStateLaw(d) && !d.state) return setStatus('Choose a state first.', $('state'));
+    if (F.isCode(d) && !d.codeSection) return setStatus('Add a section number first.', $('codeSection'));
+    if (F.isUkLaw(d) && !d.lawTitle) return setStatus('Add a title first.', $('lawTitle'));
+    if (!F.isCode(d) && !F.isUkLaw(d) && !d.caseName) return setStatus('Add a case name first.', $('caseName'));
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       timestamp: stamp(new Date()),
@@ -303,16 +306,17 @@
     });
     if (over) { askToDrop(capture, over); return; }
     closeFull();
+    keepFocus($('save'));
     const missing = F.missingParts(capture);
     const gap = missing.length ? ' Still missing: ' + missing.join(', ') + '.' : '';
-    setStatus('Saved.' + gap);
+    setStatus('Saved.' + (sheetsOn() ? ' Adding it to your sheet\u2026' : gap));
     if (sheetsOn()) {
       try {
         await S.appendRows([F.toRow(capture)], false);
         captures = await Saved.markSynced([capture.id]);
-        setStatus('Saved, and added to your sheet.' + gap);
+        setStatus('Added to your sheet.' + gap); // "Saved" was said above
       } catch (e) {
-        setStatus("Saved here. Couldn't reach your sheet, so use Send unsent rows later.");
+        setStatus("It's in your list here. Couldn't reach your sheet, so use Send unsent rows later.");
       }
     }
     renderList();
@@ -356,7 +360,7 @@
     lookups++;
     $('lookupResult').hidden = true;
     $('lookupResult').textContent = '';
-    $('lookup').disabled = false;
+    $('lookup').removeAttribute('aria-disabled');
   }
 
   function showLookup(...parts) {
@@ -365,15 +369,16 @@
   }
 
   async function onLookup() {
+    if ($('lookup').hasAttribute('aria-disabled')) return; // still looking; not "disabled", which would drop the keyboard
     clearLookup();
     const mine = lookups;
     const d = currentDraft();
     const typed = { name: d.caseName, year: F.yearOf(d.dateDecided) };
-    $('lookup').disabled = true;
+    $('lookup').setAttribute('aria-disabled', 'true');
     showLookup(el('p', 'Looking it up\u2026'));
     const r = await Lookup.lookUp(d.citation || d.regionalCitation, await Lookup.token(), fetch.bind(window));
     if (mine !== lookups) return;
-    $('lookup').disabled = false;
+    $('lookup').removeAttribute('aria-disabled');
     if (r.kind === 'problem') { showLookup(el('p', r.message)); return; }
     if (r.kind === 'none') { showLookup(el('p', r.citation + ': Not found on CourtListener. It may still be a real case.')); return; }
     const parts = [];
@@ -405,14 +410,15 @@
     const r = await Lookup.turnOn($('lookupToken').value);
     if (r.on) $('lookupToken').value = '';
     await renderLookup();
-    $('lookupStatus').textContent = r.message;
+    say($('lookupStatus'), r.message);
     if (r.on) $('lookup').focus();
   }
 
   async function onLookupOff() {
     await Lookup.turnOff();
     await renderLookup();
-    $('lookupStatus').textContent = 'Token removed. Look up is off.';
+    keepFocus($('lookupSetup').querySelector('summary'));
+    say($('lookupStatus'), 'Token removed. Look up is off.');
   }
 
   async function onCopy() {
@@ -434,11 +440,17 @@
     setStatus('Exported ' + captures.length + ' rows.');
   }
 
+  const SURE = 'This clears the whole list. Press the button again if you\u2019re sure.';
   async function onClear() {
     if (!clearArmed) {
       clearArmed = true;
       $('clear').textContent = 'Click again to clear';
-      setTimeout(() => { clearArmed = false; $('clear').textContent = 'Clear list'; }, 4000);
+      setStatus(SURE);
+      setTimeout(() => {
+        clearArmed = false;
+        $('clear').textContent = 'Clear list';
+        if ($('status').textContent === SURE) setStatus('');
+      }, 10000); // long enough to hear the message and press again
       return;
     }
     captures = await Saved.change(() => []);
@@ -449,6 +461,7 @@
     renderList();
   }
 
+  const sheetButtons = () => ['openSheet', 'signIn', 'signOut'].map($);
   async function onSignIn() {
     try {
       await S.connect();
@@ -457,12 +470,14 @@
       setStatus('Google sign-in did not finish.');
     }
     renderList();
+    keepFocus(...sheetButtons());
   }
 
   async function onSignOut() {
     await S.disconnect();
     setStatus('Signed out. Your sheet stays in your Drive.');
     renderList();
+    keepFocus(...sheetButtons());
   }
 
   async function onSendUnsent() {
@@ -476,6 +491,7 @@
       setStatus("Couldn't reach your sheet. Try again later.");
     }
     renderList();
+    keepFocus(...sheetButtons());
   }
 
   async function init() {
@@ -488,7 +504,7 @@
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
     new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase]).forEach((f) => $(f).addEventListener('input', updatePreview));
-    document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
+    document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => { setStatus(''); setType(r.value); }));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.
     $('state').addEventListener('input', () => { fitState(); updatePreview(); });

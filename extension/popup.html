@@ -11,13 +11,14 @@
     <h1>Sectionmark</h1>
   </header>
 
+  <main>
   <section class="matter">
     <label>Matter <input id="matter" type="text" placeholder="Smith v. Jones" autocomplete="off"></label>
     <label>Section <input id="section" type="text" placeholder="Argument II.A" autocomplete="off"></label>
   </section>
 
   <form id="capture">
-    <fieldset class="type">
+    <fieldset class="type" aria-describedby="notice">
       <legend>Type</legend>
       <label><input type="radio" name="type" value="case" checked> Case</label>
       <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
@@ -27,7 +28,7 @@
       <label><input type="radio" name="type" value="uklaw"> UK Act or SI (OSCOLA)</label>
       <label><input type="radio" name="type" value="eucase"> EU or Strasbourg case (OSCOLA)</label>
     </fieldset>
-    <p id="notice" class="notice" hidden></p>
+    <p id="notice" class="notice" role="status" hidden></p>
     <label data-for="case ukcase eucase">Case name <input id="caseName" type="text" autocomplete="off"></label>
     <div data-for="case">
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
@@ -40,7 +41,7 @@
       <label>Docket number <input id="docketNumber" type="text" autocomplete="off" placeholder="If it's unreported"></label>
     </div>
     <div class="row">
-      <label>Court <input id="court" type="text" autocomplete="off"></label>
+      <label>Court <input id="court" type="text" aria-describedby="courtCheck" autocomplete="off"></label>
       <label>Date decided <input id="dateDecided" type="text" autocomplete="off"></label>
     </div>
     <p id="courtCheck" class="notice" hidden></p>
@@ -88,7 +89,7 @@
     </div>
     <label>Section name <input id="sectionName" type="text" autocomplete="off"></label>
     <label data-for="statelaw" hidden>Publisher, if your court wants one <input id="codePublisher" type="text" autocomplete="off"></label>
-    <label>Year of the code, if it needs one <input id="codeYear" type="text" autocomplete="off"></label>
+    <label>Year of the code, if it needs one <input id="codeYear" type="text" aria-describedby="yearCheck" autocomplete="off"></label>
     <p class="hint" data-for="statelaw" hidden>Leave the year blank if the section is in force and hasn't changed recently, and the publisher blank unless your court wants it (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, §§ 2-320, 2-335</a>). Some guides always want both. <span id="stateNote"></span></p>
     <p class="hint" data-for="statute">Leave the year blank if the section is in force and hasn't changed recently. If it was recently added or changed, or is repealed, type the year of a code with the words you cite (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, § 2-320</a>).</p>
     <p class="hint" data-for="regulation" hidden>Leave the year blank if the regulation is in force and hasn't changed recently. If it was recently issued or changed, or is revoked, type the year of a C.F.R. with the words you cite (<a href="https://www.law.cornell.edu/citation/2-400" target="_blank" rel="noopener">Cornell LII, § 2-410</a>). Some guides and courts always want a year.</p>
@@ -143,13 +144,15 @@
 
   <section class="recent">
     <div class="recent-head">
-      <h2>Recent <span id="count"></span></h2>
+      <h2 id="recentHead">Recent <span id="count"></span></h2>
       <button type="button" id="export">Export CSV</button>
       <button type="button" id="clear" class="link">Clear list</button>
     </div>
     <p class="all"><a id="openList" href="list.html" target="_blank">All saved captures: edit, delete, copy or filter</a></p>
-    <ol id="list"></ol>
+    <ol id="list" aria-labelledby="recentHead"></ol>
   </section>
+
+  </main>
 
   <footer><strong>AN OAT TOOL</strong> from Owen's Applied Thinking: <em>Where reasoning meets the real world.</em></footer>
 
@@ -159,6 +162,7 @@
   <script src="src/shortform.js"></script>
   <script src="src/sheets.js"></script>
   <script src="src/saved.js"></script>
+  <script src="src/notes.js"></script>
   <script src="src/lookup.js"></script>
   <script src="popup.js"></script>
 </body>
