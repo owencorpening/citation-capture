@@ -1303,6 +1303,7 @@ test('Copied and Saved are said once each time, also the second time', { skip, t
   for (let i = 0; i < 2; i++) {
     await popup.focus('#copy');
     await popup.keyboard.press('Enter');
+    await popup.waitForFunction(() => window.said.length); // the words are there already the second time
     await says(popup, /^Copied\.$/);
     assert.deepEqual(await said(popup), ['Copied.']);
     assert.equal(await focused(popup), 'copy');
@@ -1335,6 +1336,7 @@ test('Copied and Saved are said once each time, also the second time', { skip, t
   for (let i = 0; i < 2; i++) {
     await list.focus('li[data-id="1"] [data-action=copy]');
     await list.keyboard.press('Enter');
+    await list.waitForFunction(() => window.said.length);
     await says(list, /^Copied/);
     assert.deepEqual(await said(list), ['Copied. Check it before you file.']);
   }
