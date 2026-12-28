@@ -5,6 +5,7 @@
   const F = window.CitationFormat;
   const O = window.CitationOscola;
   const States = window.CitationStates;
+  const FedReg = window.CitationFedReg;
   const Saved = window.SavedCaptures;
   const Short = window.CitationShortForm;
   const Notes = window.SectionmarkNotes;
@@ -12,11 +13,12 @@
   const CASE_FIELDS = ['caseName', 'citation', 'regionalCitation', 'docketNumber', 'court', 'dateDecided', 'quote', 'pincite', 'matter', 'section'];
   const CODE_FIELDS = ['uscTitle', 'codeSection', 'sectionName', 'codeYear', 'quote', 'matter', 'section'];
   const STATE_FIELDS = ['state', 'codeSubject', 'codeSection', 'sectionName', 'codePublisher', 'codeYear', 'quote', 'matter', 'section'];
+  const REG_FIELDS = ['regName', 'regVolume', 'regPage', 'regKind', 'regDate', 'regCfr', 'quote', 'matter', 'section'];
   const UK_FIELDS = ['caseName', 'neutralCitation', 'lawReport', 'ukCourt', 'ukDate', 'pinpoint', 'quote', 'matter', 'section'];
   const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
   const EU_FIELDS = ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote', 'matter', 'section'];
   const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
@@ -208,6 +210,10 @@
         ['state', 'codeSubject', 'codeSection', 'codePublisher', 'codeYear'].forEach((f) => { form.elements[f].value = v[f]; });
         fit();
       }
+      else if (editing.type === 'fedreg' && ev.target.name.startsWith('reg')) {
+        const v = FedReg.tidy(values(form)); // a whole citation, pasted, fills the boxes
+        REG_FIELDS.filter((f) => f.startsWith('reg')).forEach((f) => { form.elements[f].value = v[f]; });
+      }
       else if (ev.target.name === 'uscTitle' || ev.target.name === 'codeSection') {
         const v = values(form); // a pasted "42 U.S.C. § 1983" fills both boxes, and may change the type
         editing.type = v.type;
@@ -261,7 +267,8 @@
     const complain = (msg, field) => Notes.say(form.querySelector('[role=alert]'), msg, field && form.elements[field]);
     const v = values(form);
     if (F.isStateLaw(v) && !v.state) return complain('Choose a state first.', 'state');
-    if (F.isCode(v) && !v.codeSection) return complain('Add a section number first.', 'codeSection');
+    if (F.isFedReg(v) && !v.regPage) return complain('Add a page number first.', 'regPage');
+    if (F.isCode(v) && !F.isFedReg(v) && !v.codeSection) return complain('Add a section number first.', 'codeSection');
     if (F.isUkLaw(v) && !v.lawTitle) return complain('Add a title first.', 'lawTitle');
     if (!F.isCode(v) && !F.isUkLaw(v) && !v.caseName) return complain('Add a case name first.', 'caseName');
     // Only what was changed here is written, so another window's change to

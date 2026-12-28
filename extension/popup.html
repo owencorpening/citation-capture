@@ -23,6 +23,7 @@
       <label><input type="radio" name="type" value="case" checked> Case</label>
       <label><input type="radio" name="type" value="statute"> Statute (U.S. Code)</label>
       <label><input type="radio" name="type" value="regulation"> Regulation (C.F.R.)</label>
+      <label><input type="radio" name="type" value="fedreg"> Federal Register</label>
       <label><input type="radio" name="type" value="statelaw"> State statute</label>
       <label><input type="radio" name="type" value="ukcase"> UK case (OSCOLA)</label>
       <label><input type="radio" name="type" value="uklaw"> UK Act or SI (OSCOLA)</label>
@@ -77,6 +78,19 @@
     <label>Section or other part <input id="lawPart" type="text" autocomplete="off" placeholder="s 15(1)(b), sch 1, or reg 7(2)"></label>
     </div>
     <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase" hidden></p>
+    <div data-for="fedreg" hidden>
+    <label>Name <input id="regName" type="text" autocomplete="off" placeholder="Name of the rule or notice"></label>
+    <div class="row">
+      <label>Volume <input id="regVolume" type="text" autocomplete="off" placeholder="90"></label>
+      <label>Page <input id="regPage" type="text" autocomplete="off" placeholder="28760, or 9871, 9872"></label>
+    </div>
+    <div class="row">
+      <label>Kind <select id="regKind"><option value="">Rule or notice</option><option value="proposed">Proposed rule</option></select></label>
+      <label>Date published <input id="regDate" type="text" autocomplete="off" placeholder="July 1, 2025"></label>
+    </div>
+    <label>C.F.R. part it will change <input id="regCfr" type="text" autocomplete="off" placeholder="47 C.F.R. pt. 64"></label>
+    <p class="hint">Leave the last box blank for a notice that changes no regulation, or type your own words, such as "revising 20 C.F.R. § 401.85" (<a href="https://www.law.cornell.edu/citation/2-400" target="_blank" rel="noopener">Cornell LII, § 2-420</a>). LII and the Indigo Book print long page numbers both with a comma (67,450) and without (28760), so yours stays as typed. The form for a proposed rule is the Indigo Book's; LII has none.</p>
+    </div>
     <div data-for="statute regulation statelaw" hidden>
     <div class="row" data-for="statelaw" hidden>
       <label>State <select id="state"></select></label>
@@ -93,9 +107,10 @@
     <p class="hint" data-for="statelaw" hidden>Leave the year blank if the section is in force and hasn't changed recently, and the publisher blank unless your court wants it (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, §§ 2-320, 2-335</a>). Some guides always want both. <span id="stateNote"></span></p>
     <p class="hint" data-for="statute">Leave the year blank if the section is in force and hasn't changed recently. If it was recently added or changed, or is repealed, type the year of a code with the words you cite (<a href="https://www.law.cornell.edu/citation/2-300" target="_blank" rel="noopener">Cornell LII, § 2-320</a>).</p>
     <p class="hint" data-for="regulation" hidden>Leave the year blank if the regulation is in force and hasn't changed recently. If it was recently issued or changed, or is revoked, type the year of a C.F.R. with the words you cite (<a href="https://www.law.cornell.edu/citation/2-400" target="_blank" rel="noopener">Cornell LII, § 2-410</a>). Some guides and courts always want a year.</p>
-    <p id="codeCheck" class="notice" role="status" hidden></p>
+    <p id="appendixNote" class="hint" data-for="statute regulation"></p>
     <p id="yearCheck" class="notice" role="status" hidden></p>
     </div>
+    <p id="codeCheck" class="notice" role="status" data-for="statute regulation statelaw fedreg" hidden></p>
     <label>Quote <textarea id="quote" rows="3" placeholder="Select a passage on the page before you open Sectionmark"></textarea></label>
     <label data-for="case">Page of the quote <input id="pincite" type="text" autocomplete="off" placeholder="444 or 444-45"></label>
     <p id="pinciteNote" class="notice" role="status" hidden></p>
@@ -158,6 +173,7 @@
 
   <script src="src/oscola.js"></script>
   <script src="src/states.js"></script>
+  <script src="src/fedreg.js"></script>
   <script src="src/format.js"></script>
   <script src="src/shortform.js"></script>
   <script src="src/sheets.js"></script>

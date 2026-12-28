@@ -71,7 +71,8 @@ On a U.S. Code section page at [Cornell LII](https://www.law.cornell.edu/uscode/
 - **The year** is left blank, and you add one only if it's needed. Cornell LII's Basic Legal Citation says no date is needed for a provision in force that hasn't changed recently. One that has been repealed or amended, or was only recently enacted or revised, takes the date of a code that contains the words you cite ([§ 2-320](https://www.law.cornell.edu/citation/2-300), read December 25, 2026). Sectionmark never takes a year from the page. It can't tell whether a section has changed, but it does warn you when LII lists one as "Omitted", "Transferred" or "Repealed".
 - **What can't be read is left blank.** A chapter page gives the title only, and an appendix page gives nothing.
 - **Saved with your cases:** a statute goes in the same list, keeps its selected quote, and can be edited, copied, filtered and deleted the same way. It has no court, docket number, page, Look up or short form.
-- **Not covered:** U.S. Code appendices, and the U.S.C.A. and U.S.C.S. forms.
+- **Appendices:** type `app. § 4`, or paste `5 U.S.C. App. § 4`, for *5 U.S.C. app. § 4.* Neither Cornell LII's guide nor the Indigo Book has a form for one, and the popup says so. This is the Bluebook's (rule 12.3.1(g)), as [High Point University's guide](https://guides.highpoint.edu/c.php?g=1490712&p=11127372) gives it. The Solicitor General's [citation manual](https://www.justice.gov/sites/default/files/osg/legacy/2014/04/21/osg-citation-manual-2014.pdf) writes "App." (all read December 27, 2026). For an appendix with its own number, as in Title 18, no source was found.
+- **Not covered:** the U.S.C.A. and U.S.C.S. forms.
 
 The page reader was run on five live LII pages on December 25, 2026. The whole extension, from the toolbar button, hasn't been run there yet. As with cases, the citation is a draft: check it before you file.
 
@@ -87,9 +88,23 @@ On a C.F.R. section page at [Cornell LII](https://www.law.cornell.edu/cfr/text),
 - **The wrong box:** paste a C.F.R. citation as a statute or a case, or a U.S. Code one as a regulation, and it moves to the right type. If only the number looks wrong, such as `1604.11` as a statute, you get a warning.
 - **Treasury regulations** (Title 26) are often cited as *Treas. Reg.* instead. The popup reminds you, but doesn't draft that form.
 - **What can't be read is left blank.** A subpart, chapter or appendix page gives the title only.
-- **Not covered:** state regulations, the Federal Register and C.F.R. appendices.
+- **Appendices:** type `pt. 84, app. A`, or paste `Appendix 1 to Subpart P of Part 404`, for *20 C.F.R. pt. 404, subpt. P, app. 1.* Neither guide has a form for one, and the popup says so. This is the Supreme Court's, in [*Bowen v. Yuckert*](https://www.law.cornell.edu/supremecourt/text/482/137) and [*Sutton v. United Air Lines*](https://www.law.cornell.edu/supremecourt/text/527/471) (read December 27, 2026), with "app." in small letters as in the Indigo Book's Table T13. The Court writes "App.", and some leave out the comma before it.
+- **Not covered:** state regulations.
 
 The page and quote readers were run on five live LII pages on December 25, 2026. The whole extension hasn't been run there yet.
+
+---
+
+## The Federal Register
+
+Choose **Federal Register** on any page and type the name, volume, page and date of a rule, proposed rule or notice, or paste a whole citation in any of the first three boxes. No site is read. The draft looks like *Rates for Interstate Inmate Calling Services, 85 Fed. Reg. 67,450 (Oct. 23, 2020) (to be codified at 47 C.F.R. pt. 64).*
+
+- **The C.F.R. part it will change** gets "to be codified at". Your own words, such as `revising 20 C.F.R. § 401.85`, stay as typed. Leave it blank for a notice that changes no regulation.
+- **A proposed rule** has "proposed" before its date.
+- **Sources:** Cornell LII's Basic Legal Citation ([§ 2-420](https://www.law.cornell.edu/citation/2-400)) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (R19.4, and the example after R19.5), both read December 27, 2026. Both print long page numbers with a comma and without, so yours stays as typed. The form for a proposed rule is the Indigo Book's alone.
+- **Volume and date:** there is one volume a year, so you get a warning when they don't match.
+- **The wrong box:** a Federal Register citation pasted as a case, statute or regulation moves here, and a U.S. Code or C.F.R. one pasted here moves to its own type.
+- **Not covered:** executive orders and proclamations as a type of their own, and public comments.
 
 ---
 
