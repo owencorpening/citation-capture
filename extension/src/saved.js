@@ -91,8 +91,8 @@
   }
 
   // A short form (shortform.js) for the clipboard, its name in italics too.
-  function copyShort({ name, rest }) {
-    return { html: '<span>' + partsHtml([{ text: name, italic: true }, { text: rest }]) + '</span>', text: name + rest };
+  function copyShort({ name, rest, plain }) {
+    return { html: '<span>' + partsHtml([{ text: name, italic: !plain }, { text: rest }]) + '</span>', text: name + rest };
   }
 
   // Puts { html, text } on the clipboard.

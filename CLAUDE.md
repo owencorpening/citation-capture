@@ -16,7 +16,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
 - `extension/` — the extension (no build step; load unpacked from this folder)
   - `manifest.json`
   - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
-  - `src/oscola.js` — UK cases and legislation, and EU and Strasbourg cases, in OSCOLA style; no US rule applies there
+  - `src/oscola.js` — UK and EU legislation, and UK, EU and Strasbourg cases, in OSCOLA style; no US rule applies there
   - `src/states.js` — state statutes (twenty-seven states and D.C.): the forms, the subject codes and their sources, pasted citations
   - `src/fedreg.js` — Federal Register rules and notices: the form, its sources, pasted citations
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string (cases, federal statutes and regulations), CSV

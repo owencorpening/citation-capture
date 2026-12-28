@@ -11,6 +11,7 @@
 (function (root) {
   'use strict';
   const F = typeof module !== 'undefined' && module.exports ? require('./format.js') : root.CitationFormat;
+  const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
   const { squish, normalizeCitation, normalizePincite, normalizeDocket, isUnreported, bluebookCaseName, yearOf } = F;
   const BLANK = '___';
 
@@ -91,6 +92,11 @@
     if (['statute', 'regulation', 'fedreg', 'statelaw'].includes(capture.type)) return { none: 'No short form: Sectionmark drafts them for cases only.' };
     if (['ukcase', 'eucase'].includes(capture.type)) return { none: 'No short form: OSCOLA has its own way to cite a case again.' };
     if (capture.type === 'uklaw') return { none: 'No short form: OSCOLA has its own way to cite legislation again.' };
+    if (capture.type === 'eulaw') { // OSCOLA 4.4.1: no full stop, and nothing in italics
+      const s = Oscola.euLawShort(capture, name);
+      if (!s) return { none: 'No short form yet: type a short name for it.' };
+      return { name: s.name, rest: s.rest, plain: true, note: s.shown ? '' : 'Give this name in the first citation too: type it in the Short name box.' };
+    }
     const { cite, database, none } = shortCite(capture);
     if (none) return { none };
     if (name === undefined && !squish(capture.caseName)) return { none: 'No short form: there is no case name yet.' };
@@ -110,7 +116,7 @@
     const input = el('input', { type: 'text', id, className: 'short-name', autocomplete: 'off' });
     input.setAttribute('aria-describedby', id + 'Note');
     const field = el('label', { htmlFor: id }, 'Name to use ', input);
-    const label = el('p', { className: 'preview-label', textContent: 'Short form: a draft, check it before you file. Cite the case in full first.' });
+    const label = el('p', { className: 'preview-label', textContent: 'Short form: a draft, check it before you file. Cite it in full first.' });
     const preview = el('p', { className: 'preview short-preview' });
     const note = el('p', { id: id + 'Note', className: 'notice short-note' });
     note.setAttribute('role', 'status');
@@ -124,7 +130,7 @@
       field.hidden = label.hidden = preview.hidden = button.hidden = !!s.none;
       if (typed === undefined) input.value = s.name || '';
       preview.replaceChildren();
-      if (!s.none) preview.append(el('i', { textContent: s.name }), s.rest);
+      if (!s.none) preview.append(s.plain ? s.name : el('i', { textContent: s.name }), s.rest);
       const says = s.none || [s.note, s.blank && 'No page is saved, so fill in the blank.'].filter(Boolean).join(' ');
       if (note.textContent !== says) note.textContent = says; // the same words put in again would be read out again
       note.hidden = !says;
@@ -137,7 +143,7 @@
       box,
       input,
       update(next) {
-        if (squish(next.caseName) !== squish(capture.caseName)) typed = undefined;
+        if (['caseName', 'euLawName', 'euShort'].some((f) => squish(next[f]) !== squish(capture[f]))) typed = undefined;
         capture = next;
         draw();
       },

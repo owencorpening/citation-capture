@@ -217,9 +217,31 @@ How each box works:
 
 **Covered:** Acts of the UK Parliament, the Scottish Parliament, the Senedd and the Northern Ireland Assembly, Welsh Measures, explanatory notes, statutory instruments, and rules of court (type `CPR` as the title and `5.2(1)(b)` as the part). Every example of these in the guide is a test (`test/oscola-legislation.test.js`).
 
-**Type it whole:** bills and assimilated EU law. Put the full wording in the Title box; Sectionmark doesn't work out its form.
+**Type it whole:** bills. Put the full wording in the Title box; Sectionmark doesn't work out its form.
 
-**Not covered:** EU legislation, other countries' legislation, short names such as (‘SARAH’), and tables of legislation. The title and number aren't checked against any source.
+**Not covered:** other countries' legislation, except the EU's (next section), short names such as (‘SARAH’), and tables of legislation. The title and number aren't checked against any source.
+
+### EU legislation
+
+Choose **EU legislation (OSCOLA)** and type it, or paste a whole citation to fill in the boxes. EUR-Lex is never opened. The draft follows section 4.4.1 of the same guide, read December 27, 2026, with nothing in italics:
+
+- Council Directive 2002/60/EC of 27 June 2002 laying down specific provisions for the control of African swine fever … [2002] OJ L192/27
+- Regulation (EU) 2024/1083 of the European Parliament and Council of 11 April 2024 … [2024] OJ L 17.4.2024
+- Consolidated Version of the Treaty on European Union [2020] OJ C202/1 (‘Maastricht Treaty’)
+
+How each box works:
+
+- **Name:** as on the act's first page, with its number and date. If the two halves of the number are the wrong way round, they are swapped, but only when the date shows which half is the year. In a regulation from before 2015 the year comes second (1984/2003); in most other acts it comes first (2002/60/EC, 2015/2283).
+- **Official Journal reference:** EUR-Lex's `OJ L 192, 20.9.2002, p. 27` becomes [2002] OJ L192/27. Since October 2023 it has the date of publication instead of an issue and page. For 1952–72, type the Special Edition: [1968] OJ Spec Ed 302.
+- **Article or recital:** `Article 6(1)` becomes art 6(1), after the Official Journal reference and a comma ([fourth edition](https://www.law.ox.ac.uk/sites/default/files/migrated/oscola_4th_edn_hart_2012.pdf), 2.6.1). Neither edition has a form for a recital, so Sectionmark writes the word out: recital 26.
+- **Short name:** goes at the end of the first citation, as in (‘Rome I’).
+- **Later citations:** the short form is the short name and the article (Rome I, art 6), or the kind of act and its number (Council Reg 1206/2001, art 17(1)). A treaty needs a short name.
+
+**The UK's assimilated version** (once called retained EU law) is covered, because the guide has a form for it (2.4.9). Start the name with `Assimilated`, and type the statutory instrument that amended it in place of the Official Journal reference: Assimilated Regulation (EC) No 593/2008 …, as amended by SI 2019/834, reg 10.
+
+Every example in those sections of both editions is a test (`test/oscola-eu-legislation.test.js`). The name, number and reference aren't checked against any source.
+
+**Not covered:** the Commission's competition and merger decisions, which OSCOLA cites as cases (4.4.3), other Commission documents, and tables of legislation.
 
 ---
 
@@ -295,7 +317,7 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA) or EU or Strasbourg case (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA), EU or Strasbourg case (OSCOLA) or EU legislation (OSCOLA)) |
 
 For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
 

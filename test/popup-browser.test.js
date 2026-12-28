@@ -1046,6 +1046,56 @@ test('an EU or Strasbourg case: pasted from any case box, typed, saved, edited a
   assert.match(rows[1], /"Schempp v Finanzamt","C-403\/03, EU:C:2005:446","","CJEU","","Smith",.*"\[19\]","EU or Strasbourg case \(OSCOLA\)"$/);
 }));
 
+// --- EU legislation in OSCOLA style, pasted or typed ---
+test('EU legislation: pasted in a UK Act box, saved, short form copied, edited and exported', { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const name = 'Regulation (EC) No 593/2008 of the European Parliament and of the Council of 17 June 2008 on the law applicable to contractual obligations';
+  await popup.check('[value=uklaw]');
+  await popup.fill('#lawTitle', name + ' (OJ L 177, 4.7.2008, p. 6), article 6 (‘Rome I’).');
+  await popup.press('#lawTitle', 'Tab');
+  assert.deepEqual([await popup.isChecked('[value=eulaw]'), await popup.inputValue('#euLawName'), await popup.inputValue('#euOj'), await popup.inputValue('#euLawPart'), await popup.inputValue('#euShort'), await popup.inputValue('#lawTitle')],
+    [true, name, '[2008] OJ L177/6', 'art 6', 'Rome I', '']);
+  assert.match(await popup.textContent('#notice'), /^Moved to EU legislation/);
+  assert.equal(await focused(popup), 'euLawName');
+  for (const id of ['#lawTitle', '#ecli', '#citation', '#caseName']) assert.equal(await popup.isVisible(id), false, id);
+  assert.equal(await popup.textContent('#preview'), name + ' [2008] OJ L177/6, art 6 (‘Rome I’)');
+  if (process.env.SHOT_EULAW) await popup.screenshot({ path: process.env.SHOT_EULAW, fullPage: true });
+  await popup.click('#short summary');
+  assert.equal(await popup.textContent('#short .short-preview'), 'Rome I, art 6');
+  assert.equal(await popup.locator('#short .short-preview i').count(), 0);
+  await popup.click('#short .short-copy');
+  await says(popup, /^Copied the short form/);
+  await popup.fill('#euOj', '[2003] OJ L177/6');
+  assert.match(await popup.textContent('#ukCheck'), /Check both/);
+  await popup.fill('#euOj', '');
+  assert.match(await popup.textContent('#missing'), /Official Journal reference/);
+  await popup.fill('#euOj', '[2008] OJ L177/6');
+  await popup.fill('#matter', 'Smith');
+  await popup.click('#save');
+  await says(popup, /^Saved/);
+  const [c] = await stored(popup);
+  assert.deepEqual([c.type, c.euLawName, c.euOj, c.euLawPart, c.euShort, c.caseName, c.lawTitle], ['eulaw', name, '[2008] OJ L177/6', 'art 6', 'Rome I', undefined, undefined]);
+  const li = `li[data-id="${c.id}"]`;
+  await list.waitForSelector(li);
+  await list.bringToFront();
+  await list.click(li + ' [data-action="short form"]');
+  assert.equal(await list.textContent(li + ' .short-preview'), 'Rome I, art 6');
+  await list.click(li + ' .short-copy');
+  await says(list, /^Copied the short form/);
+  const copied = await clipboard(list);
+  assert.equal(copied.text, 'Rome I, art 6');
+  assert.doesNotMatch(copied.html, /<i>/);
+  await list.click(li + ' [data-action=edit]');
+  await list.fill('.editor [name=euLawName]', 'Council Directive 60/2002/EC of 27 June 2002 on swine fever [2002] OJ L192/27');
+  await list.press('.editor [name=euLawName]', 'Tab');
+  assert.equal(await list.textContent('.editor .preview'), 'Council Directive 2002/60/EC of 27 June 2002 on swine fever [2002] OJ L192/27');
+  await list.press('.editor [name=euOj]', 'Enter');
+  await says(list, /^Changes saved/);
+  await list.selectOption('#matterFilter', 'm:Smith');
+  const { rows } = await csv(list, '#export');
+  assert.match(rows[1], /"Council Directive 2002\/60\/EC of 27 June 2002 on swine fever","\[2002\] OJ L192\/27",.*"EU legislation \(OSCOLA\)"$/);
+}));
+
 test('an LII subpart page gives the title only', { skip, timeout: 90000 }, () => withList(
   [old(1)], async ({ popup }) => {
     await popupOn(popup, 'lii-cfr-subpart.html', 'https://www.law.cornell.edu/cfr/text/40/part-60/subpart-A');
@@ -1222,7 +1272,7 @@ const faint = (page) => page.evaluate(COLORS).then(() => page.evaluate(() => {
   return out;
 }));
 
-const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber' };
+const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber', eulaw: 'euLawName' };
 
 test('the popup by keyboard: every type of source, each stop named, with a ring you can see and readable text', { skip, timeout: 90000 }, () => withList([old(2, { matter: 'Smith' }), old(1)], async ({ popup }) => {
   await popup.focus('[name=type]:checked');

@@ -475,7 +475,7 @@
   // there were only statutes. No type means a case: captures saved before
   // statutes were added have none.
   const CODES = { statute: 'U.S.C.', regulation: 'C.F.R.' };
-  // Types 'ukcase', 'uklaw' (an Act or a statutory instrument) and 'eucase' (EU or Strasbourg) are in OSCOLA style, drafted by oscola.js. (The
+  // Types 'ukcase', 'uklaw' (an Act or a statutory instrument), 'eucase' (EU or Strasbourg) and 'eulaw' (EU legislation) are in OSCOLA style, drafted by oscola.js. (The
   // bookmarklet has this file alone; it never sees one.)
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
   // Type 'statelaw' is a state statute, drafted by states.js; its section, section name and year use the same fields.
@@ -486,7 +486,8 @@
   function isStateLaw(capture) { return !!capture && capture.type === 'statelaw'; }
   function isUkLaw(capture) { return !!capture && capture.type === 'uklaw'; }
   function isEuCase(capture) { return !!capture && capture.type === 'eucase'; }
-  function isOscola(capture) { return isUkLaw(capture) || isEuCase(capture) || (!!capture && capture.type === 'ukcase'); }
+  function isEuLaw(capture) { return !!capture && capture.type === 'eulaw'; }
+  function isOscola(capture) { return isUkLaw(capture) || isEuLaw(capture) || isEuCase(capture) || (!!capture && capture.type === 'ukcase'); }
 
   // Any US statute or regulation, federal or state, the Federal Register included.
   function isCode(capture) { return isStateLaw(capture) || isFedReg(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
@@ -625,7 +626,7 @@
   }
 
   // What to call a capture in a message.
-  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : squish(capture.caseName); }
+  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : isEuLaw(capture) ? (Oscola.euLawShort(capture) || {}).name || Oscola.euLawName(capture.euLawName, capture.euOj) : squish(capture.caseName); }
 
   function bluebook(capture) {
     if (isOscola(capture)) return Oscola.citation(capture);
@@ -668,9 +669,10 @@
     }
     if (isOscola(capture)) {
       const law = isUkLaw(capture);
+      const euLaw = isEuLaw(capture);
       const eu = isEuCase(capture);
-      return [capture.timestamp, law ? Oscola.lawName(capture) : capture.caseName, Oscola.citationColumn(capture), '', eu ? Oscola.euCourtName(capture) : capture.ukCourt, eu ? capture.euDate : capture.ukDate, matterLabel(capture.matter, capture.section),
-        capture.url, bluebook(capture), '', capture.quote, Oscola.pinpointColumn(capture), law ? 'UK legislation (OSCOLA)' : eu ? 'EU or Strasbourg case (OSCOLA)' : 'UK case (OSCOLA)'].map((v) => (v == null ? '' : String(v)));
+      return [capture.timestamp, law ? Oscola.lawName(capture) : euLaw ? Oscola.euLawName(capture.euLawName, capture.euOj) : capture.caseName, Oscola.citationColumn(capture), '', eu ? Oscola.euCourtName(capture) : capture.ukCourt, eu ? capture.euDate : capture.ukDate, matterLabel(capture.matter, capture.section),
+        capture.url, bluebook(capture), '', capture.quote, Oscola.pinpointColumn(capture), law ? 'UK legislation (OSCOLA)' : euLaw ? 'EU legislation (OSCOLA)' : eu ? 'EU or Strasbourg case (OSCOLA)' : 'UK case (OSCOLA)'].map((v) => (v == null ? '' : String(v)));
     }
     const code = isCode(capture);
     return [capture.timestamp, code ? capture.sectionName : capture.caseName, code ? codeCitation(capture) : capture.citation, capture.regionalCitation, capture.court,
@@ -694,7 +696,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isStateLaw, isFedReg, isUkLaw, isEuCase, isOscola, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
+    isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;
