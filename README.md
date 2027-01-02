@@ -378,7 +378,7 @@ For a federal or state statute or a regulation, column B is the section name, co
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 
-The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula.
+The CSV export uses these columns. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never runs it as a formula, and so does one of those signs right after a semicolon, where Excel in some countries starts a new cell. A cell longer than 32,000 characters is cut, because Excel can't hold more.
 
 The Bluebook-style string cites a state case to its regional reporter with the court, as in *Tarasoff v. Regents of Univ. of Cal.*, 551 P.2d 334 (Cal. 1976), and abbreviates the case name by the Bluebook's Table T6 (and T10 for place names). It leaves the court out when the reporter already names it (384 U.S. 436 (1966)). The Bluebook-style string is a draft for you to check. It is not a substitute for checking the citation against *The Bluebook*.
 

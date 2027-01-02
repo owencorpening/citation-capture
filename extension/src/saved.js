@@ -3,22 +3,92 @@
 // lock, so two open windows can't overwrite each other.
 (function (root) {
   'use strict';
-  const { squish, bluebook, bluebookCaseName, isCode, styleOf, toCsv } = root.CitationFormat;
+  const { squish, clean, bluebook, bluebookCaseName, isCode, styleOf, toCsv } = root.CitationFormat;
   const MAX_KEPT = 500;
 
+  const DAMAGED = 'damagedCaptures'; // entries that couldn't be read, or not whole, as they were
+
+  // What can be read of a stored list: { captures, damaged }. An entry that
+  // isn't a capture goes in damaged, and so does a copy of one with a part that
+  // isn't text; the rest of that one is still a capture. Each capture gets an
+  // ID of its own, the same one each time, so that deleting one never deletes two.
+  function repair(stored) {
+    const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    const isCapture = (v) => isObject(v) && Object.entries(v).some(([k, x]) =>
+      !['id', 'type', 'timestamp', 'synced', 'matter', 'section', 'url'].includes(k) && ['string', 'number'].includes(typeof x) && squish(clean(x)));
+    const list = Array.isArray(stored) ? stored : stored == null ? [] : isObject(stored) && !isCapture(stored) ? Object.values(stored) : [stored];
+    const captures = [], damaged = [], ids = new Set();
+    list.forEach((entry) => {
+      if (!isCapture(entry)) { damaged.push(entry); return; }
+      let whole = true;
+      const c = {};
+      Object.entries(entry).forEach(([k, v]) => {
+        if (k === 'synced') c.synced = v === true;
+        else if (typeof v === 'string' || typeof v === 'number') c[k] = k === 'id' ? String(v) : clean(v);
+        else if (v != null) whole = false;
+      });
+      if (!whole) damaged.push(entry);
+      if (!c.id || ids.has(c.id)) {
+        const base = (c.id || 'no-id') + '-' + hash(JSON.stringify(entry));
+        let n = 1;
+        do { c.id = base + '-' + n++; } while (ids.has(c.id));
+      }
+      ids.add(c.id);
+      captures.push(c);
+    });
+    return { captures, damaged };
+  }
+
+  function hash(s) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
   async function load() {
-    const { captures } = await chrome.storage.local.get('captures');
-    return captures || [];
+    return repair((await chrome.storage.local.get('captures')).captures).captures;
+  }
+
+  // Every damaged entry, the ones still in the list included.
+  async function loadDamaged() {
+    const stored = await chrome.storage.local.get(['captures', DAMAGED]);
+    return [].concat(stored[DAMAGED] || [], repair(stored.captures).damaged);
+  }
+
+  // Empties the list. The damaged entries go too: "clear" means all of it.
+  function clear() {
+    return navigator.locks.request('sectionmark-captures', async () => {
+      await chrome.storage.local.set({ captures: [] });
+      await chrome.storage.local.remove(DAMAGED);
+      return [];
+    });
+  }
+
+  // Forgets the damaged entries; what could be read of them stays in the list.
+  function forgetDamaged() {
+    return navigator.locks.request('sectionmark-captures', async () => {
+      await chrome.storage.local.set({ captures: await load() });
+      await chrome.storage.local.remove(DAMAGED);
+    });
+  }
+
+  // Why the list couldn't be changed, for the user. e: what change() threw.
+  function whyNot(e) {
+    return /quota/i.test(String(e && e.message))
+      ? 'the browser\u2019s storage for Sectionmark is full. Export CSV, then delete captures you don\u2019t need in the full list.'
+      : 'the browser couldn\u2019t change your saved list. Nothing in it was lost. Try again, or restart the browser.';
   }
 
   // fn gets the stored list (newest first) and returns the new one, or
-  // undefined to change nothing. Resolves to the list as it then is.
+  // undefined to change nothing. Resolves to the list as it then is, or throws
+  // when the browser can't store it, and then the old list is still there.
   function change(fn) {
     return navigator.locks.request('sectionmark-captures', async () => {
-      const now = await load();
+      const stored = await chrome.storage.local.get(['captures', DAMAGED]);
+      const { captures: now, damaged } = repair(stored.captures);
       const next = fn(now);
       if (!next) return now;
-      await chrome.storage.local.set({ captures: next });
+      await chrome.storage.local.set({ captures: next, ...(damaged.length && { [DAMAGED]: [].concat(stored[DAMAGED] || [], damaged) }) });
       return next;
     });
   }
@@ -30,7 +100,7 @@
   // fn runs when any window changes the saved captures, this one included.
   function onChange(fn) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes.captures) fn(changes.captures.newValue || []);
+      if (area === 'local' && changes.captures) fn(repair(changes.captures.newValue).captures);
     });
   }
 
@@ -39,12 +109,17 @@
     return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate()) + ' ' + p(date.getHours()) + ':' + p(date.getMinutes());
   }
 
-  // Saves the captures as a CSV file, oldest first. label goes in its name.
+  // Saves the captures as a CSV file, oldest first. label goes in its name. The
+  // mark at the start tells Excel that it is UTF-8; without it, § shows as Â§.
   function download(captures, label) {
+    saveFile('\ufeff' + toCsv(captures.slice().reverse()), 'text/csv', label, '.csv');
+  }
+
+  function saveFile(content, type, label, ending) {
     const slug = String(label || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([toCsv(captures.slice().reverse())], { type: 'text/csv' }));
-    a.download = ['sectionmark', slug, stamp(new Date()).slice(0, 10)].filter(Boolean).join('-') + '.csv';
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = ['sectionmark', slug, stamp(new Date()).slice(0, 10)].filter(Boolean).join('-') + ending;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -134,5 +209,5 @@
     return { html: html.join(''), text: text.join('\n') };
   }
 
-  root.SavedCaptures = { MAX_KEPT, load, change, markSynced, onChange, stamp, download, citationParts, citationNodes, inMatter, matters, copyOne, copyShort, copyList, put, putShort };
+  root.SavedCaptures = { MAX_KEPT, repair, load, loadDamaged, forgetDamaged, clear, whyNot, saveFile, change, markSynced, onChange, stamp, download, citationParts, citationNodes, inMatter, matters, copyOne, copyShort, copyList, put, putShort };
 })(globalThis);

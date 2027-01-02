@@ -155,12 +155,14 @@
     if (editing) return say('Save or cancel your edit first.');
     const at = shown().findIndex((c) => c.id === id);
     let gone = null;
-    captures = await Saved.change((list) => {
-      const i = list.findIndex((c) => c.id === id);
-      if (i < 0) return undefined;
-      gone = { capture: list[i], after: i ? list[i - 1].id : null };
-      return list.filter((c) => c.id !== id);
-    });
+    try {
+      captures = await Saved.change((list) => {
+        const i = list.findIndex((c) => c.id === id);
+        if (i < 0) return undefined;
+        gone = { capture: list[i], after: i ? list[i - 1].id : null };
+        return list.filter((c) => c.id !== id);
+      });
+    } catch (e) { return say('Not deleted: ' + Saved.whyNot(e)); }
     render();
     if (!gone) return say('That capture was already deleted in another window.');
     deleted = gone;
@@ -178,13 +180,15 @@
     const back = deleted;
     if (!back) return;
     deleted = null;
-    captures = await Saved.change((list) => {
-      if (list.some((c) => c.id === back.capture.id)) return undefined;
-      const at = back.after === null ? list.findIndex((c) => c.timestamp <= back.capture.timestamp) : list.findIndex((c) => c.id === back.after) + 1;
-      const next = list.slice();
-      next.splice(at < 0 ? next.length : at, 0, back.capture);
-      return next;
-    });
+    try {
+      captures = await Saved.change((list) => {
+        if (list.some((c) => c.id === back.capture.id)) return undefined;
+        const at = back.after === null ? list.findIndex((c) => c.timestamp <= back.capture.timestamp) : list.findIndex((c) => c.id === back.after) + 1;
+        const next = list.slice();
+        next.splice(at < 0 ? next.length : at, 0, back.capture);
+        return next;
+      });
+    } catch (e) { deleted = back; return say('Not restored: ' + Saved.whyNot(e)); } // Undo can be pressed again
     $('undo').hidden = true;
     render();
     focusOn(back.capture.id, 'delete');
@@ -243,7 +247,7 @@
 
   function values(form) {
     const v = { type: editing.type };
-    editing.fields.forEach((f) => { const s = form.elements[f].value.trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
+    editing.fields.forEach((f) => { const s = F.clean(form.elements[f].value).trim(); v[f] = TIDY[f] ? TIDY[f](s) : s; });
     return F.isCode(v) ? Object.assign(v, F.tidyCode(v)) : v;
   }
 
@@ -286,15 +290,17 @@
     if (type !== 'case' && v.type !== original.type) mine.push('type');
     let found = null;
     let clash = [];
-    captures = await Saved.change((list) => {
-      found = list.find((c) => c.id === id);
-      if (!found) return undefined;
-      clash = mine.filter((f) => (found[f] || '') !== original[f] && (found[f] || '') !== v[f]);
-      if (clash.length || !mine.length) return undefined;
-      const next = { ...found };
-      mine.forEach((f) => { next[f] = v[f]; });
-      return list.map((c) => (c.id === id ? next : c));
-    });
+    try {
+      captures = await Saved.change((list) => {
+        found = list.find((c) => c.id === id);
+        if (!found) return undefined;
+        clash = mine.filter((f) => (found[f] || '') !== original[f] && (found[f] || '') !== v[f]);
+        if (clash.length || !mine.length) return undefined;
+        const next = { ...found };
+        mine.forEach((f) => { next[f] = v[f]; });
+        return list.map((c) => (c.id === id ? next : c));
+      });
+    } catch (e) { return complain('Not saved: ' + Saved.whyNot(e)); }
     if (!found) return complain('This capture was deleted in another window, so there is nothing to change. Copy what you need, then Cancel.');
     if (clash.length) {
       const theirs = clash.map((f) => '"' + (found[f] || 'blank') + '"').join(', ');
@@ -305,8 +311,31 @@
     say(!mine.length ? 'Nothing was changed.' : 'Changes saved.' + (found.synced ? ' The row in your Google Sheet was not changed.' : ''));
   }
 
+  // --- damaged entries ---
+  async function renderDamaged() {
+    const n = (await Saved.loadDamaged()).length;
+    $('damagedText').textContent = n ? n + (n === 1 ? ' saved entry is' : ' saved entries are') + ' damaged. What could be read is in the list below, so check it. ' +
+      'The damaged data is kept apart and isn\u2019t in the CSV. Save it as a file if you want someone to look at it.' : '';
+    $('damaged').hidden = !n;
+  }
+
+  async function onForget() {
+    try { await Saved.forgetDamaged(); } catch (e) { return say('Not removed: ' + Saved.whyNot(e)); }
+    await renderDamaged();
+    $('matterFilter').focus();
+    say('The damaged data is gone. The list is unchanged.');
+  }
+
   async function init() {
-    captures = await Saved.load();
+    try {
+      captures = await Saved.load();
+      await renderDamaged();
+    } catch (e) {
+      say('Your saved list can\u2019t be opened. Nothing in it was changed. Reload this page, or restart the browser.');
+      return;
+    }
+    $('damagedSave').addEventListener('click', async () => Saved.saveFile(JSON.stringify(await Saved.loadDamaged(), null, 2), 'application/json', 'damaged', '.json'));
+    $('damagedForget').addEventListener('click', onForget);
     $('matterFilter').addEventListener('change', () => {
       say('');
       if (editing) { closeEditor(); $('matterFilter').focus(); say('Your edit was closed without saving.'); } else render();
