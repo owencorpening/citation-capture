@@ -1,8 +1,8 @@
-// State statutes, typed by the user: twenty-seven states and D.C., and the draft citation.
+// State statutes, typed by the user: forty-three states and D.C., and the draft citation.
 // Nothing here reads a page or contacts a site.
 //
 // A state is here only if two public sources, both read Dec 25, 2026 (Dec 27 for the
-// eighteen added then), give its code the same name:
+// eighteen added then, Jan 1, 2027 for the sixteen after them), give its code the same name:
 //   LII: Peter W. Martin, Introduction to Basic Legal Citation (Cornell LII, 2026),
 //     § 3-320, law.cornell.edu/citation/3-300 (whole book: /citation/basic-legal-citation.pdf)
 //   Indigo Book, 2d ed., Table T3, indigobook.github.io/versions/indigobook-2.0.html
@@ -14,7 +14,10 @@
 // Left out: Illinois (LII has "810 Ill. Comp. Stat. § 5/1-101", Indigo no "§") and
 // New Jersey (LII puts N.J. Rev. Stat. first, Indigo N.J. Stat. Ann.); Arizona for the
 // same reason (LII Ariz. Rev. Stat., Indigo Ariz. Rev. Stat. Ann.; azleg.gov has the
-// plain name but says the official version is Thomson Reuters's).
+// plain name but says the official version is Thomson Reuters's). Also, read Jan 1, 2027:
+// Arkansas (LII starts from Ark. Code, Indigo has only Ark. Code Ann.), Delaware (Del. Code
+// tit. 6, Del. Code Ann. tit. 6), Idaho (Idaho Code Ann., Idaho Code) and New Mexico
+// (N.M. Stat., N.M. Stat. Ann.).
 // The seven added Dec 27, 2026, and what each state's own site calls its code that day:
 //   CO  Colorado Revised Statutes (C.R.S.): leg.colorado.gov/laws/colorado-revised-statutes
 //   IN  Ind. Code § 34-1-1-1, then I.C.: Appellate Rule 22(B), rules.incourts.gov/Content/appellate/rule22/current.htm
@@ -38,6 +41,26 @@
 // both sources; without it, the draft follows LII's § 2-335.
 //   WA  Revised Code of Washington (RCW): app.leg.wa.gov/rcw, and the courts' style sheet,
 //       courts.wa.gov/court_rules/pdf/GR/GA_GR_14_Appendix.pdf
+// The sixteen added Jan 1, 2027, in the same way:
+//   AK  Alaska Statutes: akleg.gov/basis/statutes.asp
+//   HI  Hawaii Revised Statutes (HRS): cca.hawaii.gov/hrs (the legislature's site refused the visit)
+//   IA  Iowa Code: legis.iowa.gov/law/iowaCode
+//   KS  K.S.A.: ksrevisor.gov/statutes/chapters/ch21/021_054_0002.html, and 8-1,130a for the comma
+//   ME  Maine Revised Statutes: legislature.maine.gov/statutes/17-A/title17-Asec201.html
+//   MS  Mississippi Code of 1972: as bills amend it, billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0001IN.htm
+//   MT  Montana Code Annotated (MCA): archive.legmt.gov/bills/mca/title_0450/chapter_0050/part_0010/section_0020/0450-0050-0010-0020.html
+//   NE  Nebraska Revised Statutes: nebraskalegislature.gov/laws/statutes.php?statute=60-6,196
+//   NV  Nevada Revised Statutes (NRS): leg.state.nv.us/nrs
+//   NH  New Hampshire Statutes (RSA): gc.nh.gov/rsa/html/LXII/630/630-1-a.htm
+//   ND  North Dakota Century Code: ndlegis.gov/general-information/north-dakota-century-code
+//   RI  R.I. Gen. Laws § 11-23-1, without the title in front: webserver.rilegislature.gov/Statutes/TITLE11/11-23/11-23-1.htm
+//   SD  South Dakota Codified Laws (SDCL): § 2-16-18, sdlegislature.gov/Statutes/2-16-18
+//   VT  Vermont Statutes Annotated (V.S.A.): 1 V.S.A. § 51, legislature.vermont.gov/statutes/section/01/001/00051
+//   WV  West Virginia Code: code.wvlegislature.gov/61-2-1
+//   WY  W.S., as bills write it: wyoleg.gov/2026/Introduced/HB0001.pdf
+// LII prints North Dakota's plain form as "Cent. Code", with no "N.D."; its West form has it, as
+// Indigo does. LII prints New Hampshire's section as "382-A: 1-101", the state without the space.
+// The publisher's form for Alaska is Indigo's alone. Maine has no publisher in either.
 (function (root) {
   'use strict';
   const squish = (s) => String(s == null ? '' : s).replace(/[\u200b\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim();
@@ -87,38 +110,54 @@
   // {} in a name is the subject, title or chapter. names: a publisher's own edition,
   // when its name is not the plain one. hyphens: section numbers have them, so
   // "5-701" is one section and a range needs "to" or "§§". No publishers: neither
-  // source names one.
+  // source names one. commas: section numbers can have one, as in "60-6,196".
   const STATES = {
     AL: { state: 'Alabama', form: 'Ala. Code', publishers: ['LexisNexis'], hyphens: true, example: ['', '13A-6-2(a)(1)'] },
+    AK: { state: 'Alaska', form: 'Alaska Stat.', publishers: ['West'], names: { West: 'Alaska Stat. Ann.' }, example: ['', '11.41.100(a)(1)'] },
     CA: { state: 'California', part: 'subject code', subjects: list(CA), form: 'Cal. {} Code', publishers: ['West', 'Deering'], example: ['Penal', '187(a)'] },
     CO: { state: 'Colorado', form: 'Colo. Rev. Stat.', publishers: ['West'], names: { West: 'Colo. Rev. Stat. Ann.' }, hyphens: true, example: ['', '18-3-102(1)(a)'] },
     CT: { state: 'Connecticut', form: 'Conn. Gen. Stat.', publishers: ['West'], names: { West: 'Conn. Gen. Stat. Ann.' }, hyphens: true, example: ['', '53a-54a(a)'] },
     DC: { state: 'District of Columbia', form: 'D.C. Code', publishers: ['West'], names: { West: 'D.C. Code Ann.' }, hyphens: true, example: ['', '22-2101'] },
     FL: { state: 'Florida', form: 'Fla. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Fla. Stat. Ann.', LexisNexis: 'Fla. Stat. Ann.' }, example: ['', '90.506'] },
     GA: { state: 'Georgia', form: 'Ga. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '51-3-22'] },
+    HI: { state: 'Hawaii', form: 'Haw. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Haw. Rev. Stat. Ann.', LexisNexis: 'Haw. Rev. Stat. Ann.' }, hyphens: true, example: ['', '707-701.5(1)'] },
     IN: { state: 'Indiana', form: 'Ind. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ind. Code Ann.', LexisNexis: 'Ind. Code Ann.' }, hyphens: true, example: ['', '35-42-1-1(1)'] },
+    IA: { state: 'Iowa', form: 'Iowa Code', publishers: ['West'], names: { West: 'Iowa Code Ann.' }, example: ['', '707.2(1)(a)'] },
+    KS: { state: 'Kansas', form: 'Kan. Stat. Ann.', publishers: ['West'], hyphens: true, commas: true, example: ['', '21-5402(a)(1)'] },
     KY: { state: 'Kentucky', form: 'Ky. Rev. Stat. Ann.', publishers: ['West', 'LexisNexis'], example: ['', '507.020(1)(a)'] },
     LA: { state: 'Louisiana', form: 'La. Stat. Ann.', publishers: [], hyphens: true, example: ['', '14:30(A)(1)'] },
+    ME: { state: 'Maine', part: 'title', form: 'Me. Stat. tit. {},', publishers: [], hyphens: true, example: ['17-A', '201(1)(A)'] },
     MD: { state: 'Maryland', part: 'article', subjects: list(MD), form: 'Md. Code, {}', publishers: ['West', 'LexisNexis'],
       names: { West: 'Md. Code Ann., {}', LexisNexis: 'Md. Code Ann., {}' }, hyphens: true, example: ['Criminal Law', '2-201(a)'] },
     MA: { state: 'Massachusetts', part: 'chapter', form: 'Mass. Gen. Laws ch. {},', publishers: ['West', 'LexisNexis'],
       names: { West: 'Mass. Gen. Laws Ann. ch. {},', LexisNexis: 'Mass. Ann. Laws ch. {},' }, hyphens: true, example: ['93A', '9(1)'] },
     MI: { state: 'Michigan', form: 'Mich. Comp. Laws', publishers: ['West', 'LexisNexis'], names: { West: 'Mich. Comp. Laws Ann.', LexisNexis: 'Mich. Comp. Laws Serv.' }, example: ['', '440.1101'] },
     MN: { state: 'Minnesota', form: 'Minn. Stat.', publishers: ['West'], names: { West: 'Minn. Stat. Ann.' }, example: ['', '609.185(a)(1)'] },
+    MS: { state: 'Mississippi', form: 'Miss. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '97-3-19(1)(a)'] },
     MO: { state: 'Missouri', form: 'Mo. Rev. Stat.', publishers: ['West'], names: { West: 'Mo. Ann. Stat.' }, hyphens: true, example: ['', '565.020'] },
+    MT: { state: 'Montana', form: 'Mont. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '45-5-102(1)(a)'] },
+    NE: { state: 'Nebraska', form: 'Neb. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Neb. Rev. Stat. Ann.', LexisNexis: 'Neb. Rev. Stat. Ann.' }, hyphens: true, commas: true, example: ['', '28-303(1)'] },
+    NV: { state: 'Nevada', form: 'Nev. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Nev. Rev. Stat. Ann.', LexisNexis: 'Nev. Rev. Stat. Ann.' }, example: ['', '200.030(1)(a)'] },
+    NH: { state: 'New Hampshire', form: 'N.H. Rev. Stat. Ann.', publishers: ['LexisNexis'], hyphens: true, example: ['', '630:1-a, I(a)'] },
     NY: { state: 'New York', part: 'subject law', subjects: list(NY), form: 'N.Y. {} Law', publishers: ['McKinney', 'Consol.', 'LexisNexis'], hyphens: true, example: ['Penal', '125.25(1)'] },
     NC: { state: 'North Carolina', form: 'N.C. Gen. Stat.', publishers: ['West'], names: { West: 'N.C. Gen. Stat. Ann.' }, hyphens: true, example: ['', '14-415.1(a)'] },
+    ND: { state: 'North Dakota', form: 'N.D. Cent. Code', publishers: ['West'], names: { West: 'N.D. Cent. Code Ann.' }, hyphens: true, example: ['', '12.1-16-01(1)(a)'] },
     OH: { state: 'Ohio', form: 'Ohio Rev. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ohio Rev. Code Ann.', LexisNexis: 'Ohio Rev. Code Ann.' }, example: ['', '2927.27'] },
     OK: { state: 'Oklahoma', part: 'title', form: 'Okla. Stat. tit. {},', publishers: ['West'], names: { West: 'Okla. Stat. Ann. tit. {},' }, hyphens: true, example: ['21', '701.7(A)'] },
     OR: { state: 'Oregon', form: 'Or. Rev. Stat.', publishers: ['West'], names: { West: 'Or. Rev. Stat. Ann.' }, example: ['', '163.115(1)(a)'] },
     PA: { state: 'Pennsylvania', part: 'title', form: '{} Pa. Cons. Stat.', publishers: ['West'], names: { West: '{} Pa. Stat. and Cons. Stat. Ann.' }, example: ['18', '2502(a)'] },
+    RI: { state: 'Rhode Island', part: 'title', form: '{} R.I. Gen. Laws', publishers: ['West'], names: { West: '{} R.I. Gen. Laws Ann.' }, hyphens: true, example: ['11', '11-23-1'] },
     SC: { state: 'South Carolina', form: 'S.C. Code Ann.', publishers: [], hyphens: true, example: ['', '16-3-20(A)'] },
+    SD: { state: 'South Dakota', form: 'S.D. Codified Laws', publishers: [], hyphens: true, example: ['', '22-16-4(1)'] },
     TN: { state: 'Tennessee', form: 'Tenn. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '39-13-202(a)'] },
     TX: { state: 'Texas', part: 'subject code', subjects: list(TX), form: 'Tex. {} Code', publishers: ['West'], names: { West: 'Tex. {} Code Ann.' }, example: ['Penal', '19.02(b)(1)'] },
     UT: { state: 'Utah', form: 'Utah Code', publishers: ['West', 'LexisNexis'], names: { West: 'Utah Code Ann.', LexisNexis: 'Utah Code Ann.' }, hyphens: true, example: ['', '76-5-202(2)(a)'] },
+    VT: { state: 'Vermont', part: 'title', form: 'Vt. Stat. Ann. tit. {},', publishers: ['West'], hyphens: true, example: ['13', '1024(a)(1)'] },
     VA: { state: 'Virginia', form: 'Va. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '8.01-581.1'] },
     WA: { state: 'Washington', form: 'Wash. Rev. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Wash. Rev. Code Ann.', LexisNexis: 'Wash. Rev. Code Ann.' }, hyphens: true, example: ['', '9A.32.030(1)(a)'] },
+    WV: { state: 'West Virginia', form: 'W. Va. Code', publishers: ['West', 'LexisNexis'], names: { West: 'W. Va. Code Ann.', LexisNexis: 'W. Va. Code Ann.' }, hyphens: true, example: ['', '61-2-9(a)'] },
     WI: { state: 'Wisconsin', form: 'Wis. Stat.', publishers: ['West'], names: { West: 'Wis. Stat. Ann.' }, example: ['', '940.01(1)(a)'] },
+    WY: { state: 'Wyoming', form: 'Wyo. Stat. Ann.', publishers: ['West'], hyphens: true, example: ['', '6-2-101(a)'] },
   };
   // Two with a form of their own (Indigo Book, T3): N.Y. C.P.L.R. 3211 has no "Law" or
   // "§", and the Texas Code of Criminal Procedure has articles.
@@ -185,6 +224,27 @@
     ['OR', '(?:Or(?:egon)?\\b' + SP + 'Rev\\b' + SP + 'Stat\\b|O\\.?\\s*R\\.?\\s*S\\b)()' + ANN],
     ['SC', 'S\\.?\\s*C\\.?\\s*Code\\b()' + ANN],
     ['UT', '(?:Utah\\b' + SP + 'Code\\b|U\\.?\\s*C\\.?\\s*A\\b)()' + ANN],
+    ['AK', '(?:Alaska\\b' + SP + 'Stat(?:utes)?\\b|A\\.?\\s*S\\b(?=[^\\d]{0,4}\\d+\\.\\d+\\.\\d))()' + ANN],
+    ['HI', "(?:Haw(?:ai['\u02bb]?i)?\\b" + SP + 'Rev\\b' + SP + 'Stat\\b|H\\.?\\s*R\\.?\\s*S\\b)()' + ANN],
+    ['IA', 'Iowa\\b' + SP + 'Code\\b()' + ANN],
+    ['KS', '(?:Kan(?:sas)?\\b' + SP + 'Stat\\b|K\\.?\\s*S\\.?\\s*A\\b)()' + ANN],
+    ['ME', '(?:Me\\b|Maine\\b)' + SP + '(?:Rev\\b' + SP + ')?Stat\\b' + ANN + 'tit(?:le)?\\b' + SP + '(\\d+(?:-[a-z])?)\\b\\s*,?\\s*'],
+    ['ME', '(\\d+(?:-[a-z])?)\\s*M\\.?\\s*R\\.?\\s*S(?:\\.?\\s*A)?\\b' + SP],
+    ['MS', 'Miss(?:issippi)?\\b' + SP + 'Code\\b()' + ANN],
+    ['MT', 'Mont(?:ana)?\\b' + SP + 'Code\\b()' + ANN],
+    ['NE', 'Neb(?:raska)?\\b' + SP + 'Rev\\b' + SP + 'Stat\\b()' + ANN],
+    ['NV', '(?:Nev(?:ada)?\\b' + SP + 'Rev\\b' + SP + 'Stat\\b|N\\.?\\s*R\\.?\\s*S\\b)()' + ANN],
+    // Only New Hampshire's RSA numbers have a colon.
+    ['NH', '(?:N\\.?\\s*H\\b' + SP + 'Rev\\b' + SP + 'Stat\\b|(?:N\\.?\\s*H\\b' + SP + ')?R\\.?\\s*S\\.?\\s*A\\b(?=[^\\d]{0,4}\\d+(?:-[a-z])?:))()' + ANN],
+    ['ND', '(?:N\\.?\\s*D\\b' + SP + 'Cent\\b' + SP + 'Code\\b|N\\.?\\s*D\\.?\\s*C\\.?\\s*C\\b)()' + ANN],
+    ['RI', '(\\d+(?:\\.\\d+)?[a-z]?)?\\s*R\\.?\\s*I\\b' + SP + 'Gen\\b' + SP + 'Laws\\b' + ANN + '(?:1956\\b[\\s,]*)?'],
+    // 1956 is in the name of Rhode Island's laws, whatever year is cited.
+    ['RI', 'G\\.?\\s*L\\.?\\s*1956\\b()[\\s,]*'],
+    ['SD', '(?:S\\.?\\s*D\\b' + SP + 'Codified\\b' + SP + 'Laws\\b|S\\.?\\s*D\\.?\\s*C\\.?\\s*L\\b)()' + ANN],
+    ['VT', 'Vt\\b' + SP + 'Stat\\b' + ANN + 'tit(?:le)?\\b' + SP + '(\\d+[a-z]?)\\b\\s*,?\\s*'],
+    ['VT', '(\\d+[a-z]?)\\s*V\\.?\\s*S\\.?\\s*A\\b' + SP],
+    ['WV', 'W(?:est)?\\b' + SP + '(?:Va|Virginia)\\b' + SP + 'Code\\b()' + ANN],
+    ['WY', '(?:Wyo(?:ming)?\\b' + SP + 'Stat\\b|W\\.?\\s*S\\b(?=[^\\d]{0,4}\\d[\\d.]*-\\d+-\\d))()' + ANN],
     ['WI', 'Wis(?:consin)?\\b' + SP + 'Stat\\b()' + ANN],
   ].map(([state, start]) => [state, new RegExp('^' + start + '((?:§|sec|arts?\\b)?.*\\d.*)$', 'i')]);
   const MARK = /^(?:§\s*§|§|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i;
@@ -195,10 +255,13 @@
     for (const [state, pattern] of PASTED) {
       const m = s.match(pattern);
       if (!m || !/^\d/.test(m[2].replace(MARK, ''))) continue;
-      const out = { state, codeSubject: m[1], codeSection: m[2], codePublisher: '', codeYear: '' };
+      const out = { state, codeSubject: m[1] || '', codeSection: m[2], codePublisher: '', codeYear: '' };
       // The year before the section, as in "21 O.S. 2021, § 701.7".
       const early = m[2].match(/^((?:18|19|20)\d\d)[\s,]+((?:§|sec).*)$/i);
       if (early) return Object.assign(out, { codeSection: early[2], codeYear: early[1] });
+      // Kansas's supplement: "K.S.A. 2025 Supp. 21-5402".
+      const supp = m[2].match(/^((?:19|20)\d\d\s+Supp\b\.?)[\s,]*((?:§\s*)?\d.*)$/i);
+      if (supp) return Object.assign(out, { codeSection: supp[2], codeYear: supp[1] });
       // "(West 2021)", "(West)" or "(2021)" at the end; "(a)" is a subsection.
       const end = m[2].match(/^(.*\S)\s*\((?:([a-z][a-z. ]*?)[ ,]*)?((?:18|19|20)\d\d)?\)\.?$/i);
       if (end && (end[3] || (end[2] && STATES[state].publishers.includes(publisherOf(state, end[2]))))) {
@@ -209,6 +272,8 @@
     return null;
   }
 
+  const titleIn = (section) => (section.match(/^(?:§§ )?(\d+(?:\.\d+)?[a-z]?)-/i) || ['', ''])[1].toUpperCase();
+
   // The typed boxes, tidied. A whole citation in the section box fills them all.
   function tidy(capture) {
     const whole = parse(capture.codeSection);
@@ -216,18 +281,24 @@
     const law = get(from.state);
     let part = squish(from.codeSubject).replace(/[\u2018\u2019]/g, "'");
     if (law && law.subjects) part = subjectOf(from.state, part) || part;
-    else if (law && law.part) part = part.replace(/^(?:titles?|tit\b\.?|chapters?|ch\b\.?|c\.)\s*/i, '').replace(/^(\d+)([a-z]{1,2})$/i, (_, n, l) => n + l.toUpperCase());
+    else if (law && law.part) part = part.replace(/^(?:titles?|tit\b\.?|chapters?|ch\b\.?|c\.)\s*/i, '').replace(/^([\d.]+-?)([a-z]{1,2})$/i, (_, n, l) => n + l.toUpperCase());
     const section = squish(from.codeSection).replace(/\u2013/g, '-').replace(/^§\s*§\s*/, '§§ ').replace(/^(?:§(?!§)|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i, '')
-      .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '');
+      .replace(/(\d[a-z]{0,2}|\))\s+(?=\([a-z0-9]{1,5}\))/gi, '$1').replace(/\.$/, '').replace(/^((?:§§ )?\d+(?:-[a-z])?:)\s+(?=\d)/i, '$1');
+    // Rhode Island's sections start with their title: 11-23-1 is in title 11.
+    if (from.state === 'RI' && !part) part = titleIn(section);
     return { type: 'statelaw', state: law ? from.state : '', codeSubject: law && !law.part ? '' : part, codeSection: section,
       codePublisher: publisherOf(from.state, from.codePublisher), codeYear: squish(from.codeYear).replace(/^\((.*)\)$/, '$1') };
   }
 
   // Two or more: "§§" typed, a list, "to", or a range of numbers where a hyphen isn't part of one.
-  function several(section, hyphens) {
-    if (/^§§/.test(section)) return true;
+  function several(typed, { hyphens, commas }) {
+    if (/^§§/.test(typed)) return true;
+    const section = commas ? typed.replace(/(-\d+),(?=\d{3}(?![\d-]))/g, '$1') : typed;
     if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^\d/.test(s)).length > 1) return true;
     const range = !hyphens && section.match(/^(\d+(?:\.\d+)?)[a-z]?-(\d+(?:\.\d+)?)[a-z]?$/i);
+    // "11.41.100-11.41.110" and "104A.2101-104A.2105": as many dots on both sides.
+    const dotted = !hyphens && !range && section.match(/^(\d+[a-z]?(?:\.\d+[a-z]?)+)-(\d+[a-z]?(?:\.\d+[a-z]?)+)$/i);
+    if (dotted) return dotted[1] !== dotted[2] && dotted[1].split('.').length === dotted[2].split('.').length;
     return !!range && Number(range[2]) > Number(range[1]) && range[1].includes('.') === range[2].includes('.');
   }
 
@@ -242,7 +313,7 @@
     const number = c.codeSection.replace(/^§§\s*/, '');
     const mark = own.form ? [own.one, own.more] : ['§ ', '§§ '];
     const paren = squish(c.codePublisher + ' ' + c.codeYear);
-    return [name, number && mark[several(c.codeSection, law.hyphens) ? 1 : 0] + number, paren && '(' + paren + ')'].filter(Boolean).join(' ');
+    return [name, number && mark[several(c.codeSection, law) ? 1 : 0] + number, paren && '(' + paren + ')'].filter(Boolean).join(' ');
   }
 
   // What the draft still needs.
@@ -250,7 +321,7 @@
     const c = tidy(capture);
     const law = get(c.state);
     if (!law) return ['state', !c.codeSection && 'section number'].filter(Boolean);
-    const ok = !law.part || (law.subjects ? subjectOf(c.state, c.codeSubject) : (c.state === 'PA' ? /^[1-9]\d?$/ : /^\d+[A-Z]{0,2}$/).test(c.codeSubject));
+    const ok = !law.part || (law.subjects ? subjectOf(c.state, c.codeSubject) : ({ PA: /^[1-9]\d?$/, ME: /^\d+(?:-[A-Z])?$/, RI: /^\d+(?:\.\d+)?[A-Z]?$/ }[c.state] || /^\d+[A-Z]{0,2}$/).test(c.codeSubject));
     const odd = /U\.?\s?S\.?\s?C|C\.?\s?F\.?\s?R|\b(?:Code|Stat|Laws?|Rev|Reg)\b/i;
     return [!ok && (law.part === 'title' || law.part === 'chapter' ? law.part + ' number' : law.part), (!/^(?:§§ )?\d/.test(c.codeSection) || odd.test(c.codeSection)) && 'section number'].filter(Boolean);
   }
@@ -266,6 +337,7 @@
       out.push('\u201c' + c.codeSubject + '\u201d isn\u2019t on Sectionmark\u2019s list for ' + law.state + '. Pick one from the list, or check how your court cites it.');
     }
     if (c.state === 'PA' && /^\d+$/.test(c.codeSubject) && Number(c.codeSubject) > 79) out.push('Pennsylvania\u2019s Consolidated Statutes have 79 titles.');
+    if (c.state === 'RI' && titleIn(c.codeSection) && titleIn(c.codeSection) !== c.codeSubject) out.push('Rhode Island\u2019s section numbers start with their title. This one is in title ' + titleIn(c.codeSection) + '.');
     if (c.codePublisher && !law.publishers.length) out.push('The guides give no publisher for ' + law.state + '. Check whether you need one.');
     else if (c.codePublisher && !law.publishers.includes(c.codePublisher)) out.push('For ' + law.state + ', Sectionmark knows ' + law.publishers.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' as publishers. Check this one.');
     if (c.codePublisher && !c.codeYear) out.push('With a publisher, guides also give the year of its edition.');
@@ -305,6 +377,22 @@
       VA: 'Virginia courts write Code § 8.01-581.1.',
       WA: 'Washington courts write RCW 9A.32.030, with no \u201c§\u201d.',
       WI: 'Wisconsin courts write Wis. Stat. § 940.01, often in capitals.',
+      AK: 'Alaska courts write AS 11.41.100, with no \u201c§\u201d.',
+      HI: 'Hawaii courts write HRS § 707-701, often after a longer form the first time.',
+      IA: 'Iowa courts write Iowa Code § 707.2, as here.',
+      KS: 'Kansas courts write K.S.A. 21-5402, with no \u201c§\u201d. A number can have a comma, as in 8-1,130a; put a space after the comma between two sections.',
+      ME: 'Maine courts write 17-A M.R.S. § 201.',
+      MS: 'The guides give no shorter form for Mississippi courts. Check their rules.',
+      MT: 'Montana courts put the section first: § 45-5-102, MCA.',
+      NE: 'This is for the Revised Statutes only, not Nebraska\u2019s Uniform Commercial Code, which has section numbers of its own. A number can have a comma, as in 60-6,196; put a space after the comma between two sections.',
+      NV: 'Nevada courts write NRS 200.030, with no \u201c§\u201d.',
+      NH: 'New Hampshire courts write RSA 630:1-a, with no \u201c§\u201d. A paragraph follows a comma: 630:1-a, I(a).',
+      ND: 'North Dakota courts write N.D.C.C. § 12.1-16-01.',
+      RI: 'The guides put the title in front, and the section number repeats it. Rhode Island courts write G.L. 1956 § 11-23-1.',
+      SD: 'South Dakota courts write SDCL 22-16-4, with no \u201c§\u201d.',
+      VT: 'This doesn\u2019t cover the appendices to titles, such as the one with town charters. Vermont courts write 13 V.S.A. § 2301.',
+      WV: 'The guides give no shorter form for West Virginia courts. Check their rules.',
+      WY: 'The Wyoming Legislature writes W.S. 6-2-101. Check how your court does.',
     }[state];
   }
 
