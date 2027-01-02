@@ -1,4 +1,4 @@
-// State statutes: forty-three states and D.C., typed or pasted, and the draft citation.
+// State statutes: the fifty states and D.C., typed or pasted, and the draft citation.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -105,10 +105,20 @@ test('each state, as Cornell LII gives it', () => {
     [['WV', '', '46-1-101', 'West', '2025'], 'W. Va. Code Ann. § 46-1-101 (West 2025).'],
     [['WY', '', '34.1-1-101'], 'Wyo. Stat. Ann. § 34.1-1-101.'],
     [['WY', '', '34.1-1-101', 'West', '2025'], 'Wyo. Stat. Ann. § 34.1-1-101 (West 2025).'],
+    [['AZ', '', '47-1101'], 'Ariz. Rev. Stat. § 47-1101.'],
+    [['AZ', '', '47-1101', 'LexisNexis', '2025'], 'Ariz. Rev. Stat. § 47-1101 (LexisNexis 2025).'],
+    [['AR', '', '4-1-101'], 'Ark. Code Ann. § 4-1-101.'],
+    [['AR', '', '4-1-101', 'West', '2025'], 'Ark. Code Ann. § 4-1-101 (West 2025).'],
+    [['DE', '6', '1-101'], 'Del. Code tit. 6, § 1-101.'],
+    [['DE', 'tit. 6', '1-101', 'West', '2025'], 'Del. Code Ann. tit. 6, § 1-101 (West 2025).'],
+    [['ID', '', '28-1-101', 'West', '2025'], 'Idaho Code Ann. § 28-1-101 (West 2025).'],
+    [['NJ', '', '12A:1-101', 'West', '2025'], 'N.J. Stat. Ann. § 12A:1-101 (West 2025).'],
+    [['NM', '', '55-1-101', 'LexisNexis', '2025'], 'N.M. Stat. Ann. § 55-1-101 (LexisNexis 2025).'],
+    [['NM', '', '55-1-101', 'West', '2025'], 'N.M. Stat. Ann. § 55-1-101 (West 2025).'],
     [['VA', '', '8.1-101'], 'Va. Code Ann. § 8.1-101.'],
     [['VA', '', '8.1-101', 'West', '2025'], 'Va. Code Ann. § 8.1-101 (West 2025).'],
   ]) { assert.equal(cite(...args), want); assert.deepEqual(F.missingParts(law(...args)), [], want); assert.equal(F.codeCheck(law(...args)), '', want); }
-  assert.equal(Object.keys(S.STATES).length, 44);
+  assert.equal(Object.keys(S.STATES).length, 51);
 });
 
 // The Indigo Book's own examples of these states (R17.2.1 to R17.3), typed, and pasted whole.
@@ -121,6 +131,30 @@ test('the Indigo Book\u2019s examples', () => {
   ]) { assert.equal(cite(...args), want); assert.equal(cite('', '', want), want); }
   assert.equal(cite('NY', 'Arts and Cultural Affairs', '60.03', 'McKinney', '2020'), 'N.Y. Arts & Cult. Aff. Law § 60.03 (McKinney 2020).');
   assert.equal(cite('', '', 'O.C.G.A. § 51-3-22 (2020).'), 'Ga. Code Ann. § 51-3-22 (2020).');
+});
+
+// Where the two guides differ, the state's own rule decides. The sources are in states.js.
+test('seven states where the guides differ: the state\u2019s own rule, and the popup says so', () => {
+  for (const [args, want, note] of [
+    [['AZ', '', '1-101'], 'Ariz. Rev. Stat. § 1-101.', /Arizona\u2019s own law/], // LII's form, not Indigo's "Ann."
+    [['AR', '', '1-2-113'], 'Ark. Code Ann. § 1-2-113.', /Supreme Court\u2019s style guide/], // Indigo's, not LII's "Ark. Code"
+    [['DE', '8', '145', '', '2021'], 'Del. Code tit. 8, § 145 (2021).', /Delaware\u2019s own law/], // LII's, and an example in Indigo
+    [['ID', '', '73-202'], 'Idaho Code § 73-202.', /Idaho\u2019s own law/], // Indigo's, not LII's "Ann."
+    [['IL', '810', '5/1-101'], '810 Ill. Comp. Stat. 5/1-101.', /style manual has none/], // Indigo's, not LII's "§"
+    [['IL', '810', '5/1-101', 'West', '2025'], '810 Ill. Comp. Stat. Ann. 5/1-101 (West 2025).', /style manual/],
+    [['NJ', '', '12A:1-101'], 'N.J. Stat. Ann. § 12A:1-101.', /court style manual/], // Indigo's, not LII's "N.J. Rev. Stat."
+    [['NM', '', '55-1-101'], 'N.M. Stat. Ann. § 55-1-101.', /Rule 23-112/], // Indigo's, not LII's "N.M. Stat."
+  ]) {
+    assert.equal(cite(...args), want);
+    assert.deepEqual(F.missingParts(law(...args)), [], want);
+    assert.match(S.note(args[0]), /^Guides differ on/);
+    assert.match(S.note(args[0]), note);
+  }
+  assert.deepEqual(F.missingParts(law('IL', '720', '9-1')), ['section number']);
+  assert.match(F.codeCheck(law('IL', '720', '9-1')), /start with the act and a slash/);
+  assert.deepEqual(F.missingParts(law('IL', '', '5/9-1')), ['chapter number']);
+  assert.deepEqual(F.missingParts(law('DE', '', '636')), ['title number']);
+  assert.match(F.codeCheck(law('AZ', '', '13-1105', 'West', '2025')), /knows LexisNexis as publishers/);
 });
 
 test('two with a form of their own', () => {
@@ -201,6 +235,22 @@ test('subsections and several sections; a hyphen inside a number isn\u2019t a ra
     [['WV', '', '61-2-1 to 61-2-3'], 'W. Va. Code §§ 61-2-1 to 61-2-3.'],
     [['WY', '', '6-2-101(a)'], 'Wyo. Stat. Ann. § 6-2-101(a).'],
     [['WY', '', '6-2-101, 6-2-104'], 'Wyo. Stat. Ann. §§ 6-2-101, 6-2-104.'],
+    [['AZ', '', '13-1105 (A)(1)'], 'Ariz. Rev. Stat. § 13-1105(A)(1).'],
+    [['AZ', '', '13-1103 to 13-1105'], 'Ariz. Rev. Stat. §§ 13-1103 to 13-1105.'],
+    [['AR', '', '5-10-101(a)(1)'], 'Ark. Code Ann. § 5-10-101(a)(1).'],
+    [['AR', '', '11-9-101 to -1001'], 'Ark. Code Ann. §§ 11-9-101 to -1001.'],
+    [['DE', '11', '636(a)(1)'], 'Del. Code tit. 11, § 636(a)(1).'],
+    [['DE', 'Title 11', '635, 636'], 'Del. Code tit. 11, §§ 635, 636.'],
+    [['DE', '6', '1-101 to 1-103'], 'Del. Code tit. 6, §§ 1-101 to 1-103.'],
+    [['ID', '', '18-4003(a)'], 'Idaho Code § 18-4003(a).'],
+    [['ID', '', '18-4001 to 18-4003'], 'Idaho Code §§ 18-4001 to 18-4003.'],
+    [['IL', '720', '5/9-1(a)(1)'], '720 Ill. Comp. Stat. 5/9-1(a)(1).'],
+    [['IL', 'ch. 735', '§ 5/10-101 to 10-137'], '735 Ill. Comp. Stat. 5/10-101 to 10-137.'],
+    [['IL', '720', '§§ 5/9-1, 5/9-2'], '720 Ill. Comp. Stat. 5/9-1, 5/9-2.'],
+    [['NJ', '', '2C:11-3(a)(1)'], 'N.J. Stat. Ann. § 2C:11-3(a)(1).'],
+    [['NJ', '', '17:10-1 to -26'], 'N.J. Stat. Ann. §§ 17:10-1 to -26.'],
+    [['NM', '', '66-8-102(A)(1)'], 'N.M. Stat. Ann. § 66-8-102(A)(1).'],
+    [['NM', '', '13-1-28 to -199'], 'N.M. Stat. Ann. §§ 13-1-28 to -199.'],
     [['MA', 'ch. 93a', '2, 9'], 'Mass. Gen. Laws ch. 93A, §§ 2, 9.'],
   ]) assert.equal(cite(...args), want);
 });
@@ -319,6 +369,25 @@ test('a pasted citation fills the boxes, odd spaces and all', () => {
     ['W. Va. Code Ann. § 61-2-9(a) (LexisNexis 2020)', ['WV', '', '61-2-9(a)', 'LexisNexis', '2020']],
     ['West Virginia Code § 61-2-1', ['WV', '', '61-2-1', '', '']],
     ['Wyo. Stat. Ann. § 6-2-101(a)(i) (2025)', ['WY', '', '6-2-101(a)(i)', '', '2025']],
+    ['Ariz. Rev. Stat. Ann. § 13-1105(A)(1) (2024)', ['AZ', '', '13-1105(A)(1)', '', '2024']],
+    ['A.R.S. § 13-1105', ['AZ', '', '13-1105', '', '']],
+    ['Ark. Code Ann. § 5-10-101 (West 2024)', ['AR', '', '5-10-101', 'West', '2024']],
+    ['A.C.A. § 1-2-113', ['AR', '', '1-2-113', '', '']],
+    ['Del. Code Ann. tit. 11, § 636(a)(1) (West 2024)', ['DE', '11', '636(a)(1)', 'West', '2024']],
+    ['6 Del. C. § 1-101', ['DE', '6', '1-101', '', '']],
+    ['19 Del. Code Ann. § 712(b) (2005)', ['DE', '19', '712(b)', '', '2005']],
+    ['Idaho Code § 28-1-101', ['ID', '', '28-1-101', '', '']],
+    ['Idaho Code section 42-1805', ['ID', '', '42-1805', '', '']],
+    ['I.C. § 18-4001', ['ID', '', '18-4001', '', '']],
+    ['810 Ill. Comp. Stat. § 5/1-101', ['IL', '810', '5/1-101', '', '']],
+    ['720 ILCS 5/12-1 (West 2010)', ['IL', '720', '5/12-1', 'West', '2010']],
+    ['720 Ill. Comp. Stat. Ann. 5/9-1(a)(1) (LexisNexis 2024)', ['IL', '720', '5/9-1(a)(1)', 'LexisNexis', '2024']],
+    ['N.J. Stat. Ann. § 2C:11-3 (West 2024)', ['NJ', '', '2C:11-3', 'West', '2024']],
+    ['N.J. Rev. Stat. § 2C:11-3', ['NJ', '', '2C:11-3', '', '']],
+    ['N.J.S.A. 2C:43-6(c) (2013)', ['NJ', '', '2C:43-6(c)', '', '2013']],
+    ['NMSA 1978, § 66-8-102(A) (2016)', ['NM', '', '66-8-102(A)', '', '2016']],
+    ['NMSA 1978, Section 30-2-1', ['NM', '', '30-2-1', '', '']],
+    ['N.M. Stat. Ann. § 30-2-1 (LexisNexis 2024)', ['NM', '', '30-2-1', 'LexisNexis', '2024']],
     ['W.S. 6-2-101', ['WY', '', '6-2-101', '', '']],
     ['Wis. Stat. \u00a7 940.01(1)(a) (2023)', ['WI', '', '940.01(1)(a)', '', '2023']],
   ]) assert.deepEqual(t(text), want, text);
@@ -326,12 +395,12 @@ test('a pasted citation fills the boxes, odd spaces and all', () => {
 
 test('what isn\u2019t one of these codes isn\u2019t taken for one', () => {
   for (const s of ['42 U.S.C. § 1983', '29 C.F.R. § 1604.11', '551 P.2d 334', '17 Cal. 3d 425', '131 Cal. Rptr. 14', '1 Va. App. 2', '3 Ga. 4', '67 Pa. Code § 471.3',
-    '810 Ill. Comp. Stat. § 5/1-101', 'N.J. Stat. Ann. § 12A:1-101', 'Ohio Rev. Code', '19.02(b)(1)', '1 Mass. 2', 'Cal. Code Regs. tit. 14, § 757', 'Va. Code Comm. 12', 'I.C. § 18-4001', 'I.C. § 28-1-101', 'Md. Code Regs. 10.01.01.01', 'Md. Code Ann., Art. 27, § 35', '45 Ind. Admin. Code 1-1-64', '3 Colo. Code Regs. § 702-4',
-    'Wash. Admin. Code § 1-1-1', 'Ariz. Rev. Stat. § 13-1105', '1 Wash. 2d 3', '2 Tenn. App. 4', '100 N.C. App. 5', '300 Md. 6',
+    'Ohio Rev. Code', '19.02(b)(1)', '1 Mass. 2', 'Cal. Code Regs. tit. 14, § 757', 'Va. Code Comm. 12', 'I.C. § 28-1-101', 'I.C. § 35-42-1', 'Md. Code Regs. 10.01.01.01', 'Md. Code Ann., Art. 27, § 35', '45 Ind. Admin. Code 1-1-64', '3 Colo. Code Regs. § 702-4',
+    'Wash. Admin. Code § 1-1-1', 'Ariz. Admin. Code § R1-1-409', '5 Ariz. 6', 'Ark. Code R. § 007.05.4-8', '9 Ark. 10', '5 Del. Ch. 6', '69 Del. Laws 24', '7 Del. 8', '1 Del. Admin. Code § 2', 'Idaho Admin. Code r. 01.01.01', '3 Idaho 4', '735 ILCS', '5 Ill. 2d 6', '2 Ill. Admin. Code 3', '459 N.J. Super. 227', 'N.J. Admin. Code § 1:1-1.1', '5 N.J. Tax 6', 'N.M. Code R. § 1.1', '4 N.M. 5', '1 Wash. 2d 3', '2 Tenn. App. 4', '100 N.C. App. 5', '300 Md. 6',
     '1 Ala. 2', 'Ala. Admin. Code r. 480-5-5-.12', 'Regs., Conn. State Agencies § 5-241-2', '3 Conn. App. 4', 'D.C. Code Mun. Regs. tit. 1, § 2', '5 D.C. 6', '7 Ky. 8', 'La. Civ. Code Ann. art. 2315', 'La. Code Civ. Proc. Ann. art. 2168',
-    'La. Admin. Code tit. 7, § 8791', 'R.S. 39:4-50', 'N.J.S.A. 2C:11-3', '9 Minn. 1', 'Okla. Admin. Code § 715:10-15-10(3)', '10 Okla. 2', '3 Or. App. 4', 'S.C. Code Ann. Regs. 61-40', '317 S.C. 55', 'Utah Admin. Code r. 212-8', '2 Utah 2d 3', 'Wis. Admin. Code § Trans. 101.04(3)', '4 Wis. 2d 5',
+    'La. Admin. Code tit. 7, § 8791', 'R.S. 39:4-50', '9 Minn. 1', 'Okla. Admin. Code § 715:10-15-10(3)', '10 Okla. 2', '3 Or. App. 4', 'S.C. Code Ann. Regs. 61-40', '317 S.C. 55', 'Utah Admin. Code r. 212-8', '2 Utah 2d 3', 'Wis. Admin. Code § Trans. 101.04(3)', '4 Wis. 2d 5',
     'W. Va. Code R. § 61-1-1', 'Iowa Admin. Code r. 11-1.1', '12-3 Miss. Code R. § 1', 'Haw. Code R. § 1-1-1', 'N.H. Code R. Env 100.01', 'Alaska Admin. Code tit. 3, § 1.010', 'Neb. U.C.C. § 2-101', 'RSA 1-1', '24 V.S.A. App. § 1',
-    'Ark. Code Ann. § 4-1-101', 'Del. Code Ann. tit. 6, § 1-101', 'Idaho Code § 28-1-101', 'N.M. Stat. Ann. § 55-1-101', '5 Haw. 6', '7 Me. 8', '100 Neb. 9', '9 Nev. 10', '2020 ND 5', '12 W. Va. 3', 'U.C.C. § 2-207', '', undefined]) assert.equal(S.parse(s), null, s);
+    '5 Haw. 6', '7 Me. 8', '100 Neb. 9', '9 Nev. 10', '2020 ND 5', '12 W. Va. 3', 'U.C.C. § 2-207', '', undefined]) assert.equal(S.parse(s), null, s);
   assert.match(F.codeCheck(law('TX', 'Penal', '42 U.S.C. § 1983')), /federal citation/);
   assert.ok(F.missingParts(law('OH', '', '42 U.S.C. § 1983')).includes('section number'));
 });
