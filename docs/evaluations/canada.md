@@ -53,4 +53,4 @@ The type **Canadian case (COAL)**: name, neutral citation, paragraph and form. E
 
 **To confirm by a person:** open COAL on CanLII and compare sections 6.1.1 and 6.2 with the drafts. No Canadian lawyer has checked this.
 
-Australia's guide wasn't looked at, because Canada could be built.
+Australia's guide is looked at in [australia.md](australia.md).

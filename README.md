@@ -194,7 +194,7 @@ It is saved, edited, copied, filtered and exported with everything else, and it 
 
 **Covered:** cases from England and Wales, Scotland and Northern Ireland, the UK Supreme Court, the House of Lords and the Privy Council. Every such case cited in the guide is a test (`test/oscola.test.js`), but later history (*affd*, *sub nom*), a second report and yearbooks have to be typed in the Law report box.
 
-**Not covered:** other countries' cases (Canada's have [their own type](#canadian-cases)), later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+**Not covered:** other countries' cases ([Canada's](#canadian-cases) and [Australia's](#australian-cases) have their own types), later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
 
 ### EU and Strasbourg cases
 
@@ -258,6 +258,15 @@ How each box works:
 Every example in those sections of both editions is a test (`test/oscola-eu-legislation.test.js`). The name, number and reference aren't checked against any source.
 
 **Not covered:** the Commission's competition and merger decisions, which OSCOLA cites as cases (4.4.3), other Commission documents, and tables of legislation.
+
+## Australian Cases
+
+Choose **Australian case (AGLC)** and type the case: its neutral citation, its law report, or both. Nothing is read from the page except its title and a passage you selected, and no Australian site is opened. There are two forms:
+
+- **AGLC guide:** *Mabo v Queensland (No 2)* (1992) 175 CLR 1, 42. The free [Australian Guide to Legal Citation](https://law.unimelb.edu.au/mulr/aglc/about) (4th edition) cites the report if there is one, and the neutral citation only if there isn't: *Howarth v Miotti* [2009] QSC 96, [2].
+- **NSW, Federal Court:** *Mabo v Queensland (No 2)* [1992] HCA 23; (1992) 175 CLR 1 at 42. The Supreme Court of New South Wales and the Federal Court ask for both.
+
+Type a page as 42 and a paragraph as [42]. A bare number is a paragraph if the draft starts with a neutral citation, and a page if it doesn't. **Not covered:** cases with neither kind of citation, whether a report is the authorised one, short titles and later citations, and Acts. The sources are in [docs/evaluations/australia.md](docs/evaluations/australia.md). The guide's publisher refused an automated visit, so its rules are from university libraries' guides, not the guide itself.
 
 ## Canadian Cases
 
@@ -342,9 +351,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA), EU or Strasbourg case (OSCOLA), EU legislation (OSCOLA) or Canadian case (COAL)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA), EU or Strasbourg case (OSCOLA), EU legislation (OSCOLA), Canadian case (COAL) or Australian case (AGLC)) |
 
-For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty. For a Canadian case, C is the neutral citation, I is the draft and L is the paragraph.
+For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty. For a Canadian case, C is the neutral citation, I is the draft and L is the paragraph. An Australian case is the same, with any law report in C too, and the page or paragraph in L.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 

@@ -1001,6 +1001,57 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
     }, ext));
 }
 
+// --- Australian cases, typed ---
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: an Australian case typed, saved, edited and exported`, { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await popup.check('[value=aucase]');
+    for (const id of [...CASE_ONLY.filter((x) => x !== '#caseName'), '#neutralCitation', '#euNumber', '#caNeutral']) assert.equal(await popup.isVisible(id), false, id);
+    await popup.fill('#caseName', 'Mabo v. Queensland (No. 2)');
+    assert.match(await popup.textContent('#missing'), /^This still needs: medium neutral citation or law report\.$/);
+    await popup.fill('#auReport', '[1992] 175 c.l.r. 1');
+    assert.match(await popup.textContent('#ukCheck'), /round brackets/);
+    await popup.fill('#auReport', '(1992) 175 c.l.r. 1');
+    await popup.press('#auReport', 'Tab');
+    assert.equal(await popup.inputValue('#auReport'), '(1992) 175 CLR 1');
+    assert.equal(await popup.isVisible('#ukCheck'), false);
+    await popup.fill('#auNeutral', '[1992] HCA 23');
+    await popup.fill('#auPin', '42');
+    assert.equal(await popup.textContent('#preview'), 'Mabo v Queensland (No 2) (1992) 175 CLR 1, 42');
+    assert.equal(await popup.textContent('#preview i'), 'Mabo v Queensland (No 2)');
+    assert.match(await popup.textContent('#previewLabel'), /^AGLC style/);
+    await popup.selectOption('#auForm', 'courts');
+    await popup.fill('#auPin', '83');
+    if (process.env.SHOT_AU) await popup.screenshot({ path: process.env.SHOT_AU, fullPage: true });
+    assert.equal(await popup.textContent('#preview'), 'Mabo v Queensland (No 2) [1992] HCA 23; (1992) 175 CLR 1 at [83]');
+    assert.match(await popup.textContent('#previewLabel'), /^NSW and Federal Court/);
+    await popup.bringToFront();
+    await popup.click('#copy');
+    await says(popup, /^Copied\.$/);
+    assert.match((await clipboard(popup)).html, /<i>Mabo v Queensland \(No 2\)<\/i> \[1992\] HCA 23; \(1992\) 175 CLR 1 at \[83\]/);
+    await popup.fill('#matter', 'Smith');
+    await popup.click('#save');
+    await says(popup, /^Saved/);
+    const [c] = await stored(popup);
+    assert.deepEqual([c.type, c.auNeutral, c.auReport, c.auPin, c.auForm, c.citation], ['aucase', '[1992] HCA 23', '(1992) 175 CLR 1', '83', 'courts', undefined]);
+
+    const li = `li[data-id="${c.id}"]`;
+    await list.waitForSelector(li);
+    await list.bringToFront();
+    await list.click(li + ' [data-action=edit]');
+    for (const f of ['citation', 'neutralCitation', 'codeSection', 'caNeutral']) assert.equal(await list.isVisible(`.editor [name=${f}]`), false, f);
+    assert.equal(await list.inputValue('.editor [name=auForm]'), 'courts');
+    await list.selectOption('.editor [name=auForm]', '');
+    await list.fill('.editor [name=auPin]', '70-71 (Brennan J)');
+    assert.equal(await list.textContent('.editor .preview'), 'Mabo v Queensland (No 2) (1992) 175 CLR 1, 70\u20131 (Brennan J)');
+    await list.click('.editor [type=submit]');
+    await says(list, /^Changes saved/);
+    await list.selectOption('#matterFilter', 'm:Smith');
+    const { rows } = await csv(list, '#export');
+    assert.match(rows[1], /"\[1992\] HCA 23; \(1992\) 175 CLR 1","","","","Smith",.*"70\u20131 \(Brennan J\)","Australian case \(AGLC\)"$/);
+  }, ext));
+}
+
 // --- Canadian cases, typed ---
 for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
   test(`${label}: a Canadian case typed, saved, edited and exported`, { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
@@ -1322,7 +1373,7 @@ const faint = (page) => page.evaluate(COLORS).then(() => page.evaluate(() => {
   return out;
 }));
 
-const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber', eulaw: 'euLawName', cacase: 'caNeutral' };
+const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber', eulaw: 'euLawName', cacase: 'caNeutral', aucase: 'auNeutral' };
 
 test('the popup by keyboard: every type of source, each stop named, with a ring you can see and readable text', { skip, timeout: 90000 }, () => withList([old(2, { matter: 'Smith' }), old(1)], async ({ popup }) => {
   await popup.focus('[name=type]:checked');

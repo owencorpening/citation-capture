@@ -73,7 +73,7 @@
     const m = n.match(/^(\d{4}) (\w+) \d+(.*)$/);
     if (/ CanLII /.test(n)) out.push('That is a CanLII number, not a neutral citation. Without a neutral citation the court and any report are needed too, and Sectionmark doesn\u2019t draft that.');
     else if (m && /^(?:UK[A-Z]+|EW[A-Z]+|CSIH|CSOH|HCJAC|NICA)$/.test(m[2])) out.push('That looks like a UK court. If it is, choose UK case (OSCOLA).');
-    else if (m && /^(?:HCA|FCAFC|NSWCA|NSWSC|VSCA?|QCA|WASCA?|SASCA?)$/.test(m[2])) out.push('That looks like an Australian court. Sectionmark doesn\u2019t cover Australia.');
+    else if (m && /^(?:HCA|FCAFC|NSWCA|NSWSC|VSCA?|QCA|WASCA?|SASCA?)$/.test(m[2])) out.push('That looks like an Australian court. If it is, choose Australian case (AGLC).');
     else if (m && Number(m[1]) < 1998) out.push('Canadian courts began to give neutral citations in 1998. Check this one.');
     else if (n && !m) out.push('\u201c' + n + '\u201d doesn\u2019t look like a neutral citation, such as 2016 SCC 27. A report, such as [2016] 1 SCR 631, isn\u2019t one.');
     if (m && /\bpara|\bat\b|,/.test(m[3])) out.push('Type only the neutral citation there. The paragraph has its own box, and reports aren\u2019t covered.');

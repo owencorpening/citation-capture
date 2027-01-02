@@ -29,7 +29,7 @@ One-click case citation logging for legal research, tagged to your matter. Your 
 
 ## Description
 
-**OWEN:** the state statutes line, the UK cases, UK Acts and Canadian cases lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
+**OWEN:** the state statutes line, the UK cases, UK Acts, Canadian cases and Australian cases lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
 
 ```
 Log every case the moment you find it, tagged to the matter you're working on.
@@ -56,6 +56,7 @@ WHERE IT WORKS
 • UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b).
 • EU treaties, regulations, directives and decisions, typed or pasted by you on any page: drafts an OSCOLA-style citation with the Official Journal reference, and a short form for later cites. EUR-Lex is not read.
 • EU and European Court of Human Rights cases, typed or pasted by you on any page: drafts an OSCOLA-style citation, such as Case C-403/03 Schempp v Finanzamt EU:C:2005:446. No EU or Strasbourg site is read.
+• Australian cases, typed by you on any page: drafts a citation in the style of the free AGLC guide, such as Mabo v Queensland (No 2) (1992) 175 CLR 1, 42, or with both citations, as the Supreme Court of New South Wales and the Federal Court ask. No Australian site is read.
 • Canadian cases with a neutral citation, typed by you on any page: drafts a citation in the style of the free COAL guide, such as R v Jordan, 2016 SCC 27 at para 32, or the form with full stops that the Ontario and Nova Scotia Courts of Appeal print. CanLII is not read.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
