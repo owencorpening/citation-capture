@@ -1,7 +1,7 @@
-// State statutes, typed by the user: forty-three states and D.C., and the draft citation.
+// State statutes, typed by the user: the fifty states and D.C., and the draft citation.
 // Nothing here reads a page or contacts a site.
 //
-// A state is here only if two public sources, both read Dec 25, 2026 (Dec 27 for the
+// Forty-three states and D.C. are here because two public sources, both read Dec 25, 2026 (Dec 27 for the
 // eighteen added then, Jan 1, 2027 for the sixteen after them), give its code the same name:
 //   LII: Peter W. Martin, Introduction to Basic Legal Citation (Cornell LII, 2026),
 //     § 3-320, law.cornell.edu/citation/3-300 (whole book: /citation/basic-legal-citation.pdf)
@@ -11,13 +11,25 @@
 // changed recently (§ 2-320), and says nearly all appellate courts leave out the
 // publisher and "Ann." too (§ 2-335). So both are typed by the user, or left out,
 // and a publisher brings the name that its edition has in both sources.
-// Left out: Illinois (LII has "810 Ill. Comp. Stat. § 5/1-101", Indigo no "§") and
-// New Jersey (LII puts N.J. Rev. Stat. first, Indigo N.J. Stat. Ann.); Arizona for the
-// same reason (LII Ariz. Rev. Stat., Indigo Ariz. Rev. Stat. Ann.; azleg.gov has the
-// plain name but says the official version is Thomson Reuters's). Also, read Jan 1, 2027:
-// Arkansas (LII starts from Ark. Code, Indigo has only Ark. Code Ann.), Delaware (Del. Code
-// tit. 6, Del. Code Ann. tit. 6), Idaho (Idaho Code Ann., Idaho Code) and New Mexico
-// (N.M. Stat., N.M. Stat. Ann.).
+// For seven the two differ, so the state's own rule decides, read at its source Jan 2, 2027
+// (the two guides were read again that day). The popup says so for each:
+//   AZ  LII Ariz. Rev. Stat., Indigo Ariz. Rev. Stat. Ann. The code "shall be known as Arizona
+//       Revised Statutes": A.R.S. § 1-101, azleg.gov/ars/1/00101.htm
+//   AR  LII starts from Ark. Code, Indigo has only Ark. Code Ann. The Supreme Court's House Style Guide,
+//       2.4, has Ark. Code Ann.: arcourts.gov/sites/default/files/House%20Style%20Guide%20September2010.pdf
+//   DE  LII starts from Del. Code, Indigo from Del. Code Ann. The laws "shall constitute and be known as
+//       the 'Delaware Code'": 1 Del. C. § 101, delcode.delaware.gov/title1/c001
+//   ID  LII has only Idaho Code Ann., Indigo Idaho Code, with "Ann." for West. "The compilation known as
+//       the 'Idaho Code'": § 73-202, legislature.idaho.gov/statutesrules/idstat/Title73/T73CH2/SECT73-202
+//   IL  LII 810 Ill. Comp. Stat. § 5/1-101, Indigo no "§". The courts' Style Manual (6th ed.) has none, as in
+//       720 ILCS 5/12-1 (West 2010), and Supreme Court Rule 6 sends you to the ILCS: illinoiscourts.gov
+//   NJ  LII N.J. Rev. Stat. first, Indigo N.J. Stat. Ann. The Manual on Style for Judicial Opinions (2017):
+//       "cited solely to the New Jersey Statutes Annotated". njcourts.gov refused the visit, so read at the
+//       State Library: dspace.njstatelib.org/items/04152d4b-cb2d-4b56-88ac-c5a3e87877e2
+//   NM  LII N.M. Stat., Indigo N.M. Stat. Ann. Rule 23-112(C) NMRA: "the New Mexico Statutes Annotated
+//       (NMSA 1978)", supremecourt.nmcourts.gov/wp-content/uploads/sites/2/2024/02/Rule-23-112-NMRA-1.pdf
+// Each name that is used is in at least one guide. Arizona's West edition has no publisher in
+// either guide, and LexisNexis keeps the plain name in both.
 // The seven added Dec 27, 2026, and what each state's own site calls its code that day:
 //   CO  Colorado Revised Statutes (C.R.S.): leg.colorado.gov/laws/colorado-revised-statutes
 //   IN  Ind. Code § 34-1-1-1, then I.C.: Appellate Rule 22(B), rules.incourts.gov/Content/appellate/rule22/current.htm
@@ -111,16 +123,23 @@
   // when its name is not the plain one. hyphens: section numbers have them, so
   // "5-701" is one section and a range needs "to" or "§§". No publishers: neither
   // source names one. commas: section numbers can have one, as in "60-6,196".
+  // mark: false where no "§" is written.
   const STATES = {
     AL: { state: 'Alabama', form: 'Ala. Code', publishers: ['LexisNexis'], hyphens: true, example: ['', '13A-6-2(a)(1)'] },
     AK: { state: 'Alaska', form: 'Alaska Stat.', publishers: ['West'], names: { West: 'Alaska Stat. Ann.' }, example: ['', '11.41.100(a)(1)'] },
+    AZ: { state: 'Arizona', form: 'Ariz. Rev. Stat.', publishers: ['LexisNexis'], hyphens: true, example: ['', '13-1105(A)(1)'] },
+    AR: { state: 'Arkansas', form: 'Ark. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '5-10-101(a)(1)'] },
     CA: { state: 'California', part: 'subject code', subjects: list(CA), form: 'Cal. {} Code', publishers: ['West', 'Deering'], example: ['Penal', '187(a)'] },
     CO: { state: 'Colorado', form: 'Colo. Rev. Stat.', publishers: ['West'], names: { West: 'Colo. Rev. Stat. Ann.' }, hyphens: true, example: ['', '18-3-102(1)(a)'] },
     CT: { state: 'Connecticut', form: 'Conn. Gen. Stat.', publishers: ['West'], names: { West: 'Conn. Gen. Stat. Ann.' }, hyphens: true, example: ['', '53a-54a(a)'] },
+    DE: { state: 'Delaware', part: 'title', form: 'Del. Code tit. {},', publishers: ['West'], names: { West: 'Del. Code Ann. tit. {},' }, hyphens: true, example: ['11', '636(a)(1)'] },
     DC: { state: 'District of Columbia', form: 'D.C. Code', publishers: ['West'], names: { West: 'D.C. Code Ann.' }, hyphens: true, example: ['', '22-2101'] },
     FL: { state: 'Florida', form: 'Fla. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Fla. Stat. Ann.', LexisNexis: 'Fla. Stat. Ann.' }, example: ['', '90.506'] },
     GA: { state: 'Georgia', form: 'Ga. Code Ann.', publishers: ['West'], hyphens: true, example: ['', '51-3-22'] },
     HI: { state: 'Hawaii', form: 'Haw. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Haw. Rev. Stat. Ann.', LexisNexis: 'Haw. Rev. Stat. Ann.' }, hyphens: true, example: ['', '707-701.5(1)'] },
+    ID: { state: 'Idaho', form: 'Idaho Code', publishers: ['West'], names: { West: 'Idaho Code Ann.' }, hyphens: true, example: ['', '18-4001'] },
+    IL: { state: 'Illinois', part: 'chapter', form: '{} Ill. Comp. Stat.', publishers: ['West', 'LexisNexis'],
+      names: { West: '{} Ill. Comp. Stat. Ann.', LexisNexis: '{} Ill. Comp. Stat. Ann.' }, hyphens: true, mark: false, example: ['720', '5/9-1(a)(1)'] },
     IN: { state: 'Indiana', form: 'Ind. Code', publishers: ['West', 'LexisNexis'], names: { West: 'Ind. Code Ann.', LexisNexis: 'Ind. Code Ann.' }, hyphens: true, example: ['', '35-42-1-1(1)'] },
     IA: { state: 'Iowa', form: 'Iowa Code', publishers: ['West'], names: { West: 'Iowa Code Ann.' }, example: ['', '707.2(1)(a)'] },
     KS: { state: 'Kansas', form: 'Kan. Stat. Ann.', publishers: ['West'], hyphens: true, commas: true, example: ['', '21-5402(a)(1)'] },
@@ -139,6 +158,8 @@
     NE: { state: 'Nebraska', form: 'Neb. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Neb. Rev. Stat. Ann.', LexisNexis: 'Neb. Rev. Stat. Ann.' }, hyphens: true, commas: true, example: ['', '28-303(1)'] },
     NV: { state: 'Nevada', form: 'Nev. Rev. Stat.', publishers: ['West', 'LexisNexis'], names: { West: 'Nev. Rev. Stat. Ann.', LexisNexis: 'Nev. Rev. Stat. Ann.' }, example: ['', '200.030(1)(a)'] },
     NH: { state: 'New Hampshire', form: 'N.H. Rev. Stat. Ann.', publishers: ['LexisNexis'], hyphens: true, example: ['', '630:1-a, I(a)'] },
+    NJ: { state: 'New Jersey', form: 'N.J. Stat. Ann.', publishers: ['West'], hyphens: true, example: ['', '2C:11-3(a)(1)'] },
+    NM: { state: 'New Mexico', form: 'N.M. Stat. Ann.', publishers: ['West', 'LexisNexis'], hyphens: true, example: ['', '30-2-1(A)(1)'] },
     NY: { state: 'New York', part: 'subject law', subjects: list(NY), form: 'N.Y. {} Law', publishers: ['McKinney', 'Consol.', 'LexisNexis'], hyphens: true, example: ['Penal', '125.25(1)'] },
     NC: { state: 'North Carolina', form: 'N.C. Gen. Stat.', publishers: ['West'], names: { West: 'N.C. Gen. Stat. Ann.' }, hyphens: true, example: ['', '14-415.1(a)'] },
     ND: { state: 'North Dakota', form: 'N.D. Cent. Code', publishers: ['West'], names: { West: 'N.D. Cent. Code Ann.' }, hyphens: true, example: ['', '12.1-16-01(1)(a)'] },
@@ -245,6 +266,17 @@
     ['VT', '(\\d+[a-z]?)\\s*V\\.?\\s*S\\.?\\s*A\\b' + SP],
     ['WV', 'W(?:est)?\\b' + SP + '(?:Va|Virginia)\\b' + SP + 'Code\\b()' + ANN],
     ['WY', '(?:Wyo(?:ming)?\\b' + SP + 'Stat\\b|W\\.?\\s*S\\b(?=[^\\d]{0,4}\\d[\\d.]*-\\d+-\\d))()' + ANN],
+    ['AZ', '(?:Ariz(?:ona)?\\b' + SP + 'Rev\\b' + SP + 'Stat\\b|A\\.?\\s*R\\.?\\s*S\\b)()' + ANN],
+    ['AR', '(?:Ark(?:ansas)?\\b' + SP + 'Code\\b|A\\.?\\s*C\\.?\\s*A\\b)()' + ANN],
+    ['DE', 'Del(?:aware)?\\b' + SP + 'Code\\b' + ANN + 'tit(?:le)?\\b' + SP + '(\\d+)\\b\\s*,?\\s*'],
+    ['DE', '(\\d+)\\s*Del\\b' + SP + 'C(?:ode)?\\b' + ANN],
+    // "I.C." only before two numbers, the second of three or more digits: "I.C. § 18-4001". Indiana's
+    // chapters and articles can look like Idaho's other sections (28-1-101).
+    ['ID', '(?:Idaho\\b' + SP + 'Code\\b|I\\.?\\s*C\\b(?=[^\\d]*\\d+-\\d{3,}[a-z]?(?![\\d-])))()' + ANN],
+    ['IL', '(\\d+)\\s*(?:Ill(?:inois)?\\b' + SP + 'Comp\\b' + SP + 'Stat\\b|I\\.?\\s*L\\.?\\s*C\\.?\\s*S\\b)' + ANN],
+    ['NJ', '(?:N\\.?\\s*J\\b' + SP + '(?:Rev\\b' + SP + ')?Stat\\b|N\\.?\\s*J\\.?\\s*S(?:\\.?\\s*A)?\\b)()' + ANN],
+    // 1978 is in the name of New Mexico's compilation, whatever year is cited.
+    ['NM', '(?:N\\.?\\s*M\\b' + SP + 'Stat\\b|N\\.?\\s*M\\.?\\s*S\\.?\\s*A\\b)()' + ANN + '(?:1978\\b[\\s,]*)?'],
     ['WI', 'Wis(?:consin)?\\b' + SP + 'Stat\\b()' + ANN],
   ].map(([state, start]) => [state, new RegExp('^' + start + '((?:§|sec|arts?\\b)?.*\\d.*)$', 'i')]);
   const MARK = /^(?:§\s*§|§|sections?\b|secs?\b\.?|articles?\b|arts?\b\.?)\s*/i;
@@ -294,7 +326,7 @@
   function several(typed, { hyphens, commas }) {
     if (/^§§/.test(typed)) return true;
     const section = commas ? typed.replace(/(-\d+),(?=\d{3}(?![\d-]))/g, '$1') : typed;
-    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^\d/.test(s)).length > 1) return true;
+    if (section.split(/\s*[,;&]\s*|\s+(?:and|to|through)\s+/).filter((s) => /^-?\d/.test(s)).length > 1) return true;
     const range = !hyphens && section.match(/^(\d+(?:\.\d+)?)[a-z]?-(\d+(?:\.\d+)?)[a-z]?$/i);
     // "11.41.100-11.41.110" and "104A.2101-104A.2105": as many dots on both sides.
     const dotted = !hyphens && !range && section.match(/^(\d+[a-z]?(?:\.\d+[a-z]?)+)-(\d+[a-z]?(?:\.\d+[a-z]?)+)$/i);
@@ -311,19 +343,21 @@
     const names = own.names || (own.form ? {} : law.names) || {};
     const name = squish((names[c.codePublisher] || own.form || law.form).replace('{}', () => c.codeSubject));
     const number = c.codeSection.replace(/^§§\s*/, '');
-    const mark = own.form ? [own.one, own.more] : ['§ ', '§§ '];
+    const mark = own.form ? [own.one, own.more] : law.mark === false ? ['', ''] : ['§ ', '§§ '];
     const paren = squish(c.codePublisher + ' ' + c.codeYear);
     return [name, number && mark[several(c.codeSection, law) ? 1 : 0] + number, paren && '(' + paren + ')'].filter(Boolean).join(' ');
   }
+
+  const IL_SECTION = /^(?:§§ )?\d+[a-z]?\/\d/i; // the act, a slash and the section
 
   // What the draft still needs.
   function missing(capture) {
     const c = tidy(capture);
     const law = get(c.state);
     if (!law) return ['state', !c.codeSection && 'section number'].filter(Boolean);
-    const ok = !law.part || (law.subjects ? subjectOf(c.state, c.codeSubject) : ({ PA: /^[1-9]\d?$/, ME: /^\d+(?:-[A-Z])?$/, RI: /^\d+(?:\.\d+)?[A-Z]?$/ }[c.state] || /^\d+[A-Z]{0,2}$/).test(c.codeSubject));
+    const ok = !law.part || (law.subjects ? subjectOf(c.state, c.codeSubject) : ({ PA: /^[1-9]\d?$/, ME: /^\d+(?:-[A-Z])?$/, RI: /^\d+(?:\.\d+)?[A-Z]?$/, DE: /^[1-9]\d?$/, IL: /^[1-9]\d{0,2}$/ }[c.state] || /^\d+[A-Z]{0,2}$/).test(c.codeSubject));
     const odd = /U\.?\s?S\.?\s?C|C\.?\s?F\.?\s?R|\b(?:Code|Stat|Laws?|Rev|Reg)\b/i;
-    return [!ok && (law.part === 'title' || law.part === 'chapter' ? law.part + ' number' : law.part), (!/^(?:§§ )?\d/.test(c.codeSection) || odd.test(c.codeSection)) && 'section number'].filter(Boolean);
+    return [!ok && (law.part === 'title' || law.part === 'chapter' ? law.part + ' number' : law.part), (!(c.state === 'IL' ? IL_SECTION : /^(?:§§ )?\d/).test(c.codeSection) || odd.test(c.codeSection)) && 'section number'].filter(Boolean);
   }
 
   // Something to check, in words; '' when nothing looks odd.
@@ -336,6 +370,7 @@
     if (law.subjects && c.codeSubject && !subjectOf(c.state, c.codeSubject)) {
       out.push('\u201c' + c.codeSubject + '\u201d isn\u2019t on Sectionmark\u2019s list for ' + law.state + '. Pick one from the list, or check how your court cites it.');
     }
+    if (c.state === 'IL' && /^(?:§§ )?\d/.test(c.codeSection) && !IL_SECTION.test(c.codeSection)) out.push('Illinois\u2019s section numbers start with the act and a slash, as in 5/9-1.');
     if (c.state === 'PA' && /^\d+$/.test(c.codeSubject) && Number(c.codeSubject) > 79) out.push('Pennsylvania\u2019s Consolidated Statutes have 79 titles.');
     if (c.state === 'RI' && titleIn(c.codeSection) && titleIn(c.codeSection) !== c.codeSubject) out.push('Rhode Island\u2019s section numbers start with their title. This one is in title ' + titleIn(c.codeSection) + '.');
     if (c.codePublisher && !law.publishers.length) out.push('The guides give no publisher for ' + law.state + '. Check whether you need one.');
@@ -350,12 +385,17 @@
     if (!law) return '';
     return {
       AL: 'Alabama courts write § 13A-6-2, Ala. Code 1975.',
+      AZ: 'Guides differ on \u201cAnn.\u201d here. Arizona\u2019s own law names the code Arizona Revised Statutes, so the draft leaves it out. Arizona courts write A.R.S. § 13-1105.',
+      AR: 'Guides differ on \u201cAnn.\u201d here. The Arkansas Supreme Court\u2019s style guide has it, so the draft does too.',
       CA: 'California courts often spell the code out, as in Penal Code. Check their style.',
       CO: 'Colorado courts put the section first: § 18-3-102, C.R.S.',
       CT: 'Connecticut courts write General Statutes § 53a-54a.',
+      DE: 'Guides differ on \u201cAnn.\u201d here. Delaware\u2019s own law names the code the Delaware Code, so the draft leaves it out. Delaware courts write 11 Del. C. § 636.',
       DC: 'D.C. courts often give the year of the edition, as in D.C. Code § 1-301.42 (2001).',
       FL: 'Florida courts put the section first: § 90.506, Fla. Stat.',
       GA: 'Georgia courts write OCGA for the code.',
+      ID: 'Guides differ on \u201cAnn.\u201d here. Idaho\u2019s own law calls it the Idaho Code, so the draft leaves it out. Idaho courts often write I.C. § 18-4001.',
+      IL: 'Guides differ on \u201c§\u201d here. The Illinois courts\u2019 style manual has none, so the draft leaves it out. Illinois courts write 720 ILCS 5/9-1 (West 2022), with the publisher and year.',
       IN: 'Indiana\u2019s Appellate Rule 22 has the year in the first citation, and I.C. § 35-42-1-1 after that.',
       KY: 'Guides give a publisher for Kentucky, West or LexisNexis. Kentucky courts write KRS 507.020, often with no \u201c§\u201d.',
       LA: 'This is for the Revised Statutes only, not the Civil Code or Louisiana\u2019s other codes, which have articles. Louisiana courts write La. R.S. 14:30.',
@@ -365,6 +405,8 @@
       MN: 'Minnesota courts write Minn. Stat. § 609.185, as here.',
       MO: 'Missouri courts put the section first: § 565.020, RSMo 2016.',
       NC: 'North Carolina courts write N.C.G.S. § 14-17.',
+      NJ: 'Guides differ on the name here. New Jersey\u2019s court style manual uses only the New Jersey Statutes Annotated, so the draft does too. New Jersey courts write N.J.S.A. 2C:11-3, with no \u201c§\u201d.',
+      NM: 'Guides differ on \u201cAnn.\u201d here. New Mexico\u2019s Rule 23-112 names the New Mexico Statutes Annotated, so the draft has it. That rule also wants the year the section was passed or last changed: NMSA 1978, § 30-2-1 (1994).',
       NY: 'Guides give a publisher for New York, usually McKinney. New York courts often leave it out.',
       OH: 'Ohio courts write R.C. and no \u201c§\u201d.',
       OK: 'Oklahoma courts put the title first: 21 O.S. § 701.7.',

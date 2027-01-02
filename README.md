@@ -53,7 +53,7 @@ The popup shows your latest 20 captures and keeps up to 500. **Export CSV** give
 
 **Any other web page:** it fills in the page title and link, and you type the rest.
 
-**Typed only: the statutes of forty-three states and D.C.** No state site is read. See [State Statutes](#state-statutes).
+**Typed only: the statutes of the fifty states and D.C.** No state site is read. See [State Statutes](#state-statutes).
 
 **Not supported: Google Scholar, Westlaw, Lexis and Fastcase / vLex.** The code has page readers for them, but the extension hasn't been tested on those sites live. If you use it there, check every field.
 
@@ -110,19 +110,24 @@ Choose **Federal Register** on any page and type the name, volume, page and date
 
 ## State Statutes
 
-On any page, choose **State statute**, pick the state and type the section. Nothing is read from the page, and no state site is contacted. Forty-three states and D.C. are covered:
+On any page, choose **State statute**, pick the state and type the section. Nothing is read from the page, and no state site is contacted. All fifty states and D.C. are covered:
 
 | State | Draft | Also needs |
 | --- | --- | --- |
 | Alabama | *Ala. Code § 13A-6-2(a)(1).* | |
 | Alaska | *Alaska Stat. § 11.41.100(a)(1).* | |
+| Arizona | *Ariz. Rev. Stat. § 13-1105(A)(1).* | |
+| Arkansas | *Ark. Code Ann. § 5-10-101(a)(1).* | |
 | California | *Cal. Penal Code § 187(a).* | Subject code |
 | Colorado | *Colo. Rev. Stat. § 18-3-102(1)(a).* | |
 | Connecticut | *Conn. Gen. Stat. § 53a-54a(a).* | |
+| Delaware | *Del. Code tit. 11, § 636(a)(1).* | Title |
 | District of Columbia | *D.C. Code § 22-2101.* | |
 | Florida | *Fla. Stat. § 90.506.* | |
 | Georgia | *Ga. Code Ann. § 51-3-22.* | |
 | Hawaii | *Haw. Rev. Stat. § 707-701.5(1).* | |
+| Idaho | *Idaho Code § 18-4001.* | |
+| Illinois | *720 Ill. Comp. Stat. 5/9-1(a)(1).* | Chapter |
 | Indiana | *Ind. Code § 35-42-1-1.* | |
 | Iowa | *Iowa Code § 707.2(1)(a).* | |
 | Kansas | *Kan. Stat. Ann. § 21-5402(a)(1).* | |
@@ -139,6 +144,8 @@ On any page, choose **State statute**, pick the state and type the section. Noth
 | Nebraska (Revised Statutes only) | *Neb. Rev. Stat. § 28-303(1).* | |
 | Nevada | *Nev. Rev. Stat. § 200.030(1)(a).* | |
 | New Hampshire | *N.H. Rev. Stat. Ann. § 630:1-a, I(a).* | |
+| New Jersey | *N.J. Stat. Ann. § 2C:11-3(a)(1).* | |
+| New Mexico | *N.M. Stat. Ann. § 30-2-1(A)(1).* | |
 | New York | *N.Y. Penal Law § 125.25.* | Subject law |
 | North Carolina | *N.C. Gen. Stat. § 14-415.1(a).* | |
 | North Dakota | *N.D. Cent. Code § 12.1-16-01(1)(a).* | |
@@ -159,13 +166,27 @@ On any page, choose **State statute**, pick the state and type the section. Noth
 | Wisconsin | *Wis. Stat. § 940.01(1)(a).* | |
 | Wyoming | *Wyo. Stat. Ann. § 6-2-101(a).* | |
 
-- **Where the forms come from:** each is in both Cornell LII's [Basic Legal Citation](https://www.law.cornell.edu/citation/3-300) (2026, § 3-320) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (Table T3), read December 25, 2026, December 27 for the eighteen added then, or January 1, 2027 for the sixteen after them. The eighteen are Colorado, Indiana, Maryland, Missouri, North Carolina, Tennessee and Washington, then Alabama, Connecticut, D.C., Kentucky, Louisiana, Minnesota, Oklahoma, Oregon, South Carolina, Utah and Wisconsin. The sixteen are Alaska, Hawaii, Iowa, Kansas, Maine, Mississippi, Montana, Nebraska, Nevada, New Hampshire, North Dakota, Rhode Island, South Dakota, Vermont, West Virginia and Wyoming. For all thirty-four, the code's name was also checked on a site of the state's (or D.C.'s) own legislature or courts (for Hawaii, whose legislature's site refused the visit, a state agency's). The subject abbreviations, such as *Bus. & Prof.*, are the Indigo Book's. Without a publisher, the forms for Maryland and Utah are LII's alone: the Indigo Book always gives one. The form for Alaska with a publisher is the Indigo Book's alone. Both guides give one for Kentucky, so its form without one only follows LII's general rule (§ 2-335).
+- **Where the forms come from:** except for the seven states below, each is in both Cornell LII's [Basic Legal Citation](https://www.law.cornell.edu/citation/3-300) (2026, § 3-320) and the [Indigo Book](https://indigobook.github.io/versions/indigobook-2.0.html) (Table T3), read December 25, 2026, December 27 for the eighteen added then, or January 1, 2027 for the sixteen after them. The eighteen are Colorado, Indiana, Maryland, Missouri, North Carolina, Tennessee and Washington, then Alabama, Connecticut, D.C., Kentucky, Louisiana, Minnesota, Oklahoma, Oregon, South Carolina, Utah and Wisconsin. The sixteen are Alaska, Hawaii, Iowa, Kansas, Maine, Mississippi, Montana, Nebraska, Nevada, New Hampshire, North Dakota, Rhode Island, South Dakota, Vermont, West Virginia and Wyoming. For all thirty-four, the code's name was also checked on a site of the state's (or D.C.'s) own legislature or courts (for Hawaii, whose legislature's site refused the visit, a state agency's). The subject abbreviations, such as *Bus. & Prof.*, are the Indigo Book's. Without a publisher, the forms for Maryland and Utah are LII's alone: the Indigo Book always gives one. The form for Alaska with a publisher is the Indigo Book's alone. Both guides give one for Kentucky, so its form without one only follows LII's general rule (§ 2-335).
+- **Seven states where the guides differ.** The draft follows the state's own law or court rule, read January 2, 2027, and the popup says so:
+
+  | State | Cornell LII starts from | Indigo Book starts from | What the state says | Draft |
+  | --- | --- | --- | --- | --- |
+  | Arizona | Ariz. Rev. Stat. | Ariz. Rev. Stat. Ann. | "Arizona Revised Statutes": [A.R.S. § 1-101](https://www.azleg.gov/ars/1/00101.htm) | LII's |
+  | Arkansas | Ark. Code | Ark. Code Ann. | Ark. Code Ann.: the Supreme Court's [House Style Guide](https://www.arcourts.gov/sites/default/files/House%20Style%20Guide%20September2010.pdf), 2.4 | Indigo's |
+  | Delaware | Del. Code | Del. Code Ann. | "Delaware Code": [1 Del. C. § 101](https://delcode.delaware.gov/title1/c001/index.html) | LII's |
+  | Idaho | Idaho Code Ann. | Idaho Code | "Idaho Code": [§ 73-202](https://legislature.idaho.gov/statutesrules/idstat/Title73/T73CH2/SECT73-202/) | Indigo's |
+  | Illinois | 810 Ill. Comp. Stat. § 5/1-101 | the same, with no "§" | No "§", as in 720 ILCS 5/12-1: the courts' [Style Manual](https://www.illinoiscourts.gov/News/1477/Supreme-Court-adopts-new-style-manual/news-detail/) | Indigo's |
+  | New Jersey | N.J. Rev. Stat. | N.J. Stat. Ann. | "Solely to the New Jersey Statutes Annotated": the courts' [Manual on Style](https://dspace.njstatelib.org/items/04152d4b-cb2d-4b56-88ac-c5a3e87877e2), read at the State Library | Indigo's |
+  | New Mexico | N.M. Stat. | N.M. Stat. Ann. | "New Mexico Statutes Annotated": [Rule 23-112(C)](https://supremecourt.nmcourts.gov/wp-content/uploads/sites/2/2024/02/Rule-23-112-NMRA-1.pdf) | Indigo's |
+
+  These settle the name, or the "§". The states' courts mostly write a shorter form, such as *A.R.S.* or *N.J.S.A.*, which the popup names.
 - **Subject codes:** type the full name or the abbreviation, or pick from the list. One that the state doesn't have is flagged, and the draft is marked incomplete.
 - **Paste a whole citation** in the Section box, such as `Tex. Penal Code Ann. § 19.02 (West 2021)`, and it fills the boxes. Pasted as a case or a federal statute, it moves here.
 - **The year and the publisher** are blank until you type them. LII asks for a year only when a section is new, changed or repealed, and says nearly all appellate courts leave out the publisher. Other guides always want both, so check what your court wants. With a publisher, the draft uses the name of its edition: *Tex. Penal Code Ann. § 19.02 (West 2021).*
 - **State courts often have a shorter form of their own**, such as *MCL 440.1101*. The popup tells you, but doesn't draft it.
 - **Several sections:** `19.02, 19.03` gets "§§". In every state here except Alaska, California, Florida, Iowa, Kentucky, Michigan, Minnesota, Nevada, Ohio, Oregon, Pennsylvania, Texas and Wisconsin, a hyphen is part of the number (*§ 5-701*), so type a range with "to" or `§§`. In Kansas and Nebraska a number can also have a comma (*§ 60-6,196*), so put a space after the comma between two sections.
-- **Not covered:** the other seven states: Arizona, Arkansas, Delaware, Idaho, Illinois, New Jersey and New Mexico. They were left out because the two guides differ on their form. So were Louisiana's codes, such as the Civil Code: LII cites them with "§", the Indigo Book with "art." Also not covered: Nebraska's Uniform Commercial Code, which has section numbers of its own; the appendices to Vermont's titles; Maryland's General Provisions and Alcoholic Beverages and Cannabis articles, which have no abbreviation in the Indigo Book; state regulations, constitutions, court rules, session laws, Pennsylvania's older unconsolidated laws, Texas's uncodified statutes, and a few New York laws, such as the Surrogate's Court Procedure Act.
+- **Illinois** sections start with the number of the act and a slash: `5/9-1`.
+- **Not covered:** Louisiana's codes, such as the Civil Code: LII cites them with "§", the Indigo Book with "art." Also not covered: Nebraska's Uniform Commercial Code, which has section numbers of its own; the appendices to Vermont's titles; Maryland's General Provisions and Alcoholic Beverages and Cannabis articles, which have no abbreviation in the Indigo Book; state regulations, constitutions, court rules, session laws, Pennsylvania's older unconsolidated laws, Texas's uncodified statutes, and a few New York laws, such as the Surrogate's Court Procedure Act.
 
 No lawyer has checked these drafts yet. Sectionmark can't tell whether a section exists or has changed.
 
@@ -509,7 +530,7 @@ See [docs/competitors.md](docs/competitors.md) for a sourced comparison.
 
 ## Status
 
-Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or regulation, or a statute of forty-three states and D.C. from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
+Version 0.2.0. It supports CourtListener and, in the code since that version, federal statutes and regulations on Cornell LII. You can type in a case, a federal statute or regulation, or a statute of any state or D.C. from any other page. Saving to Google Sheets is switched off. Install it from this repo as above; it isn't in a browser store yet. For questions or ideas, open an issue.
 
 ---
 

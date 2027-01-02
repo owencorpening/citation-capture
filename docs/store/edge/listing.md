@@ -51,7 +51,7 @@ WHERE IT WORKS
 • Supported: C.F.R. section and part pages on Cornell LII. Drafts a citation such as 29 C.F.R. § 1604.11. Appendices are typed by you. State regulations are not covered.
 • Federal Register rules, proposed rules and notices, typed or pasted by you on any page: drafts a citation such as Rates for Interstate Inmate Calling Services, 85 Fed. Reg. 67,450 (Oct. 23, 2020) (to be codified at 47 C.F.R. pt. 64). No site is read.
 • Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
-• State statutes, typed by you on any page: the District of Columbia and every state except Arizona, Arkansas, Delaware, Idaho, Illinois, New Jersey and New Mexico. Louisiana and Nebraska are their Revised Statutes only. Drafts a citation such as Tex. Penal Code § 19.02(b)(1). Nothing is read from state sites. Other states and state regulations are not covered.
+• State statutes, typed by you on any page: all fifty states and the District of Columbia. Louisiana and Nebraska are their Revised Statutes only. Drafts a citation such as Tex. Penal Code § 19.02(b)(1). Nothing is read from state sites. State regulations are not covered.
 • UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites.
 • UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b).
 • EU treaties, regulations, directives and decisions, typed or pasted by you on any page: drafts an OSCOLA-style citation with the Official Journal reference, and a short form for later cites. EUR-Lex is not read.
