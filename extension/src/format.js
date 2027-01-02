@@ -63,6 +63,16 @@
 
   const squish = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 
+  // Text from a page or the saved list, without what can't be seen but still
+  // does something: control characters, marks that turn the writing direction
+  // around, soft hyphens, zero-width spaces and halves of a character. A line
+  // break or tab becomes a space. The joiners (U+200C, U+200D) stay: some
+  // scripts need them.
+  const UNSEEN = /[\0-\x08\x0e-\x1f\x7f-\x84\x86-\x9f\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb\u{e0000}-\u{e007f}]|\p{Cs}/gu;
+  const clean = (s) => String(s == null ? '' : s).replace(/[\t\n\v\f\r\x85\u2028\u2029]/g, ' ').replace(UNSEEN, '');
+  // At most max characters, with an ellipsis where something was cut.
+  const cut = (s, max) => (s.length > max ? s.slice(0, max).replace(/[\ud800-\udbff]$/, '') + '\u2026' : s);
+
   function reporterKey(rep) {
     return rep.replace(/[.\s'’]/g, '').toUpperCase();
   }
@@ -635,8 +645,9 @@
     return '';
   }
 
-  // What to call a capture in a message.
-  function captureName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : isEuLaw(capture) ? (Oscola.euLawShort(capture) || {}).name || Oscola.euLawName(capture.euLawName, capture.euOj) : squish(capture.caseName); }
+  // What to call a capture in a message. A very long name is cut there.
+  function captureName(capture) { return cut(longName(capture), 100); }
+  function longName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : isEuLaw(capture) ? (Oscola.euLawShort(capture) || {}).name || Oscola.euLawName(capture.euLawName, capture.euOj) : squish(capture.caseName); }
 
   function bluebook(capture) {
     if (styleOf(capture)) return styleOf(capture).citation(capture);
@@ -695,11 +706,16 @@
       code ? { statute: 'Statute', regulation: 'Regulation', statelaw: 'State statute' }[tidyCode(capture).type] : 'Case'].map((v) => (v == null ? '' : String(v)));
   }
 
-  // CSV cell: quoted, and a leading = + - @ is defused so a spreadsheet
-  // never runs it as a formula.
+  // CSV cell: quoted, and a leading = + - @ gets an apostrophe in front, so a
+  // spreadsheet never runs it as a formula. So do the wide forms of those signs,
+  // which some versions of Excel take for the same. Excel in a country that
+  // separates cells with semicolons starts a new cell at one inside the text,
+  // so a sign right after a semicolon gets one too. A cell in Excel holds
+  // 32,767 characters, and longer text would spill into others.
   function csvCell(v) {
-    let s = v == null ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    const s = cut(clean(v), 32000)
+      .replace(/^(?=[\s\u200c\u200d]*[=+\-@\uff1d\uff0b\uff0d\uff20])/, "'")
+      .replace(/;(?=[\s"\u200c\u200d]*[=+\-@\uff1d\uff0b\uff0d\uff20])/g, ";'");
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
@@ -711,7 +727,7 @@
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
     isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCaCase, isAuCase, styleOf, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
-    HEADERS, matterLabel, toRow, toCsv, squish };
+    HEADERS, matterLabel, toRow, toCsv, squish, clean, cut };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

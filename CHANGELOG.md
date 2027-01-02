@@ -25,6 +25,8 @@ What changed for people who use Sectionmark. New entries go under "Unreleased";
 - Firefox: a package for version 140 and later, not published yet. It has everything but Google Sheets. (docs/firefox.md)
 - A judge's name with "concur" in it no longer makes the popup say a passage isn't from the court's opinion. (#32)
 - Easier without a mouse or with a screen reader: a clear outline shows where the keyboard is, a warning is tied to the box it is about, and Copied and Saved are said once. After a delete in the full list the keyboard goes to the next capture, and Ctrl+Z brings the deleted one back. No screen reader has been tried yet.
+- Safer with odd pages: invisible characters, marks that turn text around and code inside a heading no longer get into a citation, and a very long name no longer stretches the window. In the CSV, more kinds of text that Excel would run as a formula are made harmless, and the file now tells Excel that it is UTF-8, so § and é show correctly.
+- A damaged saved list still opens. What can be read is shown, and the damaged data is kept and can be saved as a file from the full list. When the browser has no room left, Save says so and your list stays as it was.
 
 ## 0.2.0
 

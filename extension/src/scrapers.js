@@ -21,7 +21,26 @@
 
   const MONTH_DATE = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}(?!\d)/;
 
-  const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  const NAME_MAX = 2000, CITATIONS_MAX = 50; // longer than any real one: a page that isn't what it seems
+  const cut = (s, max) => (s.length > max ? s.slice(0, max) + '\u2026' : s);
+
+  // What an element says, without the code of a script or style inside it.
+  function text(el) {
+    if (!el) return '';
+    let s = '';
+    const walker = el.ownerDocument.createTreeWalker(el, 4); // text nodes
+    while (walker.nextNode()) {
+      if (!/^(?:SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/i.test(walker.currentNode.parentNode.nodeName)) s += walker.currentNode.data;
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  // The page's title. A form or image named "title" takes the place of
+  // document.title, so then the title element is read.
+  function titleOf(doc) {
+    const t = typeof doc.title === 'string' ? doc.title : text(doc.querySelector('head > title'));
+    return cut(t, NAME_MAX);
+  }
 
   function hostMatches(host, domain) {
     return host === domain || host.endsWith('.' + domain);
@@ -65,7 +84,7 @@
     const allCitations = /^none known$/i.test(cites) ? [] : splitCitations(cites);
     const dateMatch = box ? text(box).match(MONTH_DATE) : null;
     return {
-      caseName: text(h1) || cleanTitle(doc.title),
+      caseName: text(h1) || cleanTitle(titleOf(doc)),
       allCitations,
       court,
       dateDecided: dateMatch ? dateMatch[0] : '',
@@ -87,7 +106,7 @@
   // caption in capitals ("BROWN ET AL. v. BOARD OF EDUCATION OF TOPEKA ET
   // AL."), so the title's short name is used instead.
   function scrapeScholar(doc) {
-    const title = String(doc.title || '').replace(/\s+-\s+Google Scholar$/, '');
+    const title = titleOf(doc).replace(/\s+-\s+Google Scholar$/, '');
     const parts = title.split(/\s+-\s+/);
     // The citation is the last "volume reporter page" after a comma, so a name
     // with a comma in it ("Borland Intern., Inc.") stays whole.
@@ -115,7 +134,7 @@
 
     const ref = text(doc.querySelector('#gsl_reference'));
     const allCitations = citations.length ? citations : ref ? splitCitations(ref) : head ? [head[2]] : [];
-    const caseName = head ? head[1] : text(doc.querySelector('#gsl_case_name')) || cleanTitle(doc.title);
+    const caseName = head ? head[1] : text(doc.querySelector('#gsl_case_name')) || cleanTitle(titleOf(doc));
     return {
       caseName: partyNames(caseName),
       allCitations,
@@ -157,7 +176,7 @@
       caseName = text(doc.querySelector(sel));
       if (caseName) break;
     }
-    return { caseName: caseName || cleanTitle(doc.title), allCitations: [], court: '', dateDecided: '' };
+    return { caseName: caseName || cleanTitle(titleOf(doc)), allCitations: [], court: '', dateDecided: '' };
   }
 
   function scrapePage(doc, url) {
@@ -169,8 +188,10 @@
       else if (source === 'lii') data = scrapeLii(doc, url);
       else data = scrapeManual(doc, source);
     } catch (e) {
-      data = { caseName: cleanTitle(doc.title), allCitations: [], court: '', dateDecided: '' };
+      data = { caseName: cleanTitle(titleOf(doc)), allCitations: [], court: '', dateDecided: '' };
     }
+    ['caseName', 'court', 'dateDecided', 'docketNumber', 'sectionName'].forEach((f) => { if (data[f]) data[f] = cut(data[f], NAME_MAX); });
+    data.allCitations = data.allCitations.slice(0, CITATIONS_MAX).map((c) => cut(c, NAME_MAX));
     return Object.assign({ docketNumber: '', source, url, manual: !(source === 'courtlistener' || source === 'scholar') }, data);
   }
 

@@ -51,7 +51,7 @@ function readExport(text) {
     if (at[key] < 0) throw new Error(`there is no "${title}" column, so this isn't a Sectionmark export.`);
   }
   // csvCell in format.js puts ' before a cell that a spreadsheet would run.
-  const clean = (v) => F.squish(String(v || '').replace(/^'(?=[=+\-@])/, ''));
+  const clean = (v) => F.squish(String(v || '').replace(/(^|;)'(?=[\s"\u200c\u200d]*[=+\-@\uff1d\uff0b\uff0d\uff20])/g, '$1'));
   return rows.map((r) => Object.fromEntries(Object.entries(at).map(([key, i]) => [key, clean(r[i])])));
 }
 

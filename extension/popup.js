@@ -126,7 +126,7 @@
 
   function currentDraft() {
     const d = { type };
-    FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
+    FIELDS[type].forEach((f) => { d[f] = F.clean($(f).value).trim(); });
     if (F.styleOf(d)) {
       FIELDS[type].forEach((f) => { if (UK_TIDY[f]) d[f] = UK_TIDY[f](d[f]); });
       return Object.assign(d, { quote: F.squish(d.quote) });
@@ -249,6 +249,10 @@
         : 'Optional: keep a copy in a Google Sheet in your own Drive. The extension can see only the sheet it creates.';
   }
 
+  // The same, with every text in it cleaned.
+  const cleanAll = (v) => (typeof v === 'string' ? F.clean(v) : Array.isArray(v) ? v.map(cleanAll)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cleanAll(x)])) : v);
+
   async function readPage() {
     let tab;
     try {
@@ -269,7 +273,7 @@
           return page;
         },
       });
-      const data = res && res.result;
+      const data = cleanAll(res && res.result);
       if (!data) throw new Error('no result');
       if (F.isCode(data)) {
         ['uscTitle', 'codeSection', 'sectionName'].forEach((f) => { $(f).value = data[f] || ''; });
@@ -319,8 +323,8 @@
     const capture = Object.assign(d, {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       timestamp: stamp(new Date()),
-      matter: $('matter').value.trim(),
-      section: $('section').value.trim(),
+      matter: F.clean($('matter').value).trim(),
+      section: F.clean($('section').value).trim(),
       url: pageUrl,
       synced: false,
     });
@@ -332,12 +336,14 @@
   let pending = null;
   async function store(capture, drop) {
     let over = null;
-    captures = await Saved.change((list) => {
-      over = list.slice(MAX_KEPT - 1);
-      if (over.length && over[over.length - 1].id !== drop) return undefined;
-      over = null;
-      return [capture, ...list.slice(0, MAX_KEPT - 1)];
-    });
+    try {
+      captures = await Saved.change((list) => {
+        over = list.slice(MAX_KEPT - 1);
+        if (over.length && over[over.length - 1].id !== drop) return undefined;
+        over = null;
+        return [capture, ...list.slice(0, MAX_KEPT - 1)];
+      });
+    } catch (e) { return setStatus('Not saved: ' + Saved.whyNot(e)); }
     if (over) { askToDrop(capture, over); return; }
     closeFull();
     keepFocus($('save'));
@@ -487,10 +493,10 @@
       }, 10000); // long enough to hear the message and press again
       return;
     }
-    captures = await Saved.change(() => []);
-    closeFull();
     clearArmed = false;
     $('clear').textContent = 'Clear list';
+    try { captures = await Saved.clear(); } catch (e) { return setStatus('Not cleared: ' + Saved.whyNot(e)); }
+    closeFull();
     setStatus(sheetsOn() ? 'List cleared. Your sheet is untouched.' : 'List cleared.');
     renderList();
   }
@@ -529,10 +535,17 @@
   }
 
   async function init() {
-    const stored = await chrome.storage.local.get(['captures', 'matter', 'section']);
-    captures = stored.captures || [];
-    $('matter').value = stored.matter || '';
-    $('section').value = stored.section || '';
+    let stored = {};
+    let trouble = '';
+    try {
+      stored = await chrome.storage.local.get(['matter', 'section']);
+      captures = await Saved.load();
+      const damaged = (await Saved.loadDamaged()).length;
+      if (damaged) trouble = damaged + (damaged === 1 ? ' saved entry is' : ' saved entries are') + ' damaged. Open \u201cAll saved captures\u201d to see what is left.';
+    } catch (e) { trouble = 'Your saved list can\u2019t be opened, so it isn\u2019t shown. Nothing in it was changed. Try again, or restart the browser.'; }
+    const text = (v) => (typeof v === 'string' ? F.clean(v) : '');
+    $('matter').value = text(stored.matter);
+    $('section').value = text(stored.section);
     $('matter').addEventListener('input', () => chrome.storage.local.set({ matter: $('matter').value }));
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
@@ -601,6 +614,7 @@
     await renderLookup();
     await readPage();
     updatePreview();
+    if (trouble && !$('status').textContent) setStatus(trouble);
   }
 
   init();
