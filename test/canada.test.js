@@ -64,7 +64,7 @@ test('what is missing or looks odd is said', () => {
   const says = (re, ...boxes) => assert.match(C.check(ca('A v B', ...boxes)), re);
   says(/CanLII number, not a neutral citation/, '1995 CanLII 3942');
   says(/choose UK case/, '[2008] UKHL 13');
-  says(/Australian/, '[2020] HCA 5');
+  says(/choose Australian case/, '[2020] HCA 5');
   says(/began to give neutral citations in 1998/, '1986 SCC 7');
   says(/doesn\u2019t look like a neutral citation/, '[2016] 1 SCR 631');
   says(/Type only the neutral citation/, '2016 SCC 27 at para 32');

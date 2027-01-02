@@ -18,6 +18,7 @@ The earlier design (bookmarklet → per-user Apps Script web app → Google Shee
   - `src/scrapers.js` — page readers per source; plain functions, also loaded by the tests
   - `src/oscola.js` — UK and EU legislation, and UK, EU and Strasbourg cases, in OSCOLA style; no US rule applies there
   - `src/canada.js` — Canadian cases with a neutral citation, in two forms; sources in `docs/evaluations/canada.md`
+  - `src/australia.js` — Australian cases with a neutral citation or law report, in two forms; sources in `docs/evaluations/australia.md`
   - `src/states.js` — state statutes (the fifty states and D.C.): the forms, the subject codes and their sources, pasted citations
   - `src/fedreg.js` — Federal Register rules and notices: the form, its sources, pasted citations
   - `src/format.js` — reporter cleanup, court abbreviations, the Bluebook-style string (cases, federal statutes and regulations), CSV

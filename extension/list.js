@@ -5,6 +5,7 @@
   const F = window.CitationFormat;
   const O = window.CitationOscola;
   const Canada = window.CitationCanada;
+  const Australia = window.CitationAustralia;
   const States = window.CitationStates;
   const FedReg = window.CitationFedReg;
   const Saved = window.SavedCaptures;
@@ -20,13 +21,15 @@
   const EU_FIELDS = ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote', 'matter', 'section'];
   const EULAW_FIELDS = ['euLawName', 'euOj', 'euLawPart', 'euShort', 'quote', 'matter', 'section'];
   const CA_FIELDS = ['caseName', 'caNeutral', 'caPara', 'caForm', 'quote', 'matter', 'section'];
+  const AU_FIELDS = ['caseName', 'auNeutral', 'auReport', 'auPin', 'auForm', 'quote', 'matter', 'section'];
   const typeOf = (c) => (F.isCode(c) || F.styleOf(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isEuLaw(c) ? EULAW_FIELDS : F.isCaCase(c) ? CA_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isEuLaw(c) ? EULAW_FIELDS : F.isCaCase(c) ? CA_FIELDS : F.isAuCase(c) ? AU_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date,
-    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation };
+    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation,
+    auNeutral: Australia.neutralCitation, auReport: Australia.lawReport };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited

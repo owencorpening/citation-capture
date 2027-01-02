@@ -30,9 +30,10 @@
       <label><input type="radio" name="type" value="eucase"> EU or Strasbourg case (OSCOLA)</label>
       <label><input type="radio" name="type" value="eulaw"> EU legislation (OSCOLA)</label>
       <label><input type="radio" name="type" value="cacase"> Canadian case (COAL)</label>
+      <label><input type="radio" name="type" value="aucase"> Australian case (AGLC)</label>
     </fieldset>
     <p id="notice" class="notice" role="status" hidden></p>
-    <label data-for="case ukcase eucase cacase">Case name <input id="caseName" type="text" autocomplete="off"></label>
+    <label data-for="case ukcase eucase cacase aucase">Case name <input id="caseName" type="text" autocomplete="off"></label>
     <div data-for="case">
     <label>Citation <input id="citation" type="text" autocomplete="off"></label>
     <div id="lookupRow" class="lookup" hidden>
@@ -88,6 +89,17 @@
       <label>Short name, if you want one <input id="euShort" type="text" autocomplete="off" placeholder="Rome I"></label>
     </div>
     </div>
+    <div data-for="aucase" hidden>
+    <p class="hint">AGLC cites the law report if there is one, and the neutral citation only if there isn't. The NSW Supreme Court and the Federal Court want both. Not covered: cases with neither, Acts, and short titles.</p>
+    <div class="row">
+      <label>Neutral citation <input id="auNeutral" type="text" autocomplete="off" placeholder="[1992] HCA 23"></label>
+      <label>Law report <input id="auReport" type="text" autocomplete="off" placeholder="(1992) 175 CLR 1"></label>
+    </div>
+    <div class="row">
+      <label>Page or paragraph <input id="auPin" type="text" autocomplete="off" placeholder="42, or [12]"></label>
+      <label>Form <select id="auForm"><option value="">AGLC guide (one citation)</option><option value="courts">NSW, Federal Court (both)</option></select></label>
+    </div>
+    </div>
     <div data-for="cacase" hidden>
     <p class="hint">Only cases with a neutral citation, which Canadian courts began to give in 1998. Ontario and Nova Scotia are for their Courts of Appeal. Ask your court if you aren't sure.</p>
     <label>Neutral citation <input id="caNeutral" type="text" autocomplete="off" placeholder="2016 SCC 27"></label>
@@ -96,7 +108,7 @@
       <label>Form <select id="caForm"><option value="">COAL guide (R v Jordan)</option><option value="stops">Ontario, Nova Scotia (R. v. Jordan)</option></select></label>
     </div>
     </div>
-    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase eulaw cacase" hidden></p>
+    <p id="ukCheck" class="notice" role="status" data-for="ukcase uklaw eucase eulaw cacase aucase" hidden></p>
     <div data-for="fedreg" hidden>
     <label>Name <input id="regName" type="text" autocomplete="off" placeholder="Name of the rule or notice"></label>
     <div class="row">
@@ -192,6 +204,7 @@
 
   <script src="src/oscola.js"></script>
   <script src="src/canada.js"></script>
+  <script src="src/australia.js"></script>
   <script src="src/states.js"></script>
   <script src="src/fedreg.js"></script>
   <script src="src/format.js"></script>

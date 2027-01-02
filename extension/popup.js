@@ -4,6 +4,7 @@
   const F = window.CitationFormat;
   const O = window.CitationOscola;
   const Canada = window.CitationCanada;
+  const Australia = window.CitationAustralia;
   const States = window.CitationStates;
   const FedReg = window.CitationFedReg;
   const S = window.CitationSheets; // undefined until the Sheets code is present
@@ -25,6 +26,7 @@
     eucase: ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote'],
     eulaw: ['euLawName', 'euOj', 'euLawPart', 'euShort', 'quote'],
     cacase: ['caseName', 'caNeutral', 'caPara', 'caForm', 'quote'],
+    aucase: ['caseName', 'auNeutral', 'auReport', 'auPin', 'auForm', 'quote'],
   };
   FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
@@ -32,7 +34,8 @@
   const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date,
-    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation };
+    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation,
+    auNeutral: Australia.neutralCitation, auReport: Australia.lawReport };
   const EU_PASTE = ['caseName', 'citation', 'neutralCitation', 'lawReport', 'euNumber', 'ecli', 'euReport']; // boxes that take a whole EU or Strasbourg citation
   const EULAW_PASTE = ['caseName', 'citation', 'neutralCitation', 'lawReport', 'lawTitle', 'euNumber', 'euLawName', 'euOj']; // boxes that take whole EU legislation
   const REG_PASTE = ['regName', 'regVolume', 'regPage']; // boxes that take a whole Federal Register citation
@@ -45,7 +48,8 @@
     uklaw: 'Type the title and year of the Act or statutory instrument.',
     eucase: 'Type or paste the citation. Check the name first: it may be the title of this page.',
     eulaw: 'Type or paste the citation.',
-    cacase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
+    cacase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.',
+    aucase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -533,7 +537,7 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.fedreg, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase, ...FIELDS.eulaw, ...FIELDS.cacase]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.fedreg, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase, ...FIELDS.eulaw, ...FIELDS.cacase, ...FIELDS.aucase]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => { setStatus(''); setType(r.value); }));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.

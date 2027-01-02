@@ -480,6 +480,8 @@
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
   // Type 'cacase' is a Canadian case with a neutral citation, drafted by canada.js.
   const Canada = typeof module !== 'undefined' && module.exports ? require('./canada.js') : root.CitationCanada;
+  // Type 'aucase' is an Australian case, drafted by australia.js.
+  const Australia = typeof module !== 'undefined' && module.exports ? require('./australia.js') : root.CitationAustralia;
   // Type 'statelaw' is a state statute, drafted by states.js; its section, section name and year use the same fields.
   const States = typeof module !== 'undefined' && module.exports ? require('./states.js') : root.CitationStates;
   // Type 'fedreg' is a rule or notice in the Federal Register, drafted by fedreg.js from its own fields.
@@ -492,9 +494,10 @@
   function isOscola(capture) { return isUkLaw(capture) || isEuLaw(capture) || isEuCase(capture) || (!!capture && capture.type === 'ukcase'); }
 
   function isCaCase(capture) { return !!capture && capture.type === 'cacase'; }
+  function isAuCase(capture) { return !!capture && capture.type === 'aucase'; }
 
   // The code that drafts a type in another country's style, or null for a US one.
-  function styleOf(capture) { return isOscola(capture) ? Oscola : isCaCase(capture) ? Canada : null; }
+  function styleOf(capture) { return isOscola(capture) ? Oscola : isCaCase(capture) ? Canada : isAuCase(capture) ? Australia : null; }
 
   // Any US statute or regulation, federal or state, the Federal Register included.
   function isCode(capture) { return isStateLaw(capture) || isFedReg(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
@@ -674,9 +677,9 @@
       return [capture.timestamp, regName, FedReg.reporter(capture), '', '', regDate, matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote, '', 'Federal Register']
         .map((v) => (v == null ? '' : String(v)));
     }
-    if (isCaCase(capture)) {
-      return [capture.timestamp, capture.caseName, Canada.citationColumn(capture), '', '', '', matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote,
-        Canada.pinpointColumn(capture), 'Canadian case (COAL)'].map((v) => (v == null ? '' : String(v)));
+    if (isCaCase(capture) || isAuCase(capture)) {
+      return [capture.timestamp, capture.caseName, styleOf(capture).citationColumn(capture), '', '', '', matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote,
+        styleOf(capture).pinpointColumn(capture), isCaCase(capture) ? 'Canadian case (COAL)' : 'Australian case (AGLC)'].map((v) => (v == null ? '' : String(v)));
     }
     if (isOscola(capture)) {
       const law = isUkLaw(capture);
@@ -707,7 +710,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCaCase, styleOf, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
+    isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCaCase, isAuCase, styleOf, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;
