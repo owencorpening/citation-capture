@@ -372,7 +372,7 @@
   // What an unreported case's draft still needs (Indigo Book R12.4), in words
   // for the popup. Empty for a reported case, or before there is a case name.
   function missingParts(capture) {
-    if (isOscola(capture)) return Oscola.missing(capture);
+    if (styleOf(capture)) return styleOf(capture).missing(capture);
     if (isStateLaw(capture)) return States.missing(capture);
     if (isFedReg(capture)) return FedReg.missing(capture);
     if (isCode(capture)) {
@@ -478,6 +478,8 @@
   // Types 'ukcase', 'uklaw' (an Act or a statutory instrument), 'eucase' (EU or Strasbourg) and 'eulaw' (EU legislation) are in OSCOLA style, drafted by oscola.js. (The
   // bookmarklet has this file alone; it never sees one.)
   const Oscola = typeof module !== 'undefined' && module.exports ? require('./oscola.js') : root.CitationOscola;
+  // Type 'cacase' is a Canadian case with a neutral citation, drafted by canada.js.
+  const Canada = typeof module !== 'undefined' && module.exports ? require('./canada.js') : root.CitationCanada;
   // Type 'statelaw' is a state statute, drafted by states.js; its section, section name and year use the same fields.
   const States = typeof module !== 'undefined' && module.exports ? require('./states.js') : root.CitationStates;
   // Type 'fedreg' is a rule or notice in the Federal Register, drafted by fedreg.js from its own fields.
@@ -488,6 +490,11 @@
   function isEuCase(capture) { return !!capture && capture.type === 'eucase'; }
   function isEuLaw(capture) { return !!capture && capture.type === 'eulaw'; }
   function isOscola(capture) { return isUkLaw(capture) || isEuLaw(capture) || isEuCase(capture) || (!!capture && capture.type === 'ukcase'); }
+
+  function isCaCase(capture) { return !!capture && capture.type === 'cacase'; }
+
+  // The code that drafts a type in another country's style, or null for a US one.
+  function styleOf(capture) { return isOscola(capture) ? Oscola : isCaCase(capture) ? Canada : null; }
 
   // Any US statute or regulation, federal or state, the Federal Register included.
   function isCode(capture) { return isStateLaw(capture) || isFedReg(capture) || (!!capture && Object.hasOwn(CODES, capture.type || '')); }
@@ -629,7 +636,7 @@
   function captureName(capture) { return isCode(capture) ? codeCitation(capture) : isUkLaw(capture) ? Oscola.lawName(capture) : isEuLaw(capture) ? (Oscola.euLawShort(capture) || {}).name || Oscola.euLawName(capture.euLawName, capture.euOj) : squish(capture.caseName); }
 
   function bluebook(capture) {
-    if (isOscola(capture)) return Oscola.citation(capture);
+    if (styleOf(capture)) return styleOf(capture).citation(capture);
     if (isCode(capture)) { const cite = codeCitation(capture); return cite && cite.replace(/\.$/, '') + '.'; }
     const { caseName, citation, regionalCitation, court, dateDecided, docketNumber, pincite } = capture;
     const name = bluebookCaseName(caseName);
@@ -667,6 +674,10 @@
       return [capture.timestamp, regName, FedReg.reporter(capture), '', '', regDate, matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote, '', 'Federal Register']
         .map((v) => (v == null ? '' : String(v)));
     }
+    if (isCaCase(capture)) {
+      return [capture.timestamp, capture.caseName, Canada.citationColumn(capture), '', '', '', matterLabel(capture.matter, capture.section), capture.url, bluebook(capture), '', capture.quote,
+        Canada.pinpointColumn(capture), 'Canadian case (COAL)'].map((v) => (v == null ? '' : String(v)));
+    }
     if (isOscola(capture)) {
       const law = isUkLaw(capture);
       const euLaw = isEuLaw(capture);
@@ -696,7 +707,7 @@
 
   const api = { normalizeCitation, pickCitation, pickRegional, bluebookCaseName, courtAbbrev, courtKnown, reporterNamesCourt, yearOf, fullDate,
     normalizeDocket, isUnreported, missingParts, normalizePincite, findPincite, bluebook,
-    isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
+    isStateLaw, isFedReg, isUkLaw, isEuCase, isEuLaw, isOscola, isCaCase, styleOf, isCode, tidyCode, codeCitation, codeCheck, appendixNote, captureName,
     HEADERS, matterLabel, toRow, toCsv, squish };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CitationFormat = api;

@@ -4,6 +4,7 @@
   'use strict';
   const F = window.CitationFormat;
   const O = window.CitationOscola;
+  const Canada = window.CitationCanada;
   const States = window.CitationStates;
   const FedReg = window.CitationFedReg;
   const Saved = window.SavedCaptures;
@@ -18,13 +19,14 @@
   const LAW_FIELDS = ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote', 'matter', 'section'];
   const EU_FIELDS = ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote', 'matter', 'section'];
   const EULAW_FIELDS = ['euLawName', 'euOj', 'euLawPart', 'euShort', 'quote', 'matter', 'section'];
-  const typeOf = (c) => (F.isCode(c) || F.isOscola(c) ? c.type : 'case');
-  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isEuLaw(c) ? EULAW_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
+  const CA_FIELDS = ['caseName', 'caNeutral', 'caPara', 'caForm', 'quote', 'matter', 'section'];
+  const typeOf = (c) => (F.isCode(c) || F.styleOf(c) ? c.type : 'case');
+  const fieldsOf = (c) => (F.isStateLaw(c) ? STATE_FIELDS : F.isFedReg(c) ? REG_FIELDS : F.isCode(c) ? CODE_FIELDS : F.isUkLaw(c) ? LAW_FIELDS : F.isEuCase(c) ? EU_FIELDS : F.isEuLaw(c) ? EULAW_FIELDS : F.isCaCase(c) ? CA_FIELDS : F.isOscola(c) ? UK_FIELDS : CASE_FIELDS);
   const TIDY = { citation: F.normalizeCitation, regionalCitation: F.normalizeCitation, docketNumber: F.normalizeDocket, quote: F.squish, pincite: F.normalizePincite,
     neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date,
-    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort };
+    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation };
 
   let captures = [];
   let editing = null; // { id, original, form } while a capture is being edited
@@ -250,11 +252,11 @@
       (v.citation === was.citation && v.regionalCitation === was.regionalCitation);
     Notes.describe(form.elements.pincite, form.querySelector('.pincite-check'), !form.querySelector('.pincite-check').hidden);
     const check = form.querySelector('.code-check');
-    Notes.warn(check, F.isCode(v) ? F.codeCheck(v) : F.isOscola(v) ? O.check(v) : '');
+    Notes.warn(check, F.isCode(v) ? F.codeCheck(v) : F.styleOf(v) ? F.styleOf(v).check(v) : '');
     Notes.tie(v, Object.fromEntries(editing.fields.map((f) => [f, form.elements[f]])), { missing: form.querySelector('.preview-label'), odd: check });
-    if (F.isOscola(v)) form.querySelector('.preview').replaceChildren(...Saved.citationNodes(v));
+    if (F.styleOf(v)) form.querySelector('.preview').replaceChildren(...Saved.citationNodes(v));
     else form.querySelector('.preview').textContent = F.bluebook(v);
-    form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : F.isOscola(v) ? O.LABEL : 'Bluebook-style (check before you file)';
+    form.querySelector('.preview-label').textContent = missing.length ? 'Incomplete draft: no ' + missing.join(', no ') : F.styleOf(v) ? F.styleOf(v).label(v) : 'Bluebook-style (check before you file)';
   }
 
   function closeEditor() {

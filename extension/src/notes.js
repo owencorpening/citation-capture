@@ -41,10 +41,10 @@
   // The boxes that fill each part missingParts() names. Any other part is a state's subject.
   const FILLS = { 'docket number': ['docketNumber'], court: ['court', 'ukCourt'], 'full date': ['dateDecided', 'regDate'], name: ['regName'], 'volume number': ['regVolume'], 'page number': ['regPage'], date: ['ukDate', 'euDate'],
     'title number': ['uscTitle', 'codeSubject'], 'section number': ['codeSection'], state: ['state'],
-    'neutral citation or law report': ['neutralCitation', 'lawReport'], title: ['lawTitle', 'euLawName'], 'number of the act': ['euLawName'], 'Official Journal reference': ['euOj'], year: ['lawYear'], 'SI number': ['lawNumber'],
+    'neutral citation': ['caNeutral'], 'neutral citation or law report': ['neutralCitation', 'lawReport'], title: ['lawTitle', 'euLawName'], 'number of the act': ['euLawName'], 'Official Journal reference': ['euOj'], year: ['lawYear'], 'SI number': ['lawNumber'],
     'case number and ECLI, or application number and date': ['euNumber', 'ecli'], 'case number': ['euNumber'], 'application number': ['euNumber'], ECLI: ['ecli'] };
 
-  const check = (draft) => (F.isCode(draft) ? F.codeCheck(draft) : F.isOscola(draft) ? root.CitationOscola.check(draft) : '');
+  const check = (draft) => (F.isCode(draft) ? F.codeCheck(draft) : F.styleOf(draft) ? F.styleOf(draft).check(draft) : '');
 
   // Ties what a draft needs to the empty boxes, and what looks odd in it to the
   // boxes that caused it: those whose words, taken out, change the warning.
