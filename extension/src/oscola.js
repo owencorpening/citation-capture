@@ -636,7 +636,7 @@
   // Above the draft. No full stop is added, so say when one is needed.
   const LABEL = 'OSCOLA style (check before you file). To end a footnote with it, add a full stop.';
 
-  const api = { LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName, euNumber, ecli, euStage, readEuCase, euCourtName, euLawName, euOj, euShort, euLawShort, readEuLaw,
+  const api = { LABEL, label: () => LABEL, caseName, neutralCitation, lawReport, court, date, pinpoint, lawTitle, lawYear, lawNumber, lawPart, lawName, euNumber, ecli, euStage, readEuCase, euCourtName, euLawName, euOj, euShort, euLawShort, readEuLaw,
     parts: (c) => (isEuLaw(c) ? [{ text: euLawCitation(c) }].filter((p) => p.text) : isEu(c) ? euParts(c) : isLaw(c) ? [{ text: lawCitation(c) }].filter((p) => p.text) : parts(c)),
     citation: (c) => (isEuLaw(c) ? euLawCitation(c) : isEu(c) ? euParts(c).map((p) => p.text).join('') : isLaw(c) ? lawCitation(c) : citation(c)),
     citationColumn: (c) => (isEuLaw(c) ? readLawEu(c).oj : isEu(c) ? euColumn(c) : isLaw(c) ? lawNumber(c.lawNumber) : citationColumn(c)),

@@ -1001,6 +1001,56 @@ for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package'
     }, ext));
 }
 
+// --- Canadian cases, typed ---
+for (const [label, ext] of [['extension/', () => EXTENSION], ['the Edge package', unpackEdge]]) {
+  test(`${label}: a Canadian case typed, saved, edited and exported`, { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ ctx, popup, list }) => {
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await popup.check('[value=cacase]');
+    for (const id of [...CASE_ONLY.filter((x) => x !== '#caseName'), '#neutralCitation', '#euNumber']) assert.equal(await popup.isVisible(id), false, id);
+    await popup.fill('#caseName', 'R. v. Jordan');
+    assert.match(await popup.textContent('#missing'), /^This still needs: neutral citation\.$/);
+    await popup.fill('#caNeutral', '1995 CanLII 3942');
+    assert.match(await popup.textContent('#ukCheck'), /CanLII number/);
+    await popup.fill('#caNeutral', '[2016] scc 27');
+    await popup.press('#caNeutral', 'Tab');
+    assert.equal(await popup.inputValue('#caNeutral'), '2016 SCC 27');
+    assert.equal(await popup.isVisible('#ukCheck'), false);
+    await popup.fill('#caPara', '32');
+    assert.equal(await popup.textContent('#preview'), 'R v Jordan, 2016 SCC 27 at para 32.');
+    assert.equal(await popup.textContent('#preview i'), 'R v Jordan');
+    assert.match(await popup.textContent('#previewLabel'), /^COAL style/);
+    if (process.env.SHOT_CA) await popup.screenshot({ path: process.env.SHOT_CA, fullPage: true });
+    await popup.selectOption('#caForm', 'stops');
+    assert.equal(await popup.textContent('#preview'), 'R. v. Jordan, 2016 SCC 27, at para. 32');
+    assert.match(await popup.textContent('#previewLabel'), /^Ontario and Nova Scotia/);
+    await popup.bringToFront();
+    await popup.click('#copy');
+    await says(popup, /^Copied\.$/);
+    assert.match((await clipboard(popup)).html, /<i>R\. v\. Jordan<\/i>, 2016 SCC 27, at para\. 32/);
+    await popup.fill('#matter', 'Smith');
+    await popup.click('#save');
+    await says(popup, /^Saved/);
+    const [c] = await stored(popup);
+    assert.deepEqual([c.type, c.caNeutral, c.caPara, c.caForm, c.citation], ['cacase', '2016 SCC 27', '32', 'stops', undefined]);
+
+    const li = `li[data-id="${c.id}"]`;
+    await list.waitForSelector(li);
+    assert.equal(await list.textContent(li + ' i'), 'R. v. Jordan');
+    await list.bringToFront();
+    await list.click(li + ' [data-action=edit]');
+    for (const f of ['citation', 'neutralCitation', 'codeSection', 'euNumber']) assert.equal(await list.isVisible(`.editor [name=${f}]`), false, f);
+    assert.equal(await list.inputValue('.editor [name=caForm]'), 'stops');
+    await list.selectOption('.editor [name=caForm]', '');
+    await list.fill('.editor [name=caPara]', '4 to 6');
+    assert.equal(await list.textContent('.editor .preview'), 'R v Jordan, 2016 SCC 27 at paras 4-6.');
+    await list.click('.editor [type=submit]');
+    await says(list, /^Changes saved/);
+    await list.selectOption('#matterFilter', 'm:Smith');
+    const { rows } = await csv(list, '#export');
+    assert.match(rows[1], /"2016 SCC 27","","","","Smith",.*"R v Jordan, 2016 SCC 27 at paras 4-6\.","","","at paras 4-6","Canadian case \(COAL\)"$/);
+  }, ext));
+}
+
 // --- EU and Strasbourg cases in OSCOLA style, pasted or typed ---
 test('an EU or Strasbourg case: pasted from any case box, typed, saved, edited and exported', { skip, timeout: 90000 }, () => withList([old(1, { matter: 'Roe' })], async ({ popup, list }) => {
   const schempp = 'Case C-403/03 Schempp v Finanzamt EU:C:2005:446 [19]';
@@ -1272,7 +1322,7 @@ const faint = (page) => page.evaluate(COLORS).then(() => page.evaluate(() => {
   return out;
 }));
 
-const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber', eulaw: 'euLawName' };
+const TYPES = { case: 'citation', statute: 'uscTitle', regulation: 'uscTitle', fedreg: 'regName', statelaw: 'state', ukcase: 'neutralCitation', uklaw: 'lawTitle', eucase: 'euNumber', eulaw: 'euLawName', cacase: 'caNeutral' };
 
 test('the popup by keyboard: every type of source, each stop named, with a ring you can see and readable text', { skip, timeout: 90000 }, () => withList([old(2, { matter: 'Smith' }), old(1)], async ({ popup }) => {
   await popup.focus('[name=type]:checked');

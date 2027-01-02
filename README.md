@@ -194,7 +194,7 @@ It is saved, edited, copied, filtered and exported with everything else, and it 
 
 **Covered:** cases from England and Wales, Scotland and Northern Ireland, the UK Supreme Court, the House of Lords and the Privy Council. Every such case cited in the guide is a test (`test/oscola.test.js`), but later history (*affd*, *sub nom*), a second report and yearbooks have to be typed in the Law report box.
 
-**Not covered:** other countries' cases, later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
+**Not covered:** other countries' cases (Canada's have [their own type](#canadian-cases)), later citations such as *Corr* (n 1), and tables of cases. The draft is for you to check against the guide.
 
 ### EU and Strasbourg cases
 
@@ -258,6 +258,15 @@ How each box works:
 Every example in those sections of both editions is a test (`test/oscola-eu-legislation.test.js`). The name, number and reference aren't checked against any source.
 
 **Not covered:** the Commission's competition and merger decisions, which OSCOLA cites as cases (4.4.3), other Commission documents, and tables of legislation.
+
+## Canadian Cases
+
+Choose **Canadian case (COAL)** and type the case. It covers cases with a neutral citation, which Canadian courts began to give in 1998. Nothing is read from the page except its title and a passage you selected, and CanLII is never opened. There are two forms, because the courts differ:
+
+- **COAL guide:** *R v Jordan*, 2016 SCC 27 at para 32. This is the free [Canadian Open Access Legal Citation Guide](https://canlii.ca/t/7nc6q), which the appeal courts of British Columbia and Saskatchewan point to.
+- **Ontario, Nova Scotia:** *R. v. Jordan*, 2016 SCC 27, at para. 32. This is how those two Courts of Appeal print it.
+
+Type the name and number either way; the draft follows the form you choose. **Not covered:** cases with no neutral citation (including those with only a CanLII number), a law report after the neutral citation, French paragraph references, later citations, and legislation. The sources, and which court wants which form, are in [docs/evaluations/canada.md](docs/evaluations/canada.md). CanLII refused an automated visit, so COAL's rules are from its editors' reference sheet and a university library's pages, not the guide itself.
 
 ---
 
@@ -333,9 +342,9 @@ No extension? The [bookmarklet](docs/bookmarklet.html) reads a Google Scholar or
 | J | Docket number |
 | K | Quote |
 | L | Pincite (the page of the quote) |
-| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA), EU or Strasbourg case (OSCOLA) or EU legislation (OSCOLA)) |
+| M | Type (Case, Statute, Regulation, State statute, UK case (OSCOLA), UK legislation (OSCOLA), EU or Strasbourg case (OSCOLA), EU legislation (OSCOLA) or Canadian case (COAL)) |
 
-For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty.
+For a federal or state statute or a regulation, column B is the section name, column C is the citation, and the columns that apply only to cases are empty. For a UK case, column C is the neutral citation and the law report, column I is the OSCOLA draft, and D and J are empty. For an EU or Strasbourg case, column C is the number, the ECLI and any report, E is the court and F is a Strasbourg case's date. For UK legislation, column B is the title and year, C is the SI or other number, I is the OSCOLA draft, L is the section or other part, and the rest of the case columns are empty. For a Canadian case, C is the neutral citation, I is the draft and L is the paragraph.
 
 New columns go last. A Google Sheet made before a column existed keeps its old header row, so type the new headings in yourself.
 

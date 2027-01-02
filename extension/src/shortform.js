@@ -91,6 +91,7 @@
   function shortForm(capture, name) {
     if (['statute', 'regulation', 'fedreg', 'statelaw'].includes(capture.type)) return { none: 'No short form: Sectionmark drafts them for cases only.' };
     if (['ukcase', 'eucase'].includes(capture.type)) return { none: 'No short form: OSCOLA has its own way to cite a case again.' };
+    if (capture.type === 'cacase') return { none: 'No short form: Canadian guides have their own way to cite a case again.' };
     if (capture.type === 'uklaw') return { none: 'No short form: OSCOLA has its own way to cite legislation again.' };
     if (capture.type === 'eulaw') { // OSCOLA 4.4.1: no full stop, and nothing in italics
       const s = Oscola.euLawShort(capture, name);

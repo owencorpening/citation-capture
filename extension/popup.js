@@ -3,6 +3,7 @@
   'use strict';
   const F = window.CitationFormat;
   const O = window.CitationOscola;
+  const Canada = window.CitationCanada;
   const States = window.CitationStates;
   const FedReg = window.CitationFedReg;
   const S = window.CitationSheets; // undefined until the Sheets code is present
@@ -23,6 +24,7 @@
     uklaw: ['lawTitle', 'lawYear', 'lawNumber', 'lawPart', 'quote'],
     eucase: ['caseName', 'euNumber', 'ecli', 'euStage', 'euDate', 'euReport', 'euPinpoint', 'quote'],
     eulaw: ['euLawName', 'euOj', 'euLawPart', 'euShort', 'quote'],
+    cacase: ['caseName', 'caNeutral', 'caPara', 'caForm', 'quote'],
   };
   FIELDS.regulation = FIELDS.statute; // the same boxes, for the other code
   const EXAMPLES = { statute: ['42', '1983(a)(1), or §§ 1981, 1983'], regulation: ['29', '1604.11(a), or pt. 1604'] };
@@ -30,7 +32,7 @@
   const UK_TIDY = { neutralCitation: O.neutralCitation, lawReport: O.lawReport, ukCourt: O.court, ukDate: O.date,
     lawTitle: O.lawTitle, lawYear: O.lawYear, lawNumber: O.lawNumber,
     euNumber: O.euNumber, ecli: O.ecli, euStage: O.euStage, euReport: O.lawReport, euDate: O.date,
-    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort };
+    euLawName: (s) => O.euLawName(s), euOj: O.euOj, euShort: O.euShort, caNeutral: Canada.neutralCitation };
   const EU_PASTE = ['caseName', 'citation', 'neutralCitation', 'lawReport', 'euNumber', 'ecli', 'euReport']; // boxes that take a whole EU or Strasbourg citation
   const EULAW_PASTE = ['caseName', 'citation', 'neutralCitation', 'lawReport', 'lawTitle', 'euNumber', 'euLawName', 'euOj']; // boxes that take whole EU legislation
   const REG_PASTE = ['regName', 'regVolume', 'regPage']; // boxes that take a whole Federal Register citation
@@ -42,7 +44,8 @@
     ukcase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.',
     uklaw: 'Type the title and year of the Act or statutory instrument.',
     eucase: 'Type or paste the citation. Check the name first: it may be the title of this page.',
-    eulaw: 'Type or paste the citation.' }; // shown while that type is chosen
+    eulaw: 'Type or paste the citation.',
+    cacase: 'Type the case\u2019s details. Check the name first: it may be the title of this page.' }; // shown while that type is chosen
   let captures = [];
   let pageUrl = '';
   let clearArmed = false;
@@ -120,7 +123,7 @@
   function currentDraft() {
     const d = { type };
     FIELDS[type].forEach((f) => { d[f] = $(f).value.trim(); });
-    if (F.isOscola(d)) {
+    if (F.styleOf(d)) {
       FIELDS[type].forEach((f) => { if (UK_TIDY[f]) d[f] = UK_TIDY[f](d[f]); });
       return Object.assign(d, { quote: F.squish(d.quote) });
     }
@@ -134,17 +137,17 @@
   function updatePreview() {
     const d = currentDraft();
     const missing = F.missingParts(d);
-    if (F.isOscola(d)) $('preview').replaceChildren(...Saved.citationNodes(d));
+    if (F.styleOf(d)) $('preview').replaceChildren(...Saved.citationNodes(d));
     else $('preview').textContent = F.bluebook(d);
-    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : F.isOscola(d) ? O.LABEL : 'Bluebook-style (check before you file)';
+    $('previewLabel').textContent = missing.length ? 'Incomplete draft' : F.styleOf(d) ? F.styleOf(d).label(d) : 'Bluebook-style (check before you file)';
     $('missing').textContent = missing.length ? (type === 'case' ? 'With no reporter citation, this' : 'This') + ' still needs: ' + needs(missing) + '.' : '';
     $('missing').hidden = !missing.length;
-    const odd = $(F.isOscola(d) ? 'ukCheck' : 'codeCheck');
+    const odd = $(F.styleOf(d) ? 'ukCheck' : 'codeCheck');
     tie(d, Object.fromEntries(ALL.map((f) => [f, $(f)])), { missing: $('missing'), odd, others: [$('ukCheck'), $('codeCheck')].filter((n) => n !== odd) });
     if (type === 'case' || type === 'eulaw') short.update(d);
     if (type === 'case') return;
-    if (F.isOscola(d)) {
-      warn($('ukCheck'), O.check(d));
+    if (F.styleOf(d)) {
+      warn($('ukCheck'), F.styleOf(d).check(d));
     } else {
       yearCheck(d);
       warn($('codeCheck'), F.codeCheck(d));
@@ -201,7 +204,7 @@
     list.textContent = '';
     captures.slice(0, SHOWN).forEach((c) => {
       const li = document.createElement('li');
-      if (F.isOscola(c)) li.append(...Saved.citationNodes(c));
+      if (F.styleOf(c)) li.append(...Saved.citationNodes(c));
       else li.textContent = F.bluebook(c) + (F.isCode(c) && c.sectionName ? ' ' + c.sectionName : '');
       const meta = document.createElement('div');
       meta.className = 'meta';
@@ -452,7 +455,7 @@
     const text = $('preview').textContent;
     if (!text) { setStatus('Nothing to copy yet.'); return; }
     try {
-      if (F.isOscola({ type })) await Saved.put(Saved.copyOne(currentDraft())); // a case's name in italics
+      if (F.styleOf({ type })) await Saved.put(Saved.copyOne(currentDraft())); // a case's name in italics
       else await navigator.clipboard.writeText(text);
       const missing = F.missingParts(currentDraft());
       setStatus(missing.length ? 'Copied an incomplete draft. Still missing: ' + missing.join(', ') + '.' : 'Copied.');
@@ -530,7 +533,7 @@
     $('section').addEventListener('input', () => chrome.storage.local.set({ section: $('section').value }));
     $('pincite').addEventListener('input', () => { pinciteTyped = true; pinciteNote(''); });
     ['citation', 'regionalCitation'].forEach((id) => $(id).addEventListener('input', fillPincite));
-    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.fedreg, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase, ...FIELDS.eulaw]).forEach((f) => $(f).addEventListener('input', updatePreview));
+    new Set([...FIELDS.case, ...FIELDS.statute, ...FIELDS.statelaw, ...FIELDS.fedreg, ...FIELDS.ukcase, ...FIELDS.uklaw, ...FIELDS.eucase, ...FIELDS.eulaw, ...FIELDS.cacase]).forEach((f) => $(f).addEventListener('input', updatePreview));
     document.querySelectorAll('[name=type]').forEach((r) => r.addEventListener('change', () => { setStatus(''); setType(r.value); }));
     // "§ 1983 (a)" becomes "1983(a)", and a pasted "42 U.S.C. § 1983" fills both
     // boxes. One from the other code changes the type to match.

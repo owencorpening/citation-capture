@@ -29,7 +29,7 @@ One-click case citation logging for legal research, tagged to your matter. Your 
 
 ## Description
 
-**OWEN:** the state statutes line, the UK cases and UK Acts lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
+**OWEN:** the state statutes line, the UK cases, UK Acts and Canadian cases lines, and "the University of Oxford" near the end, are a draft to check. The package in this folder doesn't have the feature until the next release, so don't paste them before then.
 
 ```
 Log every case the moment you find it, tagged to the matter you're working on.
@@ -52,10 +52,11 @@ WHERE IT WORKS
 • Federal Register rules, proposed rules and notices, typed or pasted by you on any page: drafts a citation such as Rates for Interstate Inmate Calling Services, 85 Fed. Reg. 67,450 (Oct. 23, 2020) (to be codified at 47 C.F.R. pt. 64). No site is read.
 • Any other web page: fills in the page title and link; you type the rest, for a case, a federal statute or a federal regulation.
 • State statutes, typed by you on any page: the District of Columbia and every state except Arizona, Arkansas, Delaware, Idaho, Illinois, New Jersey and New Mexico. Louisiana and Nebraska are their Revised Statutes only. Drafts a citation such as Tex. Penal Code § 19.02(b)(1). Nothing is read from state sites. Other states and state regulations are not covered.
-• UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites. Other countries are not covered.
-• UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b). Other countries are not covered.
+• UK cases, typed by you on any page: drafts an OSCOLA-style citation (fifth edition), such as Page v Smith [1996] AC 155 (HL). Nothing is read from UK sites.
+• UK Acts and statutory instruments, typed by you on any page: drafts an OSCOLA-style citation, such as Human Rights Act 1998, s 15(1)(b).
 • EU treaties, regulations, directives and decisions, typed or pasted by you on any page: drafts an OSCOLA-style citation with the Official Journal reference, and a short form for later cites. EUR-Lex is not read.
 • EU and European Court of Human Rights cases, typed or pasted by you on any page: drafts an OSCOLA-style citation, such as Case C-403/03 Schempp v Finanzamt EU:C:2005:446. No EU or Strasbourg site is read.
+• Canadian cases with a neutral citation, typed by you on any page: drafts a citation in the style of the free COAL guide, such as R v Jordan, 2016 SCC 27 at para 32, or the form with full stops that the Ontario and Nova Scotia Courts of Appeal print. CanLII is not read.
 • Not supported: Google Scholar, Westlaw, Lexis and Fastcase. Some details may fill in there, but it has not been tested on those sites, so check every field.
 
 Everything lands in an editable box first, so you can fix a detail before you save it. A typed citation is tidied for you: 384 us 436 becomes 384 U.S. 436.
